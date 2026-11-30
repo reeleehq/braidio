@@ -1,4 +1,4 @@
-> built 2026-11-30 13:23 UTC from 5779f3c (main) · braidio 0.0.149. Details: build_info.json
+> built 2026-11-30 13:23 UTC from 01b3a89 (main) · braidio 0.0.150. Details: build_info.json
 
 # index.html.md
 
@@ -6688,7 +6688,7 @@ False
 
 # About this build
 
-This documentation was built on **2026-11-30 13:23 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/5779f3ce116d77ac3aa97df15932f6ca10754d98"><code>5779f3c</code></a> on branch <code>main</code>, for **braidio 0.0.149** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 13:23 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/01b3a895199406073eee7b0fa7ee6a52392ac9f3"><code>01b3a89</code></a> on branch <code>main</code>, for **braidio 0.0.150** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -6697,9 +6697,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/braidio/commit/5779f3ce116d77ac3aa97df15932f6ca10754d98"><code>5779f3ce116d77ac3aa97df15932f6ca10754d98</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/braidio/commit/01b3a895199406073eee7b0fa7ee6a52392ac9f3"><code>01b3a895199406073eee7b0fa7ee6a52392ac9f3</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
-| Tags at this commit | <code>0.0.149</code>                                                                                                                                    |
+| Tags at this commit | none                                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
 | Remote              | <code>https://github.com/reeleehq/braidio</code>                                                                                                        |
 
@@ -6708,7 +6708,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/braidio</code>                                                              |
-| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/46426759935">46426759935</a>     |
+| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/46426764199">46426764199</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
 | Event commit | <code>1a6375824e0c2c98866d568a7892dfa5909993b0</code> (in the history of the built commit) |
 
@@ -6735,13 +6735,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/braidio/0.0.149/">0.0.149</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/braidio/0.0.150/">0.0.150</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 5779f3ce116d77ac3aa97df15932f6ca10754d98
+git checkout 01b3a895199406073eee7b0fa7ee6a52392ac9f3
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

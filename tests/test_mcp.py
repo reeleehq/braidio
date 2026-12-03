@@ -2629,3 +2629,13 @@ def test_design_sound_without_a_cap_is_refused_by_the_schema():
     server = _local_server(ledger={})
     with pytest.raises(Exception):
         _call(server, "design_sound", {"project_id": "demo"})
+
+
+def test_design_sound_has_a_server_side_ceiling():
+    from fastmcp.exceptions import ToolError
+
+    from braidio.mcp import tools
+
+    assert tools._spend_cap(tools.MAX_DESIGN_USD) == tools.MAX_DESIGN_USD
+    with pytest.raises(ToolError, match="capped"):
+        tools._spend_cap(tools.MAX_DESIGN_USD + 1)

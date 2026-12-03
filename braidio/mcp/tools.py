@@ -1089,6 +1089,13 @@ def weave_project(
         raise
 
 
+#: The most one ``design_sound`` call may be allowed to spend, whatever the caller asks.
+MAX_DESIGN_USD = 2.0
+
+#: The most sounds per sentence a caller may ask ``design_sound`` for.
+MAX_DESIGN_EVENTS = 12
+
+
 def design_sound(
     project_id: str,
     max_usd: float,
@@ -1101,8 +1108,10 @@ def design_sound(
     weave_project; no script, no voice is re-synthesized). ``max_usd`` is a
     **required** cap on what the design may spend, in USD; the call is recorded
     against it. ``allow_generate`` is off by default: sounds are then only
-    retrieved from licensed libraries, and nothing is generated for money; turn
-    it on only to let foley pay for a generated sound within ``max_usd``. The
+    retrieved from licensed libraries and no sound is generated; turn it on
+    only to let foley pay for a generated sound. Foley may still pay for an LLM
+    step to choose sounds, so ``max_usd`` (at most MAX_DESIGN_USD per call) is
+    the only bound on spend; this tool bills the connector's key, not yours. The
     licence intent follows the project's rights profile. Returns the design's
     mix id (retrievable like an episode) and the credits that must be
     published with it. Re-running with unchanged knobs reuses the design.
@@ -1111,8 +1120,14 @@ def design_sound(
     cap = _spend_cap(max_usd)
     from braidio.sound_design import DFLT_MAX_EVENTS, SoundDesign
 
+    events = DFLT_MAX_EVENTS if max_events is None else int(max_events)
+    if not 1 <= events <= MAX_DESIGN_EVENTS:
+        raise ToolError(
+            f"design_sound: max_events must be between 1 and {MAX_DESIGN_EVENTS}"
+        )
+
     design = SoundDesign(
-        max_events=DFLT_MAX_EVENTS if max_events is None else int(max_events),
+        max_events=events,
         max_usd=cap,
         allow_generate=bool(allow_generate),
     )
@@ -1125,7 +1140,18 @@ def design_sound(
         raise ToolError(str(exc)) from exc
     except ModuleNotFoundError as exc:  # foley not installed: before any spend
         raise ToolError(str(exc)) from exc
-    return _design_result(receipt, proj, project_id, cap=cap, design=design)
+    except Exception as exc:  # foley may have spent: the cap is the bound to record
+        partial = getattr(exc, "weave_receipt", None)
+        if partial is not None and partial.has_unknown_costs:
+            exc.weave_receipt = replace(
+                partial, cost_usd_actual=max(partial.cost_usd_actual, cap)
+            )
+        raise
+    try:
+        return _design_result(receipt, proj, project_id, cap=cap, design=design)
+    except Exception as exc:  # the design ran (and may have billed): carry the bound
+        exc.weave_receipt = replace(receipt, cost_usd_actual=cap)
+        raise
 
 
 def _spend_cap(max_usd) -> float:
@@ -1138,6 +1164,8 @@ def _spend_cap(max_usd) -> float:
         cap = float("nan")
     if not math.isfinite(cap) or cap <= 0:
         raise ToolError("design_sound: max_usd must be a positive number of USD")
+    if cap > MAX_DESIGN_USD:
+        raise ToolError(f"design_sound: max_usd is capped at {MAX_DESIGN_USD:g} USD per call")
     return cap
 
 

@@ -1102,19 +1102,13 @@ def design_sound(
     allow_generate: bool = False,
     max_events: int | None = None,
 ) -> dict:
-    """[COSTED] Add designed sound effects to an already woven project's episode.
+    """[COSTED] Add sound effects to an already woven project's current episode.
 
-    Runs foley over the project's current episode (weave it first with
-    weave_project; no script, no voice is re-synthesized). ``max_usd`` is a
-    **required** cap on what the design may spend, in USD; the call is recorded
-    against it. ``allow_generate`` is off by default: sounds are then only
-    retrieved from licensed libraries and no sound is generated; turn it on
-    only to let foley pay for a generated sound. Foley may still pay for an LLM
-    step to choose sounds, so ``max_usd`` (at most MAX_DESIGN_USD per call) is
-    the only bound on spend; this tool bills the connector's key, not yours. The
-    licence intent follows the project's rights profile. Returns the design's
-    mix id (retrievable like an episode) and the credits that must be
-    published with it. Re-running with unchanged knobs reuses the design.
+    Weave first (weave_project); no voice is re-synthesized. ``max_usd`` is a
+    required spend cap (at most 2 USD); it is the only bound, since
+    foley may pay for an LLM step. ``allow_generate`` (default off) lets it pay
+    for generated sounds. Bills the connector's key. Returns the mix id and the
+    credits to publish with it.
     """
     _require_nw("design_sound")
     cap = _spend_cap(max_usd)

@@ -549,7 +549,10 @@ def weave_project(
                 None
                 if ing.sound_design is None
                 else _design_sound(
-                    run, nw.get_transform(SOUND_DESIGN_TRANSFORM), woven, ing.sound_design
+                    run,
+                    nw.get_transform(SOUND_DESIGN_TRANSFORM),
+                    woven,
+                    ing.sound_design,
                 )
             )
             if designed is not None:  # retrievable by id, like the episode (#193)
@@ -588,7 +591,9 @@ def design_project_sound(project, sound_design, *, return_receipt: bool = False)
     sound_design.require(writes_mix=False)
     episode = project.current_episode()
     if episode is None:
-        raise ValueError("design_sound: the project has no episode yet; weave it first.")
+        raise ValueError(
+            "design_sound: the project has no episode yet; weave it first."
+        )
     stored = nw.annotations_at_tier(project.root, TIER_RENDER_PROFILE)
     profile = Profile(stored[-1].body["profile"]) if stored else DEFAULT_PROFILE
     results = []

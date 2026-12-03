@@ -1159,7 +1159,9 @@ def _spend_cap(max_usd) -> float:
     if not math.isfinite(cap) or cap <= 0:
         raise ToolError("design_sound: max_usd must be a positive number of USD")
     if cap > MAX_DESIGN_USD:
-        raise ToolError(f"design_sound: max_usd is capped at {MAX_DESIGN_USD:g} USD per call")
+        raise ToolError(
+            f"design_sound: max_usd is capped at {MAX_DESIGN_USD:g} USD per call"
+        )
     return cap
 
 
@@ -1184,11 +1186,7 @@ def _design_result(receipt, proj, project_id: str, *, cap: float, design) -> dic
             "cost_usd is the cap you set (an upper bound) unless cost_usd_actual "
             "is given; foley's spend is not always priced"
         ),
-        **(
-            _episode_retrieval(project_id, artifact_id)
-            if artifact_id
-            else {}
-        ),
+        **(_episode_retrieval(project_id, artifact_id) if artifact_id else {}),
     }
 
 

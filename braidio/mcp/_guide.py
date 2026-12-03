@@ -108,6 +108,7 @@ def capabilities() -> dict:
                 "render_production",
                 "render_format",
                 "weave_project",
+                "design_sound",
                 "narrate",
                 "render_dialogue",
                 "render_multivoice",
@@ -132,7 +133,7 @@ def capabilities() -> dict:
             ],
         },
         "notes": [
-            "Costed tools (narrate, render_*, weave_project) spend ElevenLabs "
+            "Costed tools (narrate, render_*, weave_project, design_sound) spend ElevenLabs "
             "credits — call estimate_cost first.",
             "Segment beats need a `source` (timed lines + audio): upload the media "
             "with upload_asset and pass its itemId as `source.asset_id`, or point "
@@ -167,6 +168,11 @@ def capabilities() -> dict:
             "published_substitute). Pass it to render_production, render_format, "
             "save_script or weave_project; call plan_production first to see what "
             "a profile would drop, free.",
+            "design_sound(project_id, max_usd) adds designed sound effects to an "
+            "already woven project's current episode (weave_project first). "
+            "`max_usd` is a required cap; `allow_generate` is off by default, so "
+            "sounds are only retrieved, never generated for money. Its result "
+            "names the design's mix id and the credits to publish with it.",
             "Every call is metered to the authenticated user; the connector is "
             "restricted to its allowlisted users.",
             "Bring your own ElevenLabs key by sending it as the `X-Elevenlabs-Key` "

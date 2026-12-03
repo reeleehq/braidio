@@ -1089,6 +1089,109 @@ def weave_project(
         raise
 
 
+#: The most one ``design_sound`` call may be allowed to spend, whatever the caller asks.
+MAX_DESIGN_USD = 2.0
+
+#: The most sounds per sentence a caller may ask ``design_sound`` for.
+MAX_DESIGN_EVENTS = 12
+
+
+def design_sound(
+    project_id: str,
+    max_usd: float,
+    allow_generate: bool = False,
+    max_events: int | None = None,
+) -> dict:
+    """[COSTED] Add sound effects to an already woven project's current episode.
+
+    Weave first (weave_project); no voice is re-synthesized. ``max_usd`` is a
+    required spend cap (at most 2 USD); it is the only bound, since
+    foley may pay for an LLM step. ``allow_generate`` (default off) lets it pay
+    for generated sounds. Bills the connector's key. Returns the mix id and the
+    credits to publish with it.
+    """
+    _require_nw("design_sound")
+    cap = _spend_cap(max_usd)
+    from braidio.sound_design import DFLT_MAX_EVENTS, SoundDesign
+
+    events = DFLT_MAX_EVENTS if max_events is None else int(max_events)
+    if not 1 <= events <= MAX_DESIGN_EVENTS:
+        raise ToolError(
+            f"design_sound: max_events must be between 1 and {MAX_DESIGN_EVENTS}"
+        )
+
+    design = SoundDesign(
+        max_events=events,
+        max_usd=cap,
+        allow_generate=bool(allow_generate),
+    )
+    proj = _workspace().open_project(project_id)
+    try:
+        receipt = braidio.transforms.design_project_sound(
+            proj, design, return_receipt=True
+        )
+    except ValueError as exc:  # no episode yet, a bad knob
+        raise ToolError(str(exc)) from exc
+    except ModuleNotFoundError as exc:  # foley not installed: before any spend
+        raise ToolError(str(exc)) from exc
+    except Exception as exc:  # foley may have spent: the cap is the bound to record
+        partial = getattr(exc, "weave_receipt", None)
+        if partial is not None and partial.has_unknown_costs:
+            exc.weave_receipt = replace(
+                partial, cost_usd_actual=max(partial.cost_usd_actual, cap)
+            )
+        raise
+    try:
+        return _design_result(receipt, proj, project_id, cap=cap, design=design)
+    except Exception as exc:  # the design ran (and may have billed): carry the bound
+        exc.weave_receipt = replace(receipt, cost_usd_actual=cap)
+        raise
+
+
+def _spend_cap(max_usd) -> float:
+    """``max_usd`` as a finite positive float, else a ToolError (the cap is mandatory)."""
+    import math
+
+    try:
+        cap = float(max_usd)
+    except (TypeError, ValueError):
+        cap = float("nan")
+    if not math.isfinite(cap) or cap <= 0:
+        raise ToolError("design_sound: max_usd must be a positive number of USD")
+    if cap > MAX_DESIGN_USD:
+        raise ToolError(f"design_sound: max_usd is capped at {MAX_DESIGN_USD:g} USD per call")
+    return cap
+
+
+def _design_result(receipt, proj, project_id: str, *, cap: float, design) -> dict:
+    """The ``design_sound`` result. foley's spend is a bound, not a reading: when
+    the receipt cannot price it, the ledger records the cap (``cost_usd``) as the
+    upper bound, never ``0.0``; a priced run reports ``cost_usd_actual`` too."""
+    from braidio.transforms import sound_design_row
+
+    row = sound_design_row(receipt.sound_design)
+    priced = not receipt.has_unknown_costs
+    artifact_id = row["artifact_id"]
+    return {
+        "project_id": project_id,
+        "episode_id": str(receipt.episode.id),
+        "sound_design": row,
+        "settings": design.to_dict(),
+        "cost_usd": cap,
+        "cost_usd_actual": round(receipt.cost_usd_actual, 6) if priced else None,
+        "cost_basis": "actual" if priced else "cap",
+        "cost_note": (
+            "cost_usd is the cap you set (an upper bound) unless cost_usd_actual "
+            "is given; foley's spend is not always priced"
+        ),
+        **(
+            _episode_retrieval(project_id, artifact_id)
+            if artifact_id
+            else {}
+        ),
+    }
+
+
 def _weave_result(
     receipt,
     *,

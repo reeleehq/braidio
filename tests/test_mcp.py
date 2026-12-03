@@ -283,7 +283,7 @@ def test_all_tools_registered():
             return {t.name for t in await c.list_tools()}
 
     assert asyncio.run(names()) == set(bmcp.TOOL_NAMES)
-    assert len(bmcp.COSTED_TOOLS) == 7
+    assert len(bmcp.COSTED_TOOLS) == 8
 
 
 def test_estimate_cost_tool():
@@ -2559,3 +2559,83 @@ def test_save_script_keeps_the_connectors_own_no_format_voice(monkeypatch):
     before = nw.annotations_at_tier(proj.root, "weave-configs")
     assert before and before[0].body["config"].get("model_id") in (None, _V2)
     assert braidio.defaults.default_delivery().model_id == _V3  # the fallback differs
+
+
+# --- design_sound (braidio#226): a separate, capped, costed tool -------------
+
+
+def test_design_sound_is_costed_and_the_weave_tool_is_unchanged():
+    import inspect
+
+    from braidio.mcp import tools
+
+    assert "design_sound" in bmcp.COSTED_TOOLS
+    assert "design_sound" not in bmcp.FREE_TOOLS
+    assert "sound_design" not in inspect.signature(tools.weave_project).parameters
+    params = inspect.signature(tools.design_sound).parameters
+    assert params["max_usd"].default is inspect.Parameter.empty  # mandatory cap
+    assert params["allow_generate"].default is False
+
+
+@pytest.mark.parametrize("cap", [0, -1, float("nan"), float("inf")])
+def test_design_sound_refuses_a_bad_cap(cap):
+    from fastmcp.exceptions import ToolError
+
+    from braidio.mcp import tools
+
+    with pytest.raises(ToolError, match="max_usd"):
+        tools._spend_cap(cap)
+
+
+@_NW
+def test_design_sound_passes_the_cap_and_records_it_when_spend_is_unpriced(monkeypatch):
+    seen = {}
+    design_ann = type(
+        "Ann",
+        (),
+        {
+            "id": "d1",
+            "body": {"artifact_id": "a" * 64, "duration_s": 2.0, "credits": {}},
+        },
+    )()
+    episode = type("Ann", (), {"id": "9a23da78-0a3e-4acf-a557-48bd6e519038"})()
+
+    def _design(proj, design, **kw):
+        seen["design"] = design
+        return braidio.WeaveReceipt(
+            episode, has_unknown_costs=True, sound_design=design_ann
+        )
+
+    monkeypatch.setattr(braidio.transforms, "design_project_sound", _design)
+    ledger = {}
+    server = _local_server(ledger=ledger)
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    r = _call(server, "design_sound", {"project_id": "demo", "max_usd": 0.25})
+    assert seen["design"].max_usd == 0.25
+    assert seen["design"].allow_generate is False
+    out = r.structured_content
+    assert out["cost_usd"] == 0.25 and out["cost_usd_actual"] is None
+    assert out["cost_basis"] == "cap"
+    assert out["sound_design"]["artifact_id"] == "a" * 64
+    assert out["retrieval"]["download"]["artifact_id"] == "a" * 64
+    (row,) = [
+        e for e in ledger.values() if e.get("tool") == "design_sound" and e["status"] == "done"
+    ]
+    assert row["cost_usd"] == 0.25  # the cap, never a free call
+
+
+@_NW
+def test_design_sound_without_a_cap_is_refused_by_the_schema():
+    server = _local_server(ledger={})
+    with pytest.raises(Exception):
+        _call(server, "design_sound", {"project_id": "demo"})
+
+
+def test_design_sound_has_a_server_side_ceiling():
+    from fastmcp.exceptions import ToolError
+
+    from braidio.mcp import tools
+
+    assert tools._spend_cap(tools.MAX_DESIGN_USD) == tools.MAX_DESIGN_USD
+    with pytest.raises(ToolError, match="capped"):
+        tools._spend_cap(tools.MAX_DESIGN_USD + 1)

@@ -1089,6 +1089,87 @@ def weave_project(
         raise
 
 
+def design_sound(
+    project_id: str,
+    max_usd: float,
+    allow_generate: bool = False,
+    max_events: int | None = None,
+) -> dict:
+    """[COSTED] Add designed sound effects to an already woven project's episode.
+
+    Runs foley over the project's current episode (weave it first with
+    weave_project; no script, no voice is re-synthesized). ``max_usd`` is a
+    **required** cap on what the design may spend, in USD; the call is recorded
+    against it. ``allow_generate`` is off by default: sounds are then only
+    retrieved from licensed libraries, and nothing is generated for money; turn
+    it on only to let foley pay for a generated sound within ``max_usd``. The
+    licence intent follows the project's rights profile. Returns the design's
+    mix id (retrievable like an episode) and the credits that must be
+    published with it. Re-running with unchanged knobs reuses the design.
+    """
+    _require_nw("design_sound")
+    cap = _spend_cap(max_usd)
+    from braidio.sound_design import DFLT_MAX_EVENTS, SoundDesign
+
+    design = SoundDesign(
+        max_events=DFLT_MAX_EVENTS if max_events is None else int(max_events),
+        max_usd=cap,
+        allow_generate=bool(allow_generate),
+    )
+    proj = _workspace().open_project(project_id)
+    try:
+        receipt = braidio.transforms.design_project_sound(
+            proj, design, return_receipt=True
+        )
+    except ValueError as exc:  # no episode yet, a bad knob
+        raise ToolError(str(exc)) from exc
+    except ModuleNotFoundError as exc:  # foley not installed: before any spend
+        raise ToolError(str(exc)) from exc
+    return _design_result(receipt, proj, project_id, cap=cap, design=design)
+
+
+def _spend_cap(max_usd) -> float:
+    """``max_usd`` as a finite positive float, else a ToolError (the cap is mandatory)."""
+    import math
+
+    try:
+        cap = float(max_usd)
+    except (TypeError, ValueError):
+        cap = float("nan")
+    if not math.isfinite(cap) or cap <= 0:
+        raise ToolError("design_sound: max_usd must be a positive number of USD")
+    return cap
+
+
+def _design_result(receipt, proj, project_id: str, *, cap: float, design) -> dict:
+    """The ``design_sound`` result. foley's spend is a bound, not a reading: when
+    the receipt cannot price it, the ledger records the cap (``cost_usd``) as the
+    upper bound, never ``0.0``; a priced run reports ``cost_usd_actual`` too."""
+    from braidio.transforms import sound_design_row
+
+    row = sound_design_row(receipt.sound_design)
+    priced = not receipt.has_unknown_costs
+    artifact_id = row["artifact_id"]
+    return {
+        "project_id": project_id,
+        "episode_id": str(receipt.episode.id),
+        "sound_design": row,
+        "settings": design.to_dict(),
+        "cost_usd": cap,
+        "cost_usd_actual": round(receipt.cost_usd_actual, 6) if priced else None,
+        "cost_basis": "actual" if priced else "cap",
+        "cost_note": (
+            "cost_usd is the cap you set (an upper bound) unless cost_usd_actual "
+            "is given; foley's spend is not always priced"
+        ),
+        **(
+            _episode_retrieval(project_id, artifact_id)
+            if artifact_id
+            else {}
+        ),
+    }
+
+
 def _weave_result(
     receipt,
     *,

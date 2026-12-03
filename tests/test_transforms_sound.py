@@ -415,3 +415,36 @@ def test_a_pruned_blob_is_re_designed_once_on_the_next_weave(
     assert again.sound_design is not None
     assert again.has_unknown_costs
     assert default_content_store().has_blob(again.sound_design.body["artifact_id"])
+
+
+def test_design_project_sound_designs_a_woven_project_without_its_script(
+    project, script_and_source, patched_synthesis, foley
+):
+    script, source = script_and_source
+    plain = braidio.weave_project(
+        project, script, source=source, profile=braidio.Profile.PUBLISHED
+    )
+    receipt = braidio.transforms.design_project_sound(
+        project,
+        braidio.SoundDesign(max_events=3, max_usd=0.5, allow_generate=False),
+        return_receipt=True,
+    )
+    assert receipt.episode.id == plain.id
+    assert receipt.sound_design.tier == "sound-design"
+    assert receipt.has_unknown_costs
+    (call,) = foley.calls
+    assert call["max_events"] == 3 and call["commercial_ok"] is True  # stored profile
+    (cfg,) = _tier(project, "sound-design-config")
+    assert cfg.body["max_usd"] == 0.5 and cfg.body["allow_generate"] is False
+    # the script's own nodes were left alone
+    assert braidio.transforms.sound_design_of(project, plain).id == receipt.sound_design.id
+    # unchanged knobs reuse the design
+    braidio.transforms.design_project_sound(
+        project, braidio.SoundDesign(max_events=3, max_usd=0.5, allow_generate=False)
+    )
+    assert len(foley.calls) == 1
+
+
+def test_design_project_sound_needs_an_episode(project, foley):
+    with pytest.raises(ValueError, match="no episode"):
+        braidio.transforms.design_project_sound(project, braidio.SoundDesign())

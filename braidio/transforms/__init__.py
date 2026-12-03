@@ -71,7 +71,11 @@ from braidio.transforms._common import (
     node_ref,
 )
 from braidio.weave_config import WeaveConfig
-from braidio.transforms._ingest import ingest_script, IngestedScript
+from braidio.transforms._ingest import (
+    ingest_script,
+    IngestedScript,
+    commit_sound_design_config,
+)
 from braidio.transforms import (  # noqa: F401
     _asset_refs,
     _voice,
@@ -151,6 +155,7 @@ __all__ = [
     "ingest_script",
     "IngestedScript",
     "weave_project",
+    "design_project_sound",
     "WeaveReceipt",
     "episode_timeline",
     "member_spans",
@@ -544,7 +549,7 @@ def weave_project(
                 None
                 if ing.sound_design is None
                 else _design_sound(
-                    run, nw.get_transform(SOUND_DESIGN_TRANSFORM), woven, ing
+                    run, nw.get_transform(SOUND_DESIGN_TRANSFORM), woven, ing.sound_design
                 )
             )
             if designed is not None:  # retrievable by id, like the episode (#193)
@@ -558,6 +563,57 @@ def weave_project(
     return WeaveReceipt.of(
         woven, results, sound_design=designed, delivery_kept=delivery_kept
     )
+
+
+def design_project_sound(project, sound_design, *, return_receipt: bool = False):
+    """Sound-design the **current episode** of an already woven ``project``.
+
+    The after-the-fact twin of ``weave_project(sound_design=...)``: no script, no
+    voice synthesis (the episode is read as it is, so nothing the weave bills is
+    re-run). Only the ``sound-design-config/v1`` node is written (replacing the
+    one there); nw's foley Transform then designs the episode, reusing a design
+    whose config has not changed. The licence intent follows the project's
+    recorded rights profile (the default one when it declared none). Raises
+    ``ValueError`` when the project has no episode yet. Its spend is unknown
+    (``has_unknown_costs``), bounded by ``sound_design.max_usd``.
+
+    Returns the ``sound-design/v1`` annotation, or a :class:`WeaveReceipt`
+    (``episode`` = the designed episode) with ``return_receipt=True``. A failure
+    carries the partial receipt as ``exc.weave_receipt``, as :func:`weave_project`.
+    """
+    import nw
+
+    from braidio.rights import DEFAULT_PROFILE, Profile
+
+    sound_design.require(writes_mix=False)
+    episode = project.current_episode()
+    if episode is None:
+        raise ValueError("design_sound: the project has no episode yet; weave it first.")
+    stored = nw.annotations_at_tier(project.root, TIER_RENDER_PROFILE)
+    profile = Profile(stored[-1].body["profile"]) if stored else DEFAULT_PROFILE
+    results = []
+
+    def run(transform, *primary, context=None, force=False):
+        results.append(
+            _execute(transform, project, *primary, context=context, force=force)
+        )
+        if not results[-1].annotations:
+            raise RuntimeError(f"{transform.name} produced nothing to design on")
+        return results[-1].annotations[0]
+
+    with nw.freshness_pass():
+        try:
+            config = commit_sound_design_config(project, sound_design, profile=profile)
+            designed = _design_sound(
+                run, nw.get_transform(SOUND_DESIGN_TRANSFORM), episode, config
+            )
+            register_sound_design(project, designed)
+        except Exception as exc:  # annotated and re-raised, never swallowed
+            exc.weave_receipt = WeaveReceipt.of(episode, results, failed=True)
+            raise
+    if not return_receipt:
+        return designed
+    return WeaveReceipt.of(episode, results, sound_design=designed)
 
 
 @dataclass(frozen=True)
@@ -617,7 +673,7 @@ class WeaveReceipt:
         )
 
 
-def _design_sound(run, transform, woven, ing):
+def _design_sound(run, transform, woven, config):
     """Run nw's sound-design Transform over the episode; when its cached mix was
     pruned from falaw's content store (:class:`nw.transforms.sound_design.SoundDesignMixGone`),
     design again once with ``force=True`` instead of wedging every re-weave
@@ -625,7 +681,7 @@ def _design_sound(run, transform, woven, ing):
     totals it as ``has_unknown_costs`` on the receipt."""
     from nw.transforms.sound_design import SoundDesignMixGone
 
-    context = {ing.sound_design.body_schema_uri: (ing.sound_design,)}
+    context = {config.body_schema_uri: (config,)}
     try:
         return run(transform, woven, context=context)
     except SoundDesignMixGone:

@@ -70,6 +70,7 @@ COSTED_TOOLS = [
     "render_production",
     "render_format",
     "weave_project",
+    "design_sound",
 ]
 
 TOOL_NAMES = FREE_TOOLS + COSTED_TOOLS

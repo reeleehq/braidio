@@ -512,11 +512,6 @@ def _sound_design_node(design: SoundDesign, *, plan: RenderPlan) -> _AuthoringNo
     Its licence intent is the rights plan's profile; validating it against
     nw's model here is what makes a bad knob fail before the first write.
     """
-    from nw.bodies.sound_design import (
-        SOUND_DESIGN_CONFIG_BODY_SCHEMA_URI,
-        SoundDesignConfigBodyV1,
-    )
-
     if design.designer is not None or design.writer is not None:
         raise ValueError(
             "sound design: a custom designer or writer runs on the fast path only "
@@ -527,9 +522,22 @@ def _sound_design_node(design: SoundDesign, *, plan: RenderPlan) -> _AuthoringNo
     return _AuthoringNode(
         tier=TIER_SOUND_DESIGN_CONFIG,
         identity=TIER_SOUND_DESIGN_CONFIG,
-        body=_json(SoundDesignConfigBodyV1(**design.to_config(plan.profile))),
-        body_schema_uri=SOUND_DESIGN_CONFIG_BODY_SCHEMA_URI,
+        body=_json(_sound_design_config_body(design, plan.profile)),
+        body_schema_uri=_sound_design_schema_uri(),
     )
+
+
+def _sound_design_config_body(design: SoundDesign, profile: Profile):
+    """nw's validated ``sound-design-config/v1`` model for ``design`` under ``profile``."""
+    from nw.bodies.sound_design import SoundDesignConfigBodyV1
+
+    return SoundDesignConfigBodyV1(**design.to_config(profile))
+
+
+def _sound_design_schema_uri() -> str:
+    from nw.bodies.sound_design import SOUND_DESIGN_CONFIG_BODY_SCHEMA_URI
+
+    return SOUND_DESIGN_CONFIG_BODY_SCHEMA_URI
 
 
 def _structure_node(*, structure, bed) -> _AuthoringNode | None:
@@ -841,44 +849,71 @@ def _commit_nodes(
     existing = _existing_by_identity(project)
     committed: dict[tuple[str, str], Annotation] = {}
     for node in nodes:
-        key = (node.tier, node.identity)
-        current, *duplicates = existing.pop(key, None) or [None]
-        for dup in duplicates:
-            project.graph.remove_annotation(dup.id)
-
-        body = dict(node.body)
-        if node.link is not None:
-            field, tier, identity = node.link
-            body[field] = str(committed[(tier, identity)].id)
-        reference = node.reference or (
-            current.reference if current is not None else node_ref(node.tier)
-        )
-        if current is not None and _same_value(
-            current,
-            body=body,
-            reference=reference,
-            body_schema_uri=node.body_schema_uri,
-        ):
-            committed[key] = current  # unchanged: not rewritten, not re-dated
-            continue
-
-        ann = Annotation(
-            id=current.id if current is not None else uuid.uuid4(),
-            tier=node.tier,
-            reference=reference,
-            body=body,
-            body_schema_uri=node.body_schema_uri,
-            provenance=_authored_provenance(),
-        )
-        if current is not None:
-            project.graph.remove_annotation(current.id)
-        project.graph.add_annotation(ann)
-        committed[key] = ann
+        _commit_one(project, node, existing, committed)
 
     for leftovers in existing.values():
         for ann in leftovers:
             project.graph.remove_annotation(ann.id)
     return committed
+
+
+def _commit_one(project, node, existing, committed) -> None:
+    """Write one planned ``node`` by identity (the body of :func:`_commit_nodes`'s loop)."""
+    key = (node.tier, node.identity)
+    current, *duplicates = existing.pop(key, None) or [None]
+    for dup in duplicates:
+        project.graph.remove_annotation(dup.id)
+
+    body = dict(node.body)
+    if node.link is not None:
+        field, tier, identity = node.link
+        body[field] = str(committed[(tier, identity)].id)
+    reference = node.reference or (
+        current.reference if current is not None else node_ref(node.tier)
+    )
+    if current is not None and _same_value(
+        current,
+        body=body,
+        reference=reference,
+        body_schema_uri=node.body_schema_uri,
+    ):
+        committed[key] = current  # unchanged: not rewritten, not re-dated
+        return
+
+    ann = Annotation(
+        id=current.id if current is not None else uuid.uuid4(),
+        tier=node.tier,
+        reference=reference,
+        body=body,
+        body_schema_uri=node.body_schema_uri,
+        provenance=_authored_provenance(),
+    )
+    if current is not None:
+        project.graph.remove_annotation(current.id)
+    project.graph.add_annotation(ann)
+    committed[key] = ann
+
+
+def commit_sound_design_config(
+    project, design: SoundDesign, *, profile: Profile
+) -> Annotation:
+    """Write only the singleton ``sound-design-config/v1`` node (replacing the
+    one there), leaving every other authoring node as it is: how a project that
+    is already woven is asked for a design without re-ingesting its script."""
+    node = _AuthoringNode(
+        tier=TIER_SOUND_DESIGN_CONFIG,
+        identity=TIER_SOUND_DESIGN_CONFIG,
+        body=_json(_sound_design_config_body(design, profile)),
+        body_schema_uri=_sound_design_schema_uri(),
+    )
+    existing = {
+        k: v
+        for k, v in _existing_by_identity(project).items()
+        if k[0] == TIER_SOUND_DESIGN_CONFIG
+    }
+    committed: dict[tuple[str, str], Annotation] = {}
+    _commit_one(project, node, existing, committed)
+    return committed[(TIER_SOUND_DESIGN_CONFIG, TIER_SOUND_DESIGN_CONFIG)]
 
 
 def _existing_by_identity(project) -> dict[tuple[str, str | None], list[Annotation]]:

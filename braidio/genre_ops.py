@@ -40,6 +40,7 @@ COST_NOTE = (
     "this run synthesized (0 when every take was reused)"
 )
 
+
 class CommentaryOpRefused(GenreOpRefused):
     """A commentary op declined: a bad argument or a script this host cannot take."""
 
@@ -91,7 +92,9 @@ def _render_models(fmt, delivery: Optional[str]) -> tuple:
         narration = fmt.narration_delivery
     else:
         try:
-            narration = as_delivery(delivery if delivery is not None else DEFAULT_DELIVERY)
+            narration = as_delivery(
+                delivery if delivery is not None else DEFAULT_DELIVERY
+            )
         except (TypeError, ValueError) as exc:
             raise CommentaryOpRefused(str(exc)) from exc
     cast = fmt.cast if fmt is not None and fmt.cast is not None else DEFAULT_CAST
@@ -103,9 +106,10 @@ def _graph_models(project, fmt) -> tuple:
     import braidio
     from braidio.conversation import DEFAULT_CAST
 
-    config = braidio.transforms.resolve_config(
-        project, fmt, fallback_delivery=None
-    ) or braidio.WeaveConfig()
+    config = (
+        braidio.transforms.resolve_config(project, fmt, fallback_delivery=None)
+        or braidio.WeaveConfig()
+    )
     cast = fmt.cast if fmt is not None and fmt.cast is not None else DEFAULT_CAST
     return config.model_id, cast.model_id
 
@@ -274,7 +278,9 @@ def weave_project(
             "artifact_id": body.get("artifact_id"),
             "duration_s": body.get("duration_s"),
             "profile": profile,
-            **_cost(scr, profile, model_id=model_id, dialogue_model_id=dialogue_model_id),
+            **_cost(
+                scr, profile, model_id=model_id, dialogue_model_id=dialogue_model_id
+            ),
             "cost_usd_actual": (
                 None if receipt.has_unknown_costs else round(receipt.cost_usd_actual, 6)
             ),
@@ -304,8 +310,13 @@ def _cap(max_usd) -> float:
     return cap
 
 
-def _quote_design(project, *, max_usd: float, allow_generate: bool = False,
-                  max_events: Optional[int] = None) -> float:
+def _quote_design(
+    project,
+    *,
+    max_usd: float,
+    allow_generate: bool = False,
+    max_events: Optional[int] = None,
+) -> float:
     """The most a sound design can spend: the caller's cap (foley's spend is unpriced)."""
     return _cap(max_usd)
 
@@ -333,7 +344,9 @@ def design_sound(
         raise CommentaryOpRefused(
             f"max_events must be between 1 and {MAX_DESIGN_EVENTS}"
         )
-    design = SoundDesign(max_events=events, max_usd=cap, allow_generate=bool(allow_generate))
+    design = SoundDesign(
+        max_events=events, max_usd=cap, allow_generate=bool(allow_generate)
+    )
     try:
         receipt = braidio.transforms.design_project_sound(
             project, design, return_receipt=True
@@ -367,29 +380,50 @@ COMMENTARY_WEAVE_OPS: tuple = register_genre_ops(
     COMMENTARY_WEAVE_SLUG,
     [
         GenreOp(
-            STATUS_OP, project_status, title="Show where the production stands",
+            STATUS_OP,
+            project_status,
+            title="Show where the production stands",
             effect="read",
         ),
         GenreOp(
-            "estimate_cost", estimate_cost, title="Estimate what a script costs",
+            "estimate_cost",
+            estimate_cost,
+            title="Estimate what a script costs",
             effect="read",
         ),
         GenreOp(
-            "plan_production", plan_production,
-            title="Check which beats can render under a rights profile", effect="read",
+            "plan_production",
+            plan_production,
+            title="Check which beats can render under a rights profile",
+            effect="read",
         ),
         GenreOp(
-            "save_script", save_script, title="Save the script", effect="write",
+            "save_script",
+            save_script,
+            title="Save the script",
+            effect="write",
             invalidates=(STATUS_OP,),
         ),
         GenreOp(
-            "weave_project", weave_project, title="Weave the episode", effect="render",
-            runs="job", spends=True, quote=_quote_weave, host_params=("api_key",),
+            "weave_project",
+            weave_project,
+            title="Weave the episode",
+            effect="render",
+            runs="job",
+            spends=True,
+            quote=_quote_weave,
+            host_params=("api_key",),
             invalidates=(STATUS_OP,),
         ),
         GenreOp(
-            "design_sound", design_sound, title="Add sound effects", effect="render",
-            runs="job", spends=True, quote=_quote_design, invalidates=(STATUS_OP,),
+            "design_sound",
+            design_sound,
+            title="Add sound effects",
+            effect="render",
+            runs="job",
+            spends=True,
+            quote=_quote_design,
+            invalidates=(STATUS_OP,),
         ),
     ],
 )

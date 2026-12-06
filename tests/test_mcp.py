@@ -2291,6 +2291,24 @@ def test_a_delivery_reaches_the_render_and_the_weave(monkeypatch, distinct_rates
     _call(server, "render_format", {"format_id": "solo_explainer", "script": _THOUSAND})
     assert "delivery" not in seen  # omitted: today's behaviour
 
+    # the weave: the delivery is handed to braidio.weave_project, not just priced
+    woven = {}
+
+    def _weave(proj, scr, **kw):
+        woven.update(kw)
+        episode = type("Ann", (), {"id": "9a23da78-0a3e-4acf-a557-48bd6e519038",
+                                   "body": {"url": "file:///x"}})()
+        return braidio.WeaveReceipt(episode)
+
+    monkeypatch.setattr(braidio, "weave_project", _weave)
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    out = _call(server, "weave_project", {
+        "project_id": "demo", "script": _THOUSAND, "format_id": "solo_explainer",
+        "delivery": "v3-presenter",
+    }).structured_content
+    assert woven["delivery"] is braidio.DELIVERIES["v3-presenter"]
+    assert "delivery_ignored_reason" not in out  # a fresh project takes it
+
     from fastmcp.exceptions import ToolError
 
     with pytest.raises(ToolError, match="list_deliveries"):

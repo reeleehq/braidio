@@ -211,10 +211,9 @@ def estimate_cost(
 
     ``script`` is a JSON script envelope (shape: see :func:`weave_project`). Only
     narration + dialogue text is billed. Pass the ``format_id`` and/or ``delivery``
-    (a delivery overrides the format's; default narration) and ``profile`` you
-    will render with. A re-weave keeps the narration model a project was first
-    voiced with: pass its format.
-    Returns exact character counts and an honest dollar estimate.
+    (it overrides the format's; default narration) and ``profile`` you will render
+    with. A re-weave keeps the model a project was first voiced with. Returns exact
+    character counts and an honest dollar estimate.
     """
     model_id, dialogue_model_id = _render_models(_format(format_id), delivery)
     roll = braidio.estimate_cost(
@@ -1204,6 +1203,18 @@ def _weave_result(
     """The ``weave_project`` tool's result for a finished weave."""
     episode = receipt.episode
     body = episode.body
+    config = (
+        braidio.transforms.resolve_config(
+            proj,
+            fmt,
+            delivery=None if delivery is None else _delivery(delivery),
+            fallback_delivery=None,
+        )
+        or braidio.WeaveConfig()
+    )
+    # a project already voiced keeps its narration model and ignores a later delivery
+    # (resolve_config warns, which never reaches the caller): say so in the result
+    delivery_ignored = delivery is not None and config.model_id != _delivery(delivery).model_id
     return {
         "episode": to_json(body),
         "url": body.get("url"),
@@ -1213,15 +1224,7 @@ def _weave_result(
             profile,
             # what the graph voiced the narration with: the project's config
             # (None = ingest's default WeaveConfig, as ingest itself resolves it)
-            model_id=(
-                braidio.transforms.resolve_config(
-                    proj,
-                    fmt,
-                    delivery=None if delivery is None else _delivery(delivery),
-                    fallback_delivery=None,
-                )
-                or braidio.WeaveConfig()
-            ).model_id,
+            model_id=config.model_id,
             # the dialogue half of the one-shot rule: the format's cast, else
             # the default cast — as the graph's dialogue-cast node resolves it
             dialogue_model_id=_render_models(fmt, delivery)[1],
@@ -1229,4 +1232,14 @@ def _weave_result(
         **_weave_spend(receipt),
         "sting_applied": sting_applied,
         "sting_ignored_reason": sting_ignored_reason,
+        **(
+            {
+                "delivery_ignored_reason": (
+                    f"this project was already voiced with {config.model_id}; "
+                    f"delivery {delivery!r} was not applied"
+                )
+            }
+            if delivery_ignored
+            else {}
+        ),
     }

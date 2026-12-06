@@ -108,3 +108,21 @@ def test_a_zero_length_sting_is_refused_where_it_is_declared():
 
     with pytest.raises(ValueError, match="max_len_s"):
         Sting("hit.mp3", max_len_s=0.0)
+
+
+def test_level_part_does_not_meter_the_output_and_tolerates_no_output_lufs(tmp_path, monkeypatch):
+    """braidio#204: nothing reads the written file's loudness, so don't pay for it."""
+    from mixing.loudness import LeveledFile
+
+    import braidio.leveling as leveling
+
+    seen = {}
+
+    def fake_level_file(src, dst, **kwargs):
+        seen.update(kwargs)
+        return LeveledFile(output=dst, gain_db=0.0, measured_lufs=-20.0, output_lufs=None)
+
+    monkeypatch.setattr(leveling, "level_file", fake_level_file)
+    out = level_part(tmp_path / "in.wav", tmp_path / "out.wav")
+    assert seen["meter_output"] is False
+    assert out == tmp_path / "out.wav"

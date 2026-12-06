@@ -1704,37 +1704,38 @@ there, where the mix’s limiter would have held it.
 
 ### Modules
 
-| [`align`](braidio.align.html.md#module-braidio.align)                     | Time an authored script on narration braidio did not render (braidio#212).                                 |
-|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| [`captions`](braidio.captions.html.md#module-braidio.captions)               | Subtitles for a rendered production, built from the script it was rendered from.                           |
-| [`compose`](braidio.compose.html.md#module-braidio.compose)                 | Config-driven narration composition (#20) — the reusable entrypoint.                                       |
-| [`conversation`](braidio.conversation.html.md#module-braidio.conversation)       | Conversational register: render an exchange as people *talking to each other*.                             |
-| [`cost`](braidio.cost.html.md#module-braidio.cost)                       | Cost model for braidio's paid operations (ElevenLabs TTS).                                                 |
-| [`defaults`](braidio.defaults.html.md#module-braidio.defaults)               | User-overridable, persisted defaults for how braidio renders a voice.                                      |
-| [`delivery`](braidio.delivery.html.md#module-braidio.delivery)               | Narration *delivery* presets — model + voice settings (issue #10, expressiveness).                         |
-| [`dialogue_lines`](braidio.dialogue_lines.html.md#module-braidio.dialogue_lines)   | Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.                               |
-| [`formats`](braidio.formats.html.md#module-braidio.formats)                 | Ready-made **format templates** — high-quality presets under standard names.                               |
-| [`jsonio`](braidio.jsonio.html.md#module-braidio.jsonio)                   | JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).                         |
-| [`kinds`](braidio.kinds.html.md#module-braidio.kinds)                     | Production kinds braidio defines.                                                                          |
-| [`leveling`](braidio.leveling.html.md#module-braidio.leveling)               | Level one spoken part to a loudness target with a single measured gain.                                    |
-| [`markdown_script`](braidio.markdown_script.html.md#module-braidio.markdown_script) | Markdown → narration beats, for reading a written document aloud.                                          |
-| [`multivoice`](braidio.multivoice.html.md#module-braidio.multivoice)           | Multi-voice narration: cycle a pool of voices across segments (issue #10).                                 |
-| [`music`](braidio.music.html.md#module-braidio.music)                     | Music bed — an instrumental underscore laid under the whole production, ducked.                            |
-| [`pacing`](braidio.pacing.html.md#module-braidio.pacing)                   | Intra-beat narration pacing — how one narration beat becomes spoken *turns*.                               |
-| [`relevance`](braidio.relevance.html.md#module-braidio.relevance)             | How well a still relates to the words spoken over it — the scorer seam.                                    |
-| [`render`](braidio.render.html.md#module-braidio.render)                   | Render a [`Script`](braidio.script.html.md#braidio.script.Script) into an audio file. |
-| [`rights`](braidio.rights.html.md#module-braidio.rights)                   | Render profiles: enforce personal-vs-published rights as data.                                             |
-| [`script`](braidio.script.html.md#module-braidio.script)                   | Composition model — the ordered beats a render walks.                                                      |
-| [`sound_design`](braidio.sound_design.html.md#module-braidio.sound_design)       | Sound design for a rendered production: foley chooses and places the effects (braidio#161).                |
-| [`sources`](braidio.sources.html.md#module-braidio.sources)                 | Segment sources: resolve a *reference* to a cuttable `[start, end]` window.                                |
-| [`structure`](braidio.structure.html.md#module-braidio.structure)             | Structural music — stings at scene breaks, fade-to-spotlight on exhibits.                                  |
-| [`style`](braidio.style.html.md#module-braidio.style)                     | Style audit — flag the recycled rhetorical tics in commentary text.                                        |
-| [`testing`](braidio.testing.html.md#module-braidio.testing)                 | Test helpers for hosts that build on braidio, importable without pytest (braidio#229).                     |
-| [`textprep`](braidio.textprep.html.md#module-braidio.textprep)               | Text preparation for scripts — clean OCR'd source, tidy authored lines.                                    |
-| [`timeline`](braidio.timeline.html.md#module-braidio.timeline)               | Timeline breakdown — what a production spends its time on, and in what order.                              |
-| [`tts`](braidio.tts.html.md#module-braidio.tts)                         | ElevenLabs narration synthesis.                                                                            |
-| [`video`](braidio.video.html.md#module-braidio.video)                     | Turn a rendered production into a Ken Burns film over still images.                                        |
-| [`voice_library`](braidio.voice_library.html.md#module-braidio.voice_library)     | Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.                                 |
-| [`weave`](braidio.weave.html.md#module-braidio.weave)                     | Weave narration + audio clips on a timeline (#21) — the reusable mix engine.                               |
-| [`weave_config`](braidio.weave_config.html.md#module-braidio.weave_config)       | WeaveConfig — every editing choice for weaving narration + segments (#20).                                 |
-| [`wire_limits`](braidio.wire_limits.html.md#module-braidio.wire_limits)         | Constants the MCP tools and the genre ops both enforce: one definition each.                               |
+| [`align`](braidio.align.html.md#module-braidio.align)                       | Time an authored script on narration braidio did not render (braidio#212).                                 |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| [`captions`](braidio.captions.html.md#module-braidio.captions)                 | Subtitles for a rendered production, built from the script it was rendered from.                           |
+| [`commentary_rules`](braidio.commentary_rules.html.md#module-braidio.commentary_rules) | The rules a commentary production's spend runs by: one copy, two surfaces.                                 |
+| [`compose`](braidio.compose.html.md#module-braidio.compose)                   | Config-driven narration composition (#20) — the reusable entrypoint.                                       |
+| [`conversation`](braidio.conversation.html.md#module-braidio.conversation)         | Conversational register: render an exchange as people *talking to each other*.                             |
+| [`cost`](braidio.cost.html.md#module-braidio.cost)                         | Cost model for braidio's paid operations (ElevenLabs TTS).                                                 |
+| [`defaults`](braidio.defaults.html.md#module-braidio.defaults)                 | User-overridable, persisted defaults for how braidio renders a voice.                                      |
+| [`delivery`](braidio.delivery.html.md#module-braidio.delivery)                 | Narration *delivery* presets — model + voice settings (issue #10, expressiveness).                         |
+| [`dialogue_lines`](braidio.dialogue_lines.html.md#module-braidio.dialogue_lines)     | Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.                               |
+| [`formats`](braidio.formats.html.md#module-braidio.formats)                   | Ready-made **format templates** — high-quality presets under standard names.                               |
+| [`jsonio`](braidio.jsonio.html.md#module-braidio.jsonio)                     | JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).                         |
+| [`kinds`](braidio.kinds.html.md#module-braidio.kinds)                       | Production kinds braidio defines.                                                                          |
+| [`leveling`](braidio.leveling.html.md#module-braidio.leveling)                 | Level one spoken part to a loudness target with a single measured gain.                                    |
+| [`markdown_script`](braidio.markdown_script.html.md#module-braidio.markdown_script)   | Markdown → narration beats, for reading a written document aloud.                                          |
+| [`multivoice`](braidio.multivoice.html.md#module-braidio.multivoice)             | Multi-voice narration: cycle a pool of voices across segments (issue #10).                                 |
+| [`music`](braidio.music.html.md#module-braidio.music)                       | Music bed — an instrumental underscore laid under the whole production, ducked.                            |
+| [`pacing`](braidio.pacing.html.md#module-braidio.pacing)                     | Intra-beat narration pacing — how one narration beat becomes spoken *turns*.                               |
+| [`relevance`](braidio.relevance.html.md#module-braidio.relevance)               | How well a still relates to the words spoken over it — the scorer seam.                                    |
+| [`render`](braidio.render.html.md#module-braidio.render)                     | Render a [`Script`](braidio.script.html.md#braidio.script.Script) into an audio file. |
+| [`rights`](braidio.rights.html.md#module-braidio.rights)                     | Render profiles: enforce personal-vs-published rights as data.                                             |
+| [`script`](braidio.script.html.md#module-braidio.script)                     | Composition model — the ordered beats a render walks.                                                      |
+| [`sound_design`](braidio.sound_design.html.md#module-braidio.sound_design)         | Sound design for a rendered production: foley chooses and places the effects (braidio#161).                |
+| [`sources`](braidio.sources.html.md#module-braidio.sources)                   | Segment sources: resolve a *reference* to a cuttable `[start, end]` window.                                |
+| [`structure`](braidio.structure.html.md#module-braidio.structure)               | Structural music — stings at scene breaks, fade-to-spotlight on exhibits.                                  |
+| [`style`](braidio.style.html.md#module-braidio.style)                       | Style audit — flag the recycled rhetorical tics in commentary text.                                        |
+| [`testing`](braidio.testing.html.md#module-braidio.testing)                   | Test helpers for hosts that build on braidio, importable without pytest (braidio#229).                     |
+| [`textprep`](braidio.textprep.html.md#module-braidio.textprep)                 | Text preparation for scripts — clean OCR'd source, tidy authored lines.                                    |
+| [`timeline`](braidio.timeline.html.md#module-braidio.timeline)                 | Timeline breakdown — what a production spends its time on, and in what order.                              |
+| [`tts`](braidio.tts.html.md#module-braidio.tts)                           | ElevenLabs narration synthesis.                                                                            |
+| [`video`](braidio.video.html.md#module-braidio.video)                       | Turn a rendered production into a Ken Burns film over still images.                                        |
+| [`voice_library`](braidio.voice_library.html.md#module-braidio.voice_library)       | Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.                                 |
+| [`weave`](braidio.weave.html.md#module-braidio.weave)                       | Weave narration + audio clips on a timeline (#21) — the reusable mix engine.                               |
+| [`weave_config`](braidio.weave_config.html.md#module-braidio.weave_config)         | WeaveConfig — every editing choice for weaving narration + segments (#20).                                 |
+| [`wire_limits`](braidio.wire_limits.html.md#module-braidio.wire_limits)           | Constants the MCP tools and the genre ops both enforce: one definition each.                               |

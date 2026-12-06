@@ -1,4 +1,4 @@
-> built 2026-12-06 12:37 UTC from 9cebdd2 (main) · braidio 0.0.154. Details: build_info.json
+> built 2026-12-06 16:57 UTC from 25506ec (main) · braidio 0.0.155. Details: build_info.json
 
 # index.html.md
 
@@ -469,6 +469,151 @@ Render `cues` as an SRT document.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+
+# _autosummary/braidio.commentary_rules.html.md
+
+# braidio.commentary_rules
+
+The rules a commentary production’s spend runs by: one copy, two surfaces.
+
+Two surfaces drive the same production: the MCP connector’s `braidio_*` tools
+(`braidio.mcp.tools`) and the `commentary_weave` genre ops
+(`braidio.genre_ops`, which a browser host serves). Both price a script, validate
+a sound-design cap, voice a weave with a model and meter a failed run’s partial spend by
+the same rules, so the rules live here (braidio#268) and each surface only translates
+[`Refused`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.Refused) into its own error (`ToolError` / `CommentaryOpRefused`).
+
+Import-safe: it needs neither `fastmcp` nor `nw` (the free `estimate_cost` tool
+runs without the nw layer), and braidio’s core is imported lazily in the functions.
+A refusal’s text is what both surfaces show a caller, so a tool pins it in its tests.
+
+### Module Attributes
+
+| [`COST_NOTE`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.COST_NOTE)   | What the two spend figures of a weave mean, for whoever reads the result.   |
+|--------------------------------------------------------------|-----------------------------------------------------------------------------|
+
+### Functions
+
+| [`delivery_for`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.delivery_for)(name)                             | The [`braidio.Delivery`](_autosummary/braidio.html.md#braidio.Delivery) a delivery/register preset `name` resolves to.   |
+|-------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| [`format_for`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.format_for)(format_id)                          | The [`Format`](_autosummary/braidio.formats.html.md#braidio.formats.Format) for `format_id` (`None` = none).                     |
+| [`graph_config`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.graph_config)(project, fmt, \*[, delivery])     | The weave config the GRAPH voices `project` with (a bare one when it has none).                                                         |
+| [`graph_models`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.graph_models)(project, fmt)                     | The models the GRAPH voices with: the project's weave config, the format's cast.                                                        |
+| [`price_beats`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.price_beats)(scr, profile, \*, model_id, ...)   | The estimate of the beats that WILL render under `profile` (a rate estimate).                                                           |
+| [`profile_for`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.profile_for)(profile)                           | The [`Profile`](_autosummary/braidio.rights.html.md#braidio.rights.Profile) for `profile`, or a refusal naming the choices.     |
+| [`render_models`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.render_models)(fmt[, delivery])                 | `(narration model_id, dialogue model_id)` a one-shot render voices with.                                                                |
+| [`run_sound_design`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.run_sound_design)(project, design, \*, cap)     | Design the project's sound; a failure carries the spend bound for the ledger.                                                           |
+| [`sound_design_for`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.sound_design_for)(\*, cap, allow_generate, ...) | The [`SoundDesign`](_autosummary/braidio.sound_design.html.md#braidio.sound_design.SoundDesign) a capped call asks for.               |
+| [`sound_design_result`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.sound_design_result)(receipt, design, \*, cap)  | The surface-independent result of a sound design.                                                                                       |
+| [`spend_cap`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.spend_cap)(max_usd)                             | `max_usd` as a finite positive float within `MAX_DESIGN_USD` (mandatory).                                                               |
+| [`weave_spend`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.weave_spend)(receipt)                           | What a weave actually synthesized, for the spend ledger (braidio#159).                                                                  |
+
+### Exceptions
+
+| [`Refused`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.Refused)   | A rule declined an argument; the message names the choices.   |
+|------------------------------------------------------------|---------------------------------------------------------------|
+
+### braidio.commentary_rules.COST_NOTE *= 'cost_usd estimates synthesizing the whole script; cost_usd_actual is what this run synthesized (0 when every take was reused)'*
+
+What the two spend figures of a weave mean, for whoever reads the result.
+
+### *exception* braidio.commentary_rules.Refused
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+A rule declined an argument; the message names the choices.
+
+### braidio.commentary_rules.delivery_for(name)
+
+The [`braidio.Delivery`](_autosummary/braidio.html.md#braidio.Delivery) a delivery/register preset `name` resolves to.
+
+### braidio.commentary_rules.format_for(format_id)
+
+The [`Format`](_autosummary/braidio.formats.html.md#braidio.formats.Format) for `format_id` (`None` = none).
+
+### braidio.commentary_rules.graph_config(project, fmt, , delivery=None)
+
+The weave config the GRAPH voices `project` with (a bare one when it has none).
+
+A project already voiced keeps its narration model and ignores a later `delivery`.
+
+### braidio.commentary_rules.graph_models(project, fmt)
+
+The models the GRAPH voices with: the project’s weave config, the format’s cast.
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
+
+### braidio.commentary_rules.price_beats(scr, profile, , model_id, dialogue_model_id)
+
+The estimate of the beats that WILL render under `profile` (a rate estimate).
+
+[`braidio.cost.price_plan()`](_autosummary/braidio.cost.html.md#braidio.cost.price_plan) over [`braidio.plan_production()`](_autosummary/braidio.html.md#braidio.plan_production) (the SSOT for the
+rights projection: under `"published"` dropped clips cost nothing and synthesized
+substitutes are billed), at the models the render submits. Characters are exact.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### braidio.commentary_rules.profile_for(profile)
+
+The [`Profile`](_autosummary/braidio.rights.html.md#braidio.rights.Profile) for `profile`, or a refusal naming the choices.
+
+### braidio.commentary_rules.render_models(fmt, delivery=None)
+
+`(narration model_id, dialogue model_id)` a one-shot render voices with.
+
+The named `delivery` when given (it wins over the format’s), else the format’s
+narration delivery, else [`DEFAULT_DELIVERY`](_autosummary/braidio.wire_limits.html.md#braidio.wire_limits.DEFAULT_DELIVERY); the format’s
+cast, else `DEFAULT_CAST`. Stated once, so `estimate_cost` prices exactly what
+`render_format` / `render_production` will submit (braidio#175).
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
+
+### braidio.commentary_rules.run_sound_design(project, design, , cap)
+
+Design the project’s sound; a failure carries the spend bound for the ledger.
+
+`ValueError` (no episode yet, a bad knob) and a missing foley are [`Refused`](_autosummary/braidio.commentary_rules.html.md#braidio.commentary_rules.Refused)
+(before any spend). Any other failure is re-raised with its receipt’s unknown spend
+raised to `cap`: foley may have spent, and the cap is the bound to record.
+
+### braidio.commentary_rules.sound_design_for(, cap, allow_generate, max_events)
+
+The [`SoundDesign`](_autosummary/braidio.sound_design.html.md#braidio.sound_design.SoundDesign) a capped call asks for.
+
+### braidio.commentary_rules.sound_design_result(receipt, design, , cap)
+
+The surface-independent result of a sound design.
+
+foley’s spend is a bound, not a reading: when the receipt cannot price it, the ledger
+records the cap (`cost_usd`) as the upper bound, never `0.0`; a priced run
+reports `cost_usd_actual` too. Any failure building it carries the bound.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### braidio.commentary_rules.spend_cap(max_usd)
+
+`max_usd` as a finite positive float within `MAX_DESIGN_USD` (mandatory).
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
+### braidio.commentary_rules.weave_spend(receipt)
+
+What a weave actually synthesized, for the spend ledger (braidio#159).
+
+`cost_usd_actual` is what *this* run synthesized (`0.0` on a re-run that reused
+every render), `None` when some stage could not be priced, so a ledger falls back
+to the estimate rather than recording an unknown spend as free. A run that fails
+part-way reports nothing here: its partial spend is on the exception
+(`exc.weave_receipt`).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
 # _autosummary/braidio.compose.html.md
@@ -3111,40 +3256,41 @@ there, where the mix’s limiter would have held it.
 
 ### Modules
 
-| [`align`](_autosummary/braidio.align.html.md#module-braidio.align)                     | Time an authored script on narration braidio did not render (braidio#212).                                 |
-|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| [`captions`](_autosummary/braidio.captions.html.md#module-braidio.captions)               | Subtitles for a rendered production, built from the script it was rendered from.                           |
-| [`compose`](_autosummary/braidio.compose.html.md#module-braidio.compose)                 | Config-driven narration composition (#20) — the reusable entrypoint.                                       |
-| [`conversation`](_autosummary/braidio.conversation.html.md#module-braidio.conversation)       | Conversational register: render an exchange as people *talking to each other*.                             |
-| [`cost`](_autosummary/braidio.cost.html.md#module-braidio.cost)                       | Cost model for braidio's paid operations (ElevenLabs TTS).                                                 |
-| [`defaults`](_autosummary/braidio.defaults.html.md#module-braidio.defaults)               | User-overridable, persisted defaults for how braidio renders a voice.                                      |
-| [`delivery`](_autosummary/braidio.delivery.html.md#module-braidio.delivery)               | Narration *delivery* presets — model + voice settings (issue #10, expressiveness).                         |
-| [`dialogue_lines`](_autosummary/braidio.dialogue_lines.html.md#module-braidio.dialogue_lines)   | Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.                               |
-| [`formats`](_autosummary/braidio.formats.html.md#module-braidio.formats)                 | Ready-made **format templates** — high-quality presets under standard names.                               |
-| [`jsonio`](_autosummary/braidio.jsonio.html.md#module-braidio.jsonio)                   | JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).                         |
-| [`kinds`](_autosummary/braidio.kinds.html.md#module-braidio.kinds)                     | Production kinds braidio defines.                                                                          |
-| [`leveling`](_autosummary/braidio.leveling.html.md#module-braidio.leveling)               | Level one spoken part to a loudness target with a single measured gain.                                    |
-| [`markdown_script`](_autosummary/braidio.markdown_script.html.md#module-braidio.markdown_script) | Markdown → narration beats, for reading a written document aloud.                                          |
-| [`multivoice`](_autosummary/braidio.multivoice.html.md#module-braidio.multivoice)           | Multi-voice narration: cycle a pool of voices across segments (issue #10).                                 |
-| [`music`](_autosummary/braidio.music.html.md#module-braidio.music)                     | Music bed — an instrumental underscore laid under the whole production, ducked.                            |
-| [`pacing`](_autosummary/braidio.pacing.html.md#module-braidio.pacing)                   | Intra-beat narration pacing — how one narration beat becomes spoken *turns*.                               |
-| [`relevance`](_autosummary/braidio.relevance.html.md#module-braidio.relevance)             | How well a still relates to the words spoken over it — the scorer seam.                                    |
-| [`render`](_autosummary/braidio.render.html.md#module-braidio.render)                   | Render a [`Script`](_autosummary/braidio.script.html.md#braidio.script.Script) into an audio file. |
-| [`rights`](_autosummary/braidio.rights.html.md#module-braidio.rights)                   | Render profiles: enforce personal-vs-published rights as data.                                             |
-| [`script`](_autosummary/braidio.script.html.md#module-braidio.script)                   | Composition model — the ordered beats a render walks.                                                      |
-| [`sound_design`](_autosummary/braidio.sound_design.html.md#module-braidio.sound_design)       | Sound design for a rendered production: foley chooses and places the effects (braidio#161).                |
-| [`sources`](_autosummary/braidio.sources.html.md#module-braidio.sources)                 | Segment sources: resolve a *reference* to a cuttable `[start, end]` window.                                |
-| [`structure`](_autosummary/braidio.structure.html.md#module-braidio.structure)             | Structural music — stings at scene breaks, fade-to-spotlight on exhibits.                                  |
-| [`style`](_autosummary/braidio.style.html.md#module-braidio.style)                     | Style audit — flag the recycled rhetorical tics in commentary text.                                        |
-| [`testing`](_autosummary/braidio.testing.html.md#module-braidio.testing)                 | Test helpers for hosts that build on braidio, importable without pytest (braidio#229).                     |
-| [`textprep`](_autosummary/braidio.textprep.html.md#module-braidio.textprep)               | Text preparation for scripts — clean OCR'd source, tidy authored lines.                                    |
-| [`timeline`](_autosummary/braidio.timeline.html.md#module-braidio.timeline)               | Timeline breakdown — what a production spends its time on, and in what order.                              |
-| [`tts`](_autosummary/braidio.tts.html.md#module-braidio.tts)                         | ElevenLabs narration synthesis.                                                                            |
-| [`video`](_autosummary/braidio.video.html.md#module-braidio.video)                     | Turn a rendered production into a Ken Burns film over still images.                                        |
-| [`voice_library`](_autosummary/braidio.voice_library.html.md#module-braidio.voice_library)     | Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.                                 |
-| [`weave`](_autosummary/braidio.weave.html.md#module-braidio.weave)                     | Weave narration + audio clips on a timeline (#21) — the reusable mix engine.                               |
-| [`weave_config`](_autosummary/braidio.weave_config.html.md#module-braidio.weave_config)       | WeaveConfig — every editing choice for weaving narration + segments (#20).                                 |
-| [`wire_limits`](_autosummary/braidio.wire_limits.html.md#module-braidio.wire_limits)         | Constants the MCP tools and the genre ops both enforce: one definition each.                               |
+| [`align`](_autosummary/braidio.align.html.md#module-braidio.align)                       | Time an authored script on narration braidio did not render (braidio#212).                                 |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| [`captions`](_autosummary/braidio.captions.html.md#module-braidio.captions)                 | Subtitles for a rendered production, built from the script it was rendered from.                           |
+| [`commentary_rules`](_autosummary/braidio.commentary_rules.html.md#module-braidio.commentary_rules) | The rules a commentary production's spend runs by: one copy, two surfaces.                                 |
+| [`compose`](_autosummary/braidio.compose.html.md#module-braidio.compose)                   | Config-driven narration composition (#20) — the reusable entrypoint.                                       |
+| [`conversation`](_autosummary/braidio.conversation.html.md#module-braidio.conversation)         | Conversational register: render an exchange as people *talking to each other*.                             |
+| [`cost`](_autosummary/braidio.cost.html.md#module-braidio.cost)                         | Cost model for braidio's paid operations (ElevenLabs TTS).                                                 |
+| [`defaults`](_autosummary/braidio.defaults.html.md#module-braidio.defaults)                 | User-overridable, persisted defaults for how braidio renders a voice.                                      |
+| [`delivery`](_autosummary/braidio.delivery.html.md#module-braidio.delivery)                 | Narration *delivery* presets — model + voice settings (issue #10, expressiveness).                         |
+| [`dialogue_lines`](_autosummary/braidio.dialogue_lines.html.md#module-braidio.dialogue_lines)     | Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.                               |
+| [`formats`](_autosummary/braidio.formats.html.md#module-braidio.formats)                   | Ready-made **format templates** — high-quality presets under standard names.                               |
+| [`jsonio`](_autosummary/braidio.jsonio.html.md#module-braidio.jsonio)                     | JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).                         |
+| [`kinds`](_autosummary/braidio.kinds.html.md#module-braidio.kinds)                       | Production kinds braidio defines.                                                                          |
+| [`leveling`](_autosummary/braidio.leveling.html.md#module-braidio.leveling)                 | Level one spoken part to a loudness target with a single measured gain.                                    |
+| [`markdown_script`](_autosummary/braidio.markdown_script.html.md#module-braidio.markdown_script)   | Markdown → narration beats, for reading a written document aloud.                                          |
+| [`multivoice`](_autosummary/braidio.multivoice.html.md#module-braidio.multivoice)             | Multi-voice narration: cycle a pool of voices across segments (issue #10).                                 |
+| [`music`](_autosummary/braidio.music.html.md#module-braidio.music)                       | Music bed — an instrumental underscore laid under the whole production, ducked.                            |
+| [`pacing`](_autosummary/braidio.pacing.html.md#module-braidio.pacing)                     | Intra-beat narration pacing — how one narration beat becomes spoken *turns*.                               |
+| [`relevance`](_autosummary/braidio.relevance.html.md#module-braidio.relevance)               | How well a still relates to the words spoken over it — the scorer seam.                                    |
+| [`render`](_autosummary/braidio.render.html.md#module-braidio.render)                     | Render a [`Script`](_autosummary/braidio.script.html.md#braidio.script.Script) into an audio file. |
+| [`rights`](_autosummary/braidio.rights.html.md#module-braidio.rights)                     | Render profiles: enforce personal-vs-published rights as data.                                             |
+| [`script`](_autosummary/braidio.script.html.md#module-braidio.script)                     | Composition model — the ordered beats a render walks.                                                      |
+| [`sound_design`](_autosummary/braidio.sound_design.html.md#module-braidio.sound_design)         | Sound design for a rendered production: foley chooses and places the effects (braidio#161).                |
+| [`sources`](_autosummary/braidio.sources.html.md#module-braidio.sources)                   | Segment sources: resolve a *reference* to a cuttable `[start, end]` window.                                |
+| [`structure`](_autosummary/braidio.structure.html.md#module-braidio.structure)               | Structural music — stings at scene breaks, fade-to-spotlight on exhibits.                                  |
+| [`style`](_autosummary/braidio.style.html.md#module-braidio.style)                       | Style audit — flag the recycled rhetorical tics in commentary text.                                        |
+| [`testing`](_autosummary/braidio.testing.html.md#module-braidio.testing)                   | Test helpers for hosts that build on braidio, importable without pytest (braidio#229).                     |
+| [`textprep`](_autosummary/braidio.textprep.html.md#module-braidio.textprep)                 | Text preparation for scripts — clean OCR'd source, tidy authored lines.                                    |
+| [`timeline`](_autosummary/braidio.timeline.html.md#module-braidio.timeline)                 | Timeline breakdown — what a production spends its time on, and in what order.                              |
+| [`tts`](_autosummary/braidio.tts.html.md#module-braidio.tts)                           | ElevenLabs narration synthesis.                                                                            |
+| [`video`](_autosummary/braidio.video.html.md#module-braidio.video)                       | Turn a rendered production into a Ken Burns film over still images.                                        |
+| [`voice_library`](_autosummary/braidio.voice_library.html.md#module-braidio.voice_library)       | Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.                                 |
+| [`weave`](_autosummary/braidio.weave.html.md#module-braidio.weave)                       | Weave narration + audio clips on a timeline (#21) — the reusable mix engine.                               |
+| [`weave_config`](_autosummary/braidio.weave_config.html.md#module-braidio.weave_config)         | WeaveConfig — every editing choice for weaving narration + segments (#20).                                 |
+| [`wire_limits`](_autosummary/braidio.wire_limits.html.md#module-braidio.wire_limits)           | Constants the MCP tools and the genre ops both enforce: one definition each.                               |
 
 
 # _autosummary/braidio.jsonio.html.md
@@ -6794,18 +6940,20 @@ The most one `design_sound` call may be allowed to spend, whatever the caller as
 
 # About this build
 
-This documentation was built on **2026-12-06 12:37 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/9cebdd253b14caf22bff68009c6c21a0fc05fb49"><code>9cebdd2</code></a> on branch <code>main</code>, for **braidio 0.0.154** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 16:57 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/25506ec486959f1e74effec45d8423ad5e62c956"><code>25506ec</code></a> on branch <code>main</code>, for **braidio 0.0.155** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.155) is ahead of the latest release on PyPI (0.0.154): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/braidio/commit/9cebdd253b14caf22bff68009c6c21a0fc05fb49"><code>9cebdd253b14caf22bff68009c6c21a0fc05fb49</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/braidio/commit/25506ec486959f1e74effec45d8423ad5e62c956"><code>25506ec486959f1e74effec45d8423ad5e62c956</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
-| Tags at this commit | <code>0.0.154</code>                                                                                                                                    |
+| Tags at this commit | none                                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
 | Remote              | <code>https://github.com/reeleehq/braidio</code>                                                                                                        |
 
@@ -6814,9 +6962,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/braidio</code>                                                              |
-| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/47649668190">47649668190</a>     |
+| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/47675477464">47675477464</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>7b8f0f72ec501304bed6b90ff9cd59fdb0fe42a9</code> (in the history of the built commit) |
+| Event commit | <code>247dfa48b53077ea4e9559bf937318aa7d222fc6</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -6841,13 +6989,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/braidio/0.0.154/">0.0.154</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/braidio/0.0.154/">0.0.154</a>, older than the documented version (0.0.155).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 9cebdd253b14caf22bff68009c6c21a0fc05fb49
+git checkout 25506ec486959f1e74effec45d8423ad5e62c956
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

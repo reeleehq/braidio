@@ -1,0 +1,35 @@
+braidio.commentary\_rules
+=========================
+
+.. automodule:: braidio.commentary_rules
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      COST_NOTE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      delivery_for
+      format_for
+      graph_config
+      graph_models
+      price_beats
+      profile_for
+      render_models
+      run_sound_design
+      sound_design_for
+      sound_design_result
+      spend_cap
+      weave_spend
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      Refused
+   

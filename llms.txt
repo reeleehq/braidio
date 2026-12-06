@@ -10,6 +10,7 @@
 - [braidio](_autosummary/braidio.html.md): braidio — weave narration with extracted media segments into productions.
 - [braidio.align](_autosummary/braidio.align.html.md): Time an authored script on narration braidio did not render (braidio#212).
 - [braidio.captions](_autosummary/braidio.captions.html.md): Subtitles for a rendered production, built from the script it was rendered from.
+- [braidio.commentary_rules](_autosummary/braidio.commentary_rules.html.md): The rules a commentary production’s spend runs by: one copy, two surfaces.
 - [braidio.compose](_autosummary/braidio.compose.html.md): Config-driven narration composition (#20) — the reusable entrypoint.
 - [braidio.conversation](_autosummary/braidio.conversation.html.md): Conversational register: render an exchange as people &#42;talking to each other&#42;.
 - [braidio.cost](_autosummary/braidio.cost.html.md): Cost model for braidio’s paid operations (ElevenLabs TTS).
@@ -42,7 +43,7 @@
 - [braidio.weave_config](_autosummary/braidio.weave_config.html.md): WeaveConfig — every editing choice for weaving narration + segments (#20).
 - [braidio.wire_limits](_autosummary/braidio.wire_limits.html.md): Constants the MCP tools and the genre ops both enforce: one definition each.
 - [For AI agents](ai-agents.html.md): &#96;braidio&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 12:37 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 16:57 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
 
 ## Optional
 

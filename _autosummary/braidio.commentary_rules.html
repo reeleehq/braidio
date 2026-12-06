@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="alternate" type="text/markdown" href="braidio.commentary_rules.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+<link rel="alternate" type="text/markdown" href="braidio.commentary_rules.html.md">
+<link rel="describedby" href="llms.txt">
+    <title>braidio.commentary_rules &#8212; braidio</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=47c21ad2" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=d4a5b4c2"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/braidio.commentary_rules';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="braidio.compose" href="braidio.compose.html" />
+    <link rel="prev" title="braidio.captions" href="braidio.captions.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.155" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">braidio</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../ai-agents.html">
+    For AI agents
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/thorwhalen/braidio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../ai-agents.html">
+    For AI agents
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/thorwhalen/braidio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="braidio.html">braidio</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="braidio.align.html">braidio.align</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.captions.html">braidio.captions</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">braidio.commentary_rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.compose.html">braidio.compose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.conversation.html">braidio.conversation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.cost.html">braidio.cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.defaults.html">braidio.defaults</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.delivery.html">braidio.delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.dialogue_lines.html">braidio.dialogue_lines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.formats.html">braidio.formats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.jsonio.html">braidio.jsonio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.kinds.html">braidio.kinds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.leveling.html">braidio.leveling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.markdown_script.html">braidio.markdown_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.multivoice.html">braidio.multivoice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.music.html">braidio.music</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.pacing.html">braidio.pacing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.relevance.html">braidio.relevance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.render.html">braidio.render</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.rights.html">braidio.rights</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.script.html">braidio.script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.sound_design.html">braidio.sound_design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.sources.html">braidio.sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.structure.html">braidio.structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.style.html">braidio.style</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.testing.html">braidio.testing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.textprep.html">braidio.textprep</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.timeline.html">braidio.timeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.tts.html">braidio.tts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.video.html">braidio.video</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.voice_library.html">braidio.voice_library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.weave.html">braidio.weave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.weave_config.html">braidio.weave_config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.wire_limits.html">braidio.wire_limits</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="braidio.html" class="nav-link">braidio</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">braidio.commentary_rules</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-braidio.commentary_rules">
+<span id="braidio-commentary-rules"></span><h1>braidio.commentary_rules<a class="headerlink" href="#module-braidio.commentary_rules" title="Link to this heading">#</a></h1>
+<p>The rules a commentary production’s spend runs by: one copy, two surfaces.</p>
+<p>Two surfaces drive the same production: the MCP connector’s <code class="docutils literal notranslate"><span class="pre">braidio_*</span></code> tools
+(<code class="xref py py-mod docutils literal notranslate"><span class="pre">braidio.mcp.tools</span></code>) and the <code class="docutils literal notranslate"><span class="pre">commentary_weave</span></code> genre ops
+(<code class="xref py py-mod docutils literal notranslate"><span class="pre">braidio.genre_ops</span></code>, which a browser host serves). Both price a script, validate
+a sound-design cap, voice a weave with a model and meter a failed run’s partial spend by
+the same rules, so the rules live here (braidio#268) and each surface only translates
+<a class="reference internal" href="#braidio.commentary_rules.Refused" title="braidio.commentary_rules.Refused"><code class="xref py py-class docutils literal notranslate"><span class="pre">Refused</span></code></a> into its own error (<code class="docutils literal notranslate"><span class="pre">ToolError</span></code> / <code class="docutils literal notranslate"><span class="pre">CommentaryOpRefused</span></code>).</p>
+<p>Import-safe: it needs neither <code class="docutils literal notranslate"><span class="pre">fastmcp</span></code> nor <code class="docutils literal notranslate"><span class="pre">nw</span></code> (the free <code class="docutils literal notranslate"><span class="pre">estimate_cost</span></code> tool
+runs without the nw layer), and braidio’s core is imported lazily in the functions.
+A refusal’s text is what both surfaces show a caller, so a tool pins it in its tests.</p>
+<p class="rubric">Module Attributes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.COST_NOTE" title="braidio.commentary_rules.COST_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">COST_NOTE</span></code></a></p></td>
+<td><p>What the two spend figures of a weave mean, for whoever reads the result.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.delivery_for" title="braidio.commentary_rules.delivery_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delivery_for</span></code></a>(name)</p></td>
+<td><p>The <a class="reference internal" href="braidio.html#braidio.Delivery" title="braidio.Delivery"><code class="xref py py-class docutils literal notranslate"><span class="pre">braidio.Delivery</span></code></a> a delivery/register preset <code class="docutils literal notranslate"><span class="pre">name</span></code> resolves to.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.format_for" title="braidio.commentary_rules.format_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_for</span></code></a>(format_id)</p></td>
+<td><p>The <a class="reference internal" href="braidio.formats.html#braidio.formats.Format" title="braidio.formats.Format"><code class="xref py py-class docutils literal notranslate"><span class="pre">Format</span></code></a> for <code class="docutils literal notranslate"><span class="pre">format_id</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> = none).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.graph_config" title="braidio.commentary_rules.graph_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_config</span></code></a>(project, fmt, *[, delivery])</p></td>
+<td><p>The weave config the GRAPH voices <code class="docutils literal notranslate"><span class="pre">project</span></code> with (a bare one when it has none).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.graph_models" title="braidio.commentary_rules.graph_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_models</span></code></a>(project, fmt)</p></td>
+<td><p>The models the GRAPH voices with: the project's weave config, the format's cast.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.price_beats" title="braidio.commentary_rules.price_beats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">price_beats</span></code></a>(scr, profile, *, model_id, ...)</p></td>
+<td><p>The estimate of the beats that WILL render under <code class="docutils literal notranslate"><span class="pre">profile</span></code> (a rate estimate).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.profile_for" title="braidio.commentary_rules.profile_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">profile_for</span></code></a>(profile)</p></td>
+<td><p>The <a class="reference internal" href="braidio.rights.html#braidio.rights.Profile" title="braidio.rights.Profile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Profile</span></code></a> for <code class="docutils literal notranslate"><span class="pre">profile</span></code>, or a refusal naming the choices.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.render_models" title="braidio.commentary_rules.render_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render_models</span></code></a>(fmt[, delivery])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(narration</span> <span class="pre">model_id,</span> <span class="pre">dialogue</span> <span class="pre">model_id)</span></code> a one-shot render voices with.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.run_sound_design" title="braidio.commentary_rules.run_sound_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_sound_design</span></code></a>(project, design, *, cap)</p></td>
+<td><p>Design the project's sound; a failure carries the spend bound for the ledger.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.sound_design_for" title="braidio.commentary_rules.sound_design_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_design_for</span></code></a>(*, cap, allow_generate, ...)</p></td>
+<td><p>The <a class="reference internal" href="braidio.sound_design.html#braidio.sound_design.SoundDesign" title="braidio.sound_design.SoundDesign"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundDesign</span></code></a> a capped call asks for.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.sound_design_result" title="braidio.commentary_rules.sound_design_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_design_result</span></code></a>(receipt, design, *, cap)</p></td>
+<td><p>The surface-independent result of a sound design.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.spend_cap" title="braidio.commentary_rules.spend_cap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spend_cap</span></code></a>(max_usd)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">max_usd</span></code> as a finite positive float within <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_DESIGN_USD</span></code> (mandatory).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.weave_spend" title="braidio.commentary_rules.weave_spend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weave_spend</span></code></a>(receipt)</p></td>
+<td><p>What a weave actually synthesized, for the spend ledger (braidio#159).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Exceptions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.Refused" title="braidio.commentary_rules.Refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Refused</span></code></a></p></td>
+<td><p>A rule declined an argument; the message names the choices.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="braidio.commentary_rules.COST_NOTE">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">COST_NOTE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'cost_usd</span> <span class="pre">estimates</span> <span class="pre">synthesizing</span> <span class="pre">the</span> <span class="pre">whole</span> <span class="pre">script;</span> <span class="pre">cost_usd_actual</span> <span class="pre">is</span> <span class="pre">what</span> <span class="pre">this</span> <span class="pre">run</span> <span class="pre">synthesized</span> <span class="pre">(0</span> <span class="pre">when</span> <span class="pre">every</span> <span class="pre">take</span> <span class="pre">was</span> <span class="pre">reused)'</span></span><a class="headerlink" href="#braidio.commentary_rules.COST_NOTE" title="Link to this definition">#</a></dt>
+<dd><p>What the two spend figures of a weave mean, for whoever reads the result.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="braidio.commentary_rules.Refused">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">Refused</span></span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#Refused"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.Refused" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p>A rule declined an argument; the message names the choices.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.delivery_for">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">delivery_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#delivery_for"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.delivery_for" title="Link to this definition">#</a></dt>
+<dd><p>The <a class="reference internal" href="braidio.html#braidio.Delivery" title="braidio.Delivery"><code class="xref py py-class docutils literal notranslate"><span class="pre">braidio.Delivery</span></code></a> a delivery/register preset <code class="docutils literal notranslate"><span class="pre">name</span></code> resolves to.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.format_for">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">format_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">format_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#format_for"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.format_for" title="Link to this definition">#</a></dt>
+<dd><p>The <a class="reference internal" href="braidio.formats.html#braidio.formats.Format" title="braidio.formats.Format"><code class="xref py py-class docutils literal notranslate"><span class="pre">Format</span></code></a> for <code class="docutils literal notranslate"><span class="pre">format_id</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> = none).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.graph_config">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">graph_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#graph_config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.graph_config" title="Link to this definition">#</a></dt>
+<dd><p>The weave config the GRAPH voices <code class="docutils literal notranslate"><span class="pre">project</span></code> with (a bare one when it has none).</p>
+<p>A project already voiced keeps its narration model and ignores a later <code class="docutils literal notranslate"><span class="pre">delivery</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.graph_models">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">graph_models</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#graph_models"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.graph_models" title="Link to this definition">#</a></dt>
+<dd><p>The models the GRAPH voices with: the project’s weave config, the format’s cast.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.price_beats">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">price_beats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dialogue_model_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#price_beats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.price_beats" title="Link to this definition">#</a></dt>
+<dd><p>The estimate of the beats that WILL render under <code class="docutils literal notranslate"><span class="pre">profile</span></code> (a rate estimate).</p>
+<p><a class="reference internal" href="braidio.cost.html#braidio.cost.price_plan" title="braidio.cost.price_plan"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidio.cost.price_plan()</span></code></a> over <a class="reference internal" href="braidio.html#braidio.plan_production" title="braidio.plan_production"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidio.plan_production()</span></code></a> (the SSOT for the
+rights projection: under <code class="docutils literal notranslate"><span class="pre">&quot;published&quot;</span></code> dropped clips cost nothing and synthesized
+substitutes are billed), at the models the render submits. Characters are exact.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.profile_for">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">profile_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#profile_for"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.profile_for" title="Link to this definition">#</a></dt>
+<dd><p>The <a class="reference internal" href="braidio.rights.html#braidio.rights.Profile" title="braidio.rights.Profile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Profile</span></code></a> for <code class="docutils literal notranslate"><span class="pre">profile</span></code>, or a refusal naming the choices.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.render_models">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">render_models</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fmt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#render_models"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.render_models" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(narration</span> <span class="pre">model_id,</span> <span class="pre">dialogue</span> <span class="pre">model_id)</span></code> a one-shot render voices with.</p>
+<p>The named <code class="docutils literal notranslate"><span class="pre">delivery</span></code> when given (it wins over the format’s), else the format’s
+narration delivery, else <a class="reference internal" href="braidio.wire_limits.html#braidio.wire_limits.DEFAULT_DELIVERY" title="braidio.wire_limits.DEFAULT_DELIVERY"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_DELIVERY</span></code></a>; the format’s
+cast, else <code class="docutils literal notranslate"><span class="pre">DEFAULT_CAST</span></code>. Stated once, so <code class="docutils literal notranslate"><span class="pre">estimate_cost</span></code> prices exactly what
+<code class="docutils literal notranslate"><span class="pre">render_format</span></code> / <code class="docutils literal notranslate"><span class="pre">render_production</span></code> will submit (braidio#175).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.run_sound_design">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">run_sound_design</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cap</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#run_sound_design"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.run_sound_design" title="Link to this definition">#</a></dt>
+<dd><p>Design the project’s sound; a failure carries the spend bound for the ledger.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (no episode yet, a bad knob) and a missing foley are <a class="reference internal" href="#braidio.commentary_rules.Refused" title="braidio.commentary_rules.Refused"><code class="xref py py-class docutils literal notranslate"><span class="pre">Refused</span></code></a>
+(before any spend). Any other failure is re-raised with its receipt’s unknown spend
+raised to <code class="docutils literal notranslate"><span class="pre">cap</span></code>: foley may have spent, and the cap is the bound to record.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.sound_design_for">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">sound_design_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_generate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_events</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#sound_design_for"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.sound_design_for" title="Link to this definition">#</a></dt>
+<dd><p>The <a class="reference internal" href="braidio.sound_design.html#braidio.sound_design.SoundDesign" title="braidio.sound_design.SoundDesign"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundDesign</span></code></a> a capped call asks for.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.sound_design_result">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">sound_design_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">receipt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cap</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#sound_design_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.sound_design_result" title="Link to this definition">#</a></dt>
+<dd><p>The surface-independent result of a sound design.</p>
+<p>foley’s spend is a bound, not a reading: when the receipt cannot price it, the ledger
+records the cap (<code class="docutils literal notranslate"><span class="pre">cost_usd</span></code>) as the upper bound, never <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; a priced run
+reports <code class="docutils literal notranslate"><span class="pre">cost_usd_actual</span></code> too. Any failure building it carries the bound.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.spend_cap">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">spend_cap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_usd</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#spend_cap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.spend_cap" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">max_usd</span></code> as a finite positive float within <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_DESIGN_USD</span></code> (mandatory).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.weave_spend">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">weave_spend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">receipt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#weave_spend"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.weave_spend" title="Link to this definition">#</a></dt>
+<dd><p>What a weave actually synthesized, for the spend ledger (braidio#159).</p>
+<p><code class="docutils literal notranslate"><span class="pre">cost_usd_actual</span></code> is what <em>this</em> run synthesized (<code class="docutils literal notranslate"><span class="pre">0.0</span></code> on a re-run that reused
+every render), <code class="docutils literal notranslate"><span class="pre">None</span></code> when some stage could not be priced, so a ledger falls back
+to the estimate rather than recording an unknown spend as free. A run that fails
+part-way reports nothing here: its partial spend is on the exception
+(<code class="docutils literal notranslate"><span class="pre">exc.weave_receipt</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="braidio.captions.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">braidio.captions</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="braidio.compose.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">braidio.compose</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.COST_NOTE"><code class="docutils literal notranslate"><span class="pre">COST_NOTE</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.Refused"><code class="docutils literal notranslate"><span class="pre">Refused</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.delivery_for"><code class="docutils literal notranslate"><span class="pre">delivery_for()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.format_for"><code class="docutils literal notranslate"><span class="pre">format_for()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.graph_config"><code class="docutils literal notranslate"><span class="pre">graph_config()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.graph_models"><code class="docutils literal notranslate"><span class="pre">graph_models()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.price_beats"><code class="docutils literal notranslate"><span class="pre">price_beats()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.profile_for"><code class="docutils literal notranslate"><span class="pre">profile_for()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.render_models"><code class="docutils literal notranslate"><span class="pre">render_models()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.run_sound_design"><code class="docutils literal notranslate"><span class="pre">run_sound_design()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.sound_design_for"><code class="docutils literal notranslate"><span class="pre">sound_design_for()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.sound_design_result"><code class="docutils literal notranslate"><span class="pre">sound_design_result()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.spend_cap"><code class="docutils literal notranslate"><span class="pre">spend_cap()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.weave_spend"><code class="docutils literal notranslate"><span class="pre">weave_spend()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/_autosummary/braidio.commentary_rules.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

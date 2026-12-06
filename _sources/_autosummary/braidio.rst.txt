@@ -118,6 +118,7 @@
    align
    bodies
    captions
+   commentary_rules
    compose
    conversation
    cost

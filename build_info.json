@@ -1,38 +1,38 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-03T10:51:06Z",
+  "built_at": "2026-12-06T11:53:48Z",
   "package": {
     "name": "braidio",
-    "version": "0.0.151",
+    "version": "0.0.152",
     "display_name": "braidio",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "e4bd2007413a34428c286e3404416ddb95536e81",
-    "short_commit": "e4bd200",
+    "commit": "d377b36b45a270b610c2dd8c4db30e1095119555",
+    "short_commit": "d377b36",
     "branch": "main",
     "tags": [
-      "0.0.151"
+      "0.0.152"
     ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/braidio",
-    "commit_url": "https://github.com/reeleehq/braidio/commit/e4bd2007413a34428c286e3404416ddb95536e81",
+    "commit_url": "https://github.com/reeleehq/braidio/commit/d377b36b45a270b610c2dd8c4db30e1095119555",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/braidio",
-    "sha": "917a95719d14b483ed140ccb1294d6ac35bfb395",
+    "sha": "7a53902dd0e34b5b6c8d511f5b14521c7a466514",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47089155335",
-    "run_url": "https://github.com/reeleehq/braidio/actions/runs/47089155335",
+    "run_id": "47645585922",
+    "run_url": "https://github.com/reeleehq/braidio/actions/runs/47645585922",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -62,11 +62,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.151",
+    "latest": "0.0.152",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout e4bd2007413a34428c286e3404416ddb95536e81\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout d377b36b45a270b610c2dd8c4db30e1095119555\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

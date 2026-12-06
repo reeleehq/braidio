@@ -1214,7 +1214,9 @@ def _weave_result(
     )
     # a project already voiced keeps its narration model and ignores a later delivery
     # (resolve_config warns, which never reaches the caller): say so in the result
-    delivery_ignored = delivery is not None and config.model_id != _delivery(delivery).model_id
+    delivery_ignored = (
+        delivery is not None and config.model_id != _delivery(delivery).model_id
+    )
     return {
         "episode": to_json(body),
         "url": body.get("url"),

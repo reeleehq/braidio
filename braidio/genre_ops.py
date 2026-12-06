@@ -88,7 +88,9 @@ def _render_models(fmt, delivery: Optional[str]) -> tuple:
     from braidio.conversation import DEFAULT_CAST
     from braidio.delivery import as_delivery
 
-    if delivery is not None or fmt is None:  # an explicit delivery wins over the format's
+    if (
+        delivery is not None or fmt is None
+    ):  # an explicit delivery wins over the format's
         try:
             narration = as_delivery(
                 delivery if delivery is not None else DEFAULT_DELIVERY

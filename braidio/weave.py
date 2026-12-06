@@ -695,4 +695,5 @@ def _mix_to(
             ceiling_db=master["true_peak"],
             sample_rate=sample_rate,
             encode_args=_MASTER_ENCODE_ARGS,
+            meter_output=False,  # only ``gain_db`` is read: skip the read-back decode
         )

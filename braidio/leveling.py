@@ -58,5 +58,6 @@ def level_part(
         target_lufs=target_lufs,
         ceiling_db=true_peak_db,
         sample_rate=sample_rate,
+        meter_output=False,  # the written file's loudness is never read: skip the read-back decode
     )
     return dst

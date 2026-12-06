@@ -51,6 +51,9 @@ authors = [
 #   measured gain + true-peak limit, streaming; mixing#130, braidio#130).
 # mixing>=0.0.118: braidio.align times a script with mixing.transcript.align_words
 #   (mixing#195, braidio#250).
+# mixing>=0.0.106: level_file(meter_output=False) skips the read-back decode of the
+#   written file; braidio reads only gain_db (mixing#166, braidio#204). Already below
+#   the 0.0.123 floor, so this records the reason without moving it.
 # mixing>=0.0.111: braidio.dialogue_lines splices a re-rendered line into the
 #   take's master with mixing.splice.replace_span_file (mixing#167/#184; braidio#209).
 # mixing>=0.0.123: braidio.dialogue_lines splices with replace_span_file(insert_window=)

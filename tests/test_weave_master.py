@@ -66,3 +66,22 @@ def test_the_master_reaches_the_target_under_the_ceiling(tmp_path):
     assert true_peak_db(np.concatenate(list(chunks)), rate) <= -12.0 + 0.3
     # the limiter took the peaks, not the level: still close to the target
     assert file_loudness(out).integrated_lufs > -14.0
+
+
+@needs_ffmpeg
+def test_the_master_does_not_meter_its_output_and_tolerates_no_output_lufs(tmp_path, monkeypatch):
+    """braidio#204: only ``gain_db`` is read, so the read-back decode is skipped."""
+    import mixing.loudness as loudness
+
+    seen = {}
+    real = loudness.level_file
+
+    def spy(src, dst, **kwargs):
+        seen.update(kwargs)
+        res = real(src, dst, **kwargs)
+        assert res.output_lufs is None  # what a fake returning None also looks like
+        return res
+
+    monkeypatch.setattr(loudness, "level_file", spy)
+    _render(tmp_path)
+    assert seen["meter_output"] is False

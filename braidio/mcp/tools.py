@@ -18,6 +18,7 @@ intermediate/work files stay inside the workspace (never the server CWD).
 from __future__ import annotations
 
 import os
+from contextlib import contextmanager
 from dataclasses import replace
 
 import braidio  # attr access (braidio.narrate, ...) so tests can monkeypatch
@@ -122,22 +123,17 @@ def _graph_structure(
     return fmt, structure, bed, sting_applied, sting_ignored_reason
 
 
+@contextmanager
 def _refused(prefix: str = ""):
     """Translate the shared rules' refusals into the connector's ``ToolError``.
 
     ``prefix`` is the tool's name (``"design_sound: "``) where its pinned wire message
     carries one; the rule's own text follows.
     """
-    from contextlib import contextmanager
-
-    @contextmanager
-    def _cm():
-        try:
-            yield
-        except rules.Refused as exc:
-            raise ToolError(f"{prefix}{exc}") from exc
-
-    return _cm()
+    try:
+        yield
+    except rules.Refused as exc:
+        raise ToolError(f"{prefix}{exc}") from exc
 
 
 def _format(format_id: str | None):
@@ -1057,8 +1053,8 @@ def design_sound(
     credits to publish with it.
     """
     _require_nw("design_sound")
+    cap = _spend_cap(max_usd)
     with _refused("design_sound: "):
-        cap = rules.spend_cap(max_usd)
         design = rules.sound_design_for(
             cap=cap, allow_generate=allow_generate, max_events=max_events
         )

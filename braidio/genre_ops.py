@@ -26,10 +26,14 @@ from typing import Optional
 from nw import GenreOp, GenreOpRefused, register_genre_ops
 
 from braidio import commentary_rules as rules
-from braidio.commentary_rules import COST_NOTE
+from braidio.commentary_rules import COST_NOTE  # noqa: F401 - re-exported
 from braidio.jsonio import script_from_json, to_json
 from braidio.rights import DEFAULT_PROFILE
-from braidio.wire_limits import DEFAULT_DELIVERY, MAX_DESIGN_EVENTS, MAX_DESIGN_USD
+from braidio.wire_limits import (  # noqa: F401 - re-exported: the tools share these
+    DEFAULT_DELIVERY,
+    MAX_DESIGN_EVENTS,
+    MAX_DESIGN_USD,
+)
 
 COMMENTARY_WEAVE_SLUG = "commentary_weave"
 

@@ -87,6 +87,9 @@ def test_estimate_cost_answers_like_the_tool():
     mine = _op("estimate_cost").run(None, {"script": SCRIPT, "format_id": "solo_explainer"})
     theirs = tools.estimate_cost(SCRIPT, format_id="solo_explainer")
     assert mine == theirs
+    # a delivery over a format's own prices the same through both surfaces (braidio#208)
+    both = {"script": SCRIPT, "format_id": "solo_explainer", "delivery": "narration"}
+    assert _op("estimate_cost").run(None, both) == tools.estimate_cost(**both)
 
 
 def test_save_script_writes_the_graph_and_status_follows(project):
@@ -107,8 +110,8 @@ def test_refusals_are_the_genres_own_and_name_the_choices(project):
         _op("save_script").run(project, {"script": SCRIPT, "format_id": "nope"})
     with pytest.raises(nw.GenreOpRefused, match="unknown profile"):
         _op("plan_production").run(project, {"script": SCRIPT, "profile": "nope"})
-    with pytest.raises(nw.GenreOpRefused, match="not both"):
-        _op("estimate_cost").run(project, {"script": SCRIPT, "format_id": "panel", "delivery": "narration"})
+    with pytest.raises(nw.GenreOpRefused):
+        _op("estimate_cost").run(project, {"script": SCRIPT, "delivery": "no-such"})
 
 
 def test_weave_is_quoted_and_the_host_key_reaches_the_weave(project, monkeypatch):

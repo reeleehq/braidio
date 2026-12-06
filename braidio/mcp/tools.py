@@ -210,17 +210,12 @@ def estimate_cost(
     """Estimate the ElevenLabs cost of a production BEFORE paying for synthesis.
 
     ``script`` is a JSON script envelope (shape: see :func:`weave_project`). Only
-    narration + dialogue text is billed. Pass the ``format_id`` or ``delivery``
-    (default narration) and ``profile`` you will render with. A re-weave keeps
-    the narration model a project was first voiced with: pass its format.
+    narration + dialogue text is billed. Pass the ``format_id`` and/or ``delivery``
+    (a delivery overrides the format's; default narration) and ``profile`` you
+    will render with. A re-weave keeps the narration model a project was first
+    voiced with: pass its format.
     Returns exact character counts and an honest dollar estimate.
     """
-    if format_id is not None and delivery is not None:
-        raise ToolError(
-            f"estimate_cost: pass format_id or delivery, not both — no render "
-            f"tool takes both (format {format_id!r} renders with its own delivery), "
-            "and an estimate prices what a render will submit"
-        )
     model_id, dialogue_model_id = _render_models(_format(format_id), delivery)
     roll = braidio.estimate_cost(
         script_from_json(script),
@@ -695,17 +690,19 @@ def _check_source(scr, source) -> None:
 def _render_models(fmt, delivery: str | None = None) -> tuple[str, str]:
     """``(narration model_id, dialogue model_id)`` a one-shot render voices with.
 
-    The format's narration delivery, else the named ``delivery`` (``None`` =
-    :data:`_DEFAULT_DELIVERY`); the format's cast, else ``DEFAULT_CAST`` — the
+    The named ``delivery`` when given, else the format's narration delivery, else
+    :data:`_DEFAULT_DELIVERY`; the format's cast, else ``DEFAULT_CAST`` — the
     rule ``render_format`` / ``render_production`` follow, stated once so
     ``estimate_cost`` prices exactly what they will submit (braidio#175).
     """
     from braidio.conversation import DEFAULT_CAST
 
-    if fmt is not None:
+    if delivery is not None:  # an explicit delivery wins over the format's
+        narration = _delivery(delivery)
+    elif fmt is not None:
         narration = fmt.narration_delivery
     else:
-        narration = _delivery(delivery if delivery is not None else _DEFAULT_DELIVERY)
+        narration = _delivery(_DEFAULT_DELIVERY)
     cast = fmt.cast if fmt is not None and fmt.cast is not None else DEFAULT_CAST
     return narration.model_id, cast.model_id
 
@@ -972,14 +969,14 @@ def render_format(
     name: str | None = None,
     bed_asset_id: str | None = None,
     sting_asset_id: str | None = None,
+    delivery: str | None = None,
 ) -> dict:
     """[COSTED] Render a script under a ready-made format preset → mp3 in your workspace.
 
+    ``delivery`` (see ``list_deliveries``) overrides the format's narration voice.
     ``bed_asset_id`` / ``sting_asset_id`` (from ``upload_asset``/``list_assets``) add
-    a music bed (at the format's intensity) and a scene-break sting; without them a
-    scene_break is a pause and spotlight is inert. A ``music_bed="none"`` format
-    refuses ``bed_asset_id`` up front; the result's ``sting_applied`` says whether a
-    supplied sting actually played (see ``help`` for why).
+    a music bed and a scene-break sting; a ``music_bed="none"`` format refuses
+    ``bed_asset_id`` up front. ``sting_applied`` says whether a sting played (see ``help``).
     """
     fmt = _format(format_id)
     scr = script_from_json(script)
@@ -999,7 +996,8 @@ def render_format(
             "omit it, or use a format whose music_bed isn't 'none'"
         )
     out = ws.render_path(stem)
-    model_id, dialogue_model_id = _render_models(fmt)
+    model_id, dialogue_model_id = _render_models(fmt, delivery)
+    overrides = {} if delivery is None else {"delivery": _delivery(delivery)}
     braidio.render_format(
         fmt,
         scr,
@@ -1012,6 +1010,7 @@ def render_format(
         episodes_dir=str(ws.renders_dir),
         bed_asset=bed_path,
         sting_asset=sting_path,
+        **overrides,
     )
     return {
         **_retrieval(out),
@@ -1031,15 +1030,15 @@ def weave_project(
     bed_asset_id: str | None = None,
     sting_asset_id: str | None = None,
     profile: str = DEFAULT_PROFILE.value,
+    delivery: str | None = None,
 ) -> dict:
     """[COSTED] Ingest a script into your project and run the full commentary_weave pipeline.
 
-    Renders every beat type: narration, dialogue (the format's cast), segment,
-    scene_break. Re-running re-ingests: unchanged beats reuse their renders;
-    only what changed (a beat, the format/cast, the rights ``profile``) is
-    re-synthesized. ``format_id`` applies a format; ``bed_asset_id`` /
-    ``sting_asset_id`` add music. Bills your own ElevenLabs key if the
-    request sends `X-Elevenlabs-Key`.
+    Renders every beat type. Re-running re-ingests: unchanged beats reuse their
+    renders; only what changed (a beat, the format/cast, the rights ``profile``) is
+    re-synthesized. ``format_id`` applies a format (``delivery`` overrides its voice
+    style); ``bed_asset_id`` / ``sting_asset_id`` add music. Bills your own
+    ElevenLabs key if the request sends `X-Elevenlabs-Key`.
     """
     _require_nw("weave_project")
     scr = script_from_json(script)
@@ -1065,6 +1064,7 @@ def weave_project(
         scr,
         source=src,
         fmt=fmt,
+        delivery=None if delivery is None else _delivery(delivery),
         fallback_delivery=None,
         structure=structure,
         bed=bed,
@@ -1082,6 +1082,7 @@ def weave_project(
             profile=profile,
             sting_applied=sting_applied,
             sting_ignored_reason=sting_ignored_reason,
+            delivery=delivery,
         )
     except Exception as exc:  # noqa: BLE001 — not swallowed: carry the spend, re-raise
         # The weave synthesized (and billed) already: a failure reporting it
@@ -1198,6 +1199,7 @@ def _weave_result(
     profile: str,
     sting_applied,
     sting_ignored_reason,
+    delivery: str | None = None,
 ) -> dict:
     """The ``weave_project`` tool's result for a finished weave."""
     episode = receipt.episode
@@ -1212,12 +1214,17 @@ def _weave_result(
             # what the graph voiced the narration with: the project's config
             # (None = ingest's default WeaveConfig, as ingest itself resolves it)
             model_id=(
-                braidio.transforms.resolve_config(proj, fmt, fallback_delivery=None)
+                braidio.transforms.resolve_config(
+                    proj,
+                    fmt,
+                    delivery=None if delivery is None else _delivery(delivery),
+                    fallback_delivery=None,
+                )
                 or braidio.WeaveConfig()
             ).model_id,
             # the dialogue half of the one-shot rule: the format's cast, else
             # the default cast — as the graph's dialogue-cast node resolves it
-            dialogue_model_id=_render_models(fmt)[1],
+            dialogue_model_id=_render_models(fmt, delivery)[1],
         ),
         **_weave_spend(receipt),
         "sting_applied": sting_applied,

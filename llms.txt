@@ -17,6 +17,7 @@
 - [braidio.delivery](_autosummary/braidio.delivery.html.md): Narration &#42;delivery&#42; presets — model + voice settings (issue #10, expressiveness).
 - [braidio.dialogue_lines](_autosummary/braidio.dialogue_lines.html.md): Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.
 - [braidio.formats](_autosummary/braidio.formats.html.md): Ready-made &#42;&#42;format templates&#42;&#42; — high-quality presets under standard names.
+- [braidio.jsonio](_autosummary/braidio.jsonio.html.md): JSON (de)serialization helpers for braidio’s wire surfaces (MCP tools, genre ops).
 - [braidio.kinds](_autosummary/braidio.kinds.html.md): Production kinds braidio defines. Pure (no optional deps).
 - [braidio.leveling](_autosummary/braidio.leveling.html.md): Level one spoken part to a loudness target with a single measured gain.
 - [braidio.markdown_script](_autosummary/braidio.markdown_script.html.md): Markdown → narration beats, for reading a written document aloud.
@@ -39,8 +40,9 @@
 - [braidio.voice_library](_autosummary/braidio.voice_library.html.md): Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.
 - [braidio.weave](_autosummary/braidio.weave.html.md): Weave narration + audio clips on a timeline (#21) — the reusable mix engine.
 - [braidio.weave_config](_autosummary/braidio.weave_config.html.md): WeaveConfig — every editing choice for weaving narration + segments (#20).
+- [braidio.wire_limits](_autosummary/braidio.wire_limits.html.md): Constants the MCP tools and the genre ops both enforce: one definition each.
 - [For AI agents](ai-agents.html.md): &#96;braidio&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 11:53 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 12:13 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
 
 ## Optional
 

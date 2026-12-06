@@ -1714,6 +1714,7 @@ there, where the mix’s limiter would have held it.
 | [`delivery`](braidio.delivery.html.md#module-braidio.delivery)               | Narration *delivery* presets — model + voice settings (issue #10, expressiveness).                         |
 | [`dialogue_lines`](braidio.dialogue_lines.html.md#module-braidio.dialogue_lines)   | Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.                               |
 | [`formats`](braidio.formats.html.md#module-braidio.formats)                 | Ready-made **format templates** — high-quality presets under standard names.                               |
+| [`jsonio`](braidio.jsonio.html.md#module-braidio.jsonio)                   | JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).                         |
 | [`kinds`](braidio.kinds.html.md#module-braidio.kinds)                     | Production kinds braidio defines.                                                                          |
 | [`leveling`](braidio.leveling.html.md#module-braidio.leveling)               | Level one spoken part to a loudness target with a single measured gain.                                    |
 | [`markdown_script`](braidio.markdown_script.html.md#module-braidio.markdown_script) | Markdown → narration beats, for reading a written document aloud.                                          |
@@ -1736,3 +1737,4 @@ there, where the mix’s limiter would have held it.
 | [`voice_library`](braidio.voice_library.html.md#module-braidio.voice_library)     | Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.                                 |
 | [`weave`](braidio.weave.html.md#module-braidio.weave)                     | Weave narration + audio clips on a timeline (#21) — the reusable mix engine.                               |
 | [`weave_config`](braidio.weave_config.html.md#module-braidio.weave_config)       | WeaveConfig — every editing choice for weaving narration + segments (#20).                                 |
+| [`wire_limits`](braidio.wire_limits.html.md#module-braidio.wire_limits)         | Constants the MCP tools and the genre ops both enforce: one definition each.                               |

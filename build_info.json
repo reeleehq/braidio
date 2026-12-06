@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-06T11:53:48Z",
+  "built_at": "2026-12-06T12:13:37Z",
   "package": {
     "name": "braidio",
-    "version": "0.0.152",
+    "version": "0.0.153",
     "display_name": "braidio",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "d377b36b45a270b610c2dd8c4db30e1095119555",
-    "short_commit": "d377b36",
+    "commit": "33422526b3da4b18473bd9090d9f67547c24888f",
+    "short_commit": "3342252",
     "branch": "main",
     "tags": [
-      "0.0.152"
+      "0.0.153"
     ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/braidio",
-    "commit_url": "https://github.com/reeleehq/braidio/commit/d377b36b45a270b610c2dd8c4db30e1095119555",
+    "commit_url": "https://github.com/reeleehq/braidio/commit/33422526b3da4b18473bd9090d9f67547c24888f",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/braidio",
-    "sha": "7a53902dd0e34b5b6c8d511f5b14521c7a466514",
+    "sha": "cd5bb5c039641c3a4e1a156ec4a18bd7bacfc2b0",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47645585922",
-    "run_url": "https://github.com/reeleehq/braidio/actions/runs/47645585922",
+    "run_id": "47647437208",
+    "run_url": "https://github.com/reeleehq/braidio/actions/runs/47647437208",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -57,19 +57,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 32,
-    "objects_documented": 411
+    "modules_documented": 34,
+    "objects_documented": 418
   },
   "pypi": {
     "checked": true,
     "latest": "0.0.152",
-    "relation": "same",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout d377b36b45a270b610c2dd8c4db30e1095119555\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout 33422526b3da4b18473bd9090d9f67547c24888f\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.153) is ahead of the latest release on PyPI (0.0.152): these docs describe unreleased code."
+    ]
   }
 }

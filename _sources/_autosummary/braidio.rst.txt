@@ -127,7 +127,9 @@
    downloads
    formats
    genre
+   genre_ops
    importing
+   jsonio
    kinds
    leveling
    markdown_script
@@ -154,3 +156,4 @@
    voice_library
    weave
    weave_config
+   wire_limits

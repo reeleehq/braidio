@@ -1,0 +1,14 @@
+braidio.wire\_limits
+====================
+
+.. automodule:: braidio.wire_limits
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DEFAULT_DELIVERY
+      MAX_DESIGN_USD
+      MAX_DESIGN_EVENTS
+   

@@ -1,0 +1,15 @@
+braidio.jsonio
+==============
+
+.. automodule:: braidio.jsonio
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      script_from_json
+      script_to_json
+      source_from_json
+      to_json
+   

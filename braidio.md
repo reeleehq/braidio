@@ -1,4 +1,4 @@
-> built 2026-12-06 11:53 UTC from d377b36 (main) · braidio 0.0.152. Details: build_info.json
+> built 2026-12-06 12:13 UTC from 3342252 (main) · braidio 0.0.153. Details: build_info.json
 
 # index.html.md
 
@@ -3121,6 +3121,7 @@ there, where the mix’s limiter would have held it.
 | [`delivery`](_autosummary/braidio.delivery.html.md#module-braidio.delivery)               | Narration *delivery* presets — model + voice settings (issue #10, expressiveness).                         |
 | [`dialogue_lines`](_autosummary/braidio.dialogue_lines.html.md#module-braidio.dialogue_lines)   | Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.                               |
 | [`formats`](_autosummary/braidio.formats.html.md#module-braidio.formats)                 | Ready-made **format templates** — high-quality presets under standard names.                               |
+| [`jsonio`](_autosummary/braidio.jsonio.html.md#module-braidio.jsonio)                   | JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).                         |
 | [`kinds`](_autosummary/braidio.kinds.html.md#module-braidio.kinds)                     | Production kinds braidio defines.                                                                          |
 | [`leveling`](_autosummary/braidio.leveling.html.md#module-braidio.leveling)               | Level one spoken part to a loudness target with a single measured gain.                                    |
 | [`markdown_script`](_autosummary/braidio.markdown_script.html.md#module-braidio.markdown_script) | Markdown → narration beats, for reading a written document aloud.                                          |
@@ -3143,6 +3144,83 @@ there, where the mix’s limiter would have held it.
 | [`voice_library`](_autosummary/braidio.voice_library.html.md#module-braidio.voice_library)     | Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.                                 |
 | [`weave`](_autosummary/braidio.weave.html.md#module-braidio.weave)                     | Weave narration + audio clips on a timeline (#21) — the reusable mix engine.                               |
 | [`weave_config`](_autosummary/braidio.weave_config.html.md#module-braidio.weave_config)       | WeaveConfig — every editing choice for weaving narration + segments (#20).                                 |
+| [`wire_limits`](_autosummary/braidio.wire_limits.html.md#module-braidio.wire_limits)         | Constants the MCP tools and the genre ops both enforce: one definition each.                               |
+
+
+# _autosummary/braidio.jsonio.html.md
+
+# braidio.jsonio
+
+JSON (de)serialization helpers for braidio’s wire surfaces (MCP tools, genre ops).
+
+Fastmcp-free on purpose: `braidio.genre_ops` runs inside a host that never installs
+the MCP extra. `braidio.mcp._helpers` re-exports this module for the tools.
+
+MCP tools speak plain JSON, but braidio returns rich Python: frozen dataclasses,
+`pathlib.Path`, `str`-enums, pydantic `lacing.Annotation`s, `UUID`s.
+[`to_json()`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.to_json) coerces any of those to a JSON-friendly structure (recursing into
+dataclasses so nested `Path`/enum values are coerced too — which
+`dataclasses.asdict` would not do), and [`script_from_json()`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.script_from_json) /
+[`source_from_json()`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.source_from_json) build braidio’s frozen input types from a JSON envelope.
+
+### Functions
+
+| [`script_from_json`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.script_from_json)(payload)   | Build a [`braidio.Script`](_autosummary/braidio.html.md#braidio.Script) from a JSON envelope.                                 |
+|------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| [`script_to_json`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.script_to_json)(script)      | The inverse of [`script_from_json()`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.script_from_json): a Script as its JSON envelope.                           |
+| [`source_from_json`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.source_from_json)(payload)   | Build a [`braidio.TimedLineSegmentSource`](_autosummary/braidio.html.md#braidio.TimedLineSegmentSource) from JSON, or `None`. |
+| [`to_json`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.to_json)(obj)                | Recursively coerce a braidio return value into JSON-friendly data.                                                                           |
+
+### braidio.jsonio.script_from_json(payload)
+
+Build a [`braidio.Script`](_autosummary/braidio.html.md#braidio.Script) from a JSON envelope.
+
+Each beat dispatches on a `"type"` discriminator: `"narration"` →
+`Narration`, `"segment"` → `SegmentBeat`, `"dialogue"` →
+`Dialogue` (its `turns` are normalized to a tuple of `(role, text)`
+tuples), `"scene_break"` → `SceneBreak`. Extra keys per beat are
+passed through to the dataclass, so an unknown key raises a clear
+`TypeError` rather than being silently dropped.
+
+### braidio.jsonio.script_to_json(script)
+
+The inverse of [`script_from_json()`](_autosummary/braidio.jsonio.html.md#braidio.jsonio.script_from_json): a Script as its JSON envelope.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### braidio.jsonio.source_from_json(payload)
+
+Build a [`braidio.TimedLineSegmentSource`](_autosummary/braidio.html.md#braidio.TimedLineSegmentSource) from JSON, or `None`.
+
+`payload` carries `lines` (`[{index,start_s,end_s,text}]`) and an
+`asset_path` (a server-local media file), plus optional `song_end_s` /
+`min_score`. `None`/empty → `None` (a script with no segment beats needs
+no source).
+
+### braidio.jsonio.to_json(obj)
+
+Recursively coerce a braidio return value into JSON-friendly data.
+
+Handles dataclasses (recursed field-by-field), `Path`/`UUID` → `str`,
+`Enum` → `.value`, pydantic models → `model_dump(mode="json")`, and
+mappings/sequences. `bytes` raise — audio bytes must be written to the
+workspace and referenced by path, never embedded in a JSON tool result.
+
+Note the single-segment path: a multi-segment one would render with the host’s
+separator (`a/b` on POSIX, `a\b` on Windows) and make this doctest fail on
+one platform or the other. `PurePosixPath` would not do either – it is not a
+`Path`, so it would fall through to the last-resort branch instead of the
+`Path` one this is meant to document.
+
+```pycon
+>>> from pathlib import Path
+>>> to_json({"p": Path("beats.json"), "xs": (1, 2)})
+{'p': 'beats.json', 'xs': [1, 2]}
+```
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
 
 # _autosummary/braidio.kinds.html.md
@@ -6682,24 +6760,54 @@ False
   [`TurnOverlap`](_autosummary/braidio.weave.html.md#braidio.weave.TurnOverlap)
 
 
+# _autosummary/braidio.wire_limits.html.md
+
+# braidio.wire_limits
+
+Constants the MCP tools and the genre ops both enforce: one definition each.
+
+Dependency-free on purpose (no `nw`, no `fastmcp`), so both surfaces import it.
+
+### Module Attributes
+
+| [`DEFAULT_DELIVERY`](_autosummary/braidio.wire_limits.html.md#braidio.wire_limits.DEFAULT_DELIVERY)   | The narration register a render voices with when the caller names none.             |
+|---------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`MAX_DESIGN_USD`](_autosummary/braidio.wire_limits.html.md#braidio.wire_limits.MAX_DESIGN_USD)     | The most one `design_sound` call may be allowed to spend, whatever the caller asks. |
+| [`MAX_DESIGN_EVENTS`](_autosummary/braidio.wire_limits.html.md#braidio.wire_limits.MAX_DESIGN_EVENTS)  | The most sounds per sentence a caller may ask `design_sound` for.                   |
+
+### braidio.wire_limits.DEFAULT_DELIVERY *= 'narration'*
+
+The narration register a render voices with when the caller names none.
+
+### braidio.wire_limits.MAX_DESIGN_EVENTS *= 12*
+
+The most sounds per sentence a caller may ask `design_sound` for.
+
+### braidio.wire_limits.MAX_DESIGN_USD *= 2.0*
+
+The most one `design_sound` call may be allowed to spend, whatever the caller asks.
+
+
 # about-this-build.html.md
 
 <!-- generated by epythet -->
 
 # About this build
 
-This documentation was built on **2026-12-06 11:53 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/d377b36b45a270b610c2dd8c4db30e1095119555"><code>d377b36</code></a> on branch <code>main</code>, for **braidio 0.0.152** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 12:13 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/33422526b3da4b18473bd9090d9f67547c24888f"><code>3342252</code></a> on branch <code>main</code>, for **braidio 0.0.153** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.153) is ahead of the latest release on PyPI (0.0.152): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/braidio/commit/d377b36b45a270b610c2dd8c4db30e1095119555"><code>d377b36b45a270b610c2dd8c4db30e1095119555</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/braidio/commit/33422526b3da4b18473bd9090d9f67547c24888f"><code>33422526b3da4b18473bd9090d9f67547c24888f</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
-| Tags at this commit | <code>0.0.152</code>                                                                                                                                    |
+| Tags at this commit | <code>0.0.153</code>                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
 | Remote              | <code>https://github.com/reeleehq/braidio</code>                                                                                                        |
 
@@ -6708,9 +6816,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/braidio</code>                                                              |
-| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/47645585922">47645585922</a>     |
+| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/47647437208">47647437208</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>7a53902dd0e34b5b6c8d511f5b14521c7a466514</code> (in the history of the built commit) |
+| Event commit | <code>cd5bb5c039641c3a4e1a156ec4a18bd7bacfc2b0</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -6735,13 +6843,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/braidio/0.0.152/">0.0.152</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/braidio/0.0.152/">0.0.152</a>, older than the documented version (0.0.153).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout d377b36b45a270b610c2dd8c4db30e1095119555
+git checkout 33422526b3da4b18473bd9090d9f67547c24888f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

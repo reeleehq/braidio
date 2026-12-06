@@ -88,15 +88,15 @@ def _render_models(fmt, delivery: Optional[str]) -> tuple:
     from braidio.conversation import DEFAULT_CAST
     from braidio.delivery import as_delivery
 
-    if fmt is not None:
-        narration = fmt.narration_delivery
-    else:
+    if delivery is not None or fmt is None:  # an explicit delivery wins over the format's
         try:
             narration = as_delivery(
                 delivery if delivery is not None else DEFAULT_DELIVERY
             )
         except (TypeError, ValueError) as exc:
             raise CommentaryOpRefused(str(exc)) from exc
+    else:
+        narration = fmt.narration_delivery
     cast = fmt.cast if fmt is not None and fmt.cast is not None else DEFAULT_CAST
     return narration.model_id, cast.model_id
 
@@ -150,15 +150,11 @@ def estimate_cost(
 ) -> dict:
     """Estimate the ElevenLabs cost of a script BEFORE paying for synthesis.
 
-    Pass the ``format_id`` or ``delivery`` (not both; default narration) and ``profile``
-    you will render with. Characters are exact; dollars are a rate estimate.
+    Pass the ``format_id`` and/or ``delivery`` (a delivery overrides the format's;
+    default narration) and ``profile`` you will render with. Characters are exact; dollars are a rate estimate.
     """
     import braidio
 
-    if format_id is not None and delivery is not None:
-        raise CommentaryOpRefused(
-            "pass format_id or delivery, not both: a format renders with its own delivery"
-        )
     model_id, dialogue_model_id = _render_models(_format(format_id), delivery)
     roll = braidio.estimate_cost(
         _script(script),

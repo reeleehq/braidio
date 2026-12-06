@@ -2249,15 +2249,73 @@ def test_estimate_cost_prices_dialogue_at_the_format_s_cast(
     assert usd == pytest.approx(0.11 + 0.77)
 
 
-def test_estimate_cost_refuses_a_format_and_a_delivery_together():
+def test_estimate_cost_prices_a_delivery_over_a_format_s_own(
+    distinct_rates, v2_cast_format
+):
+    """braidio#208: a delivery named WITH a format overrides the format's narration
+    delivery (as the render tools apply it); the format's cast still prices dialogue."""
+    server = _local_server(ledger={})
+    own = v2_cast_format.narration_delivery.model_id
+    format_only = _usd(server, _THOUSAND, format_id=v2_cast_format.id)
+    assert format_only == pytest.approx(_usd(server, _THOUSAND, delivery=v2_cast_format.narration_delivery.name))
+    differing = 0
+    for name, delivery in braidio.DELIVERIES.items():
+        both = _usd(server, _THOUSAND, format_id=v2_cast_format.id, delivery=name)
+        # narration-only script: the delivery's model prices it, whatever the format says
+        assert both == pytest.approx(_usd(server, _THOUSAND, delivery=name)), name
+        differing += delivery.model_id != own and both != pytest.approx(format_only)
+    assert differing, "no delivery of a different model: the override was never observable"
+    # dialogue still prices at the format's cast, whichever delivery narrates
+    assert braidio.DELIVERIES["v3-presenter"].model_id == _V3
+    talk = _usd(server, _TALK, format_id=v2_cast_format.id, delivery="v3-presenter")
+    assert talk == pytest.approx(0.33 + 0.77)  # v3 narrates, the format's cast speaks
+
+
+def test_a_delivery_reaches_the_render_and_the_weave(monkeypatch, distinct_rates):
+    """braidio#208: ``delivery=`` on the two costed tools is passed to the render."""
+    seen = {}
+
+    def _record(*args, out_path=None, **kw):
+        seen.update(kw)
+        return _render_stub(*args, out_path=out_path, **kw)
+
+    monkeypatch.setattr(braidio, "render_format", _record)
+    server = _local_server(ledger={})
+    _call(
+        server,
+        "render_format",
+        {"format_id": "solo_explainer", "script": _THOUSAND, "delivery": "v3-presenter"},
+    )
+    assert seen["delivery"] is braidio.DELIVERIES["v3-presenter"]
+    seen.clear()
+    _call(server, "render_format", {"format_id": "solo_explainer", "script": _THOUSAND})
+    assert "delivery" not in seen  # omitted: today's behaviour
+
+    # the weave: the delivery is handed to braidio.weave_project, not just priced
+    woven = {}
+
+    def _weave(proj, scr, **kw):
+        woven.update(kw)
+        episode = type("Ann", (), {"id": "9a23da78-0a3e-4acf-a557-48bd6e519038",
+                                   "body": {"url": "file:///x"}})()
+        return braidio.WeaveReceipt(episode)
+
+    monkeypatch.setattr(braidio, "weave_project", _weave)
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    out = _call(server, "weave_project", {
+        "project_id": "demo", "script": _THOUSAND, "format_id": "solo_explainer",
+        "delivery": "v3-presenter",
+    }).structured_content
+    assert woven["delivery"] is braidio.DELIVERIES["v3-presenter"]
+    assert "delivery_ignored_reason" not in out  # a fresh project takes it
+
     from fastmcp.exceptions import ToolError
 
-    with pytest.raises(ToolError, match="not both"):
-        _usd(
-            _local_server(ledger={}),
-            _THOUSAND,
-            format_id="solo_explainer",
-            delivery="narration",
+    with pytest.raises(ToolError, match="list_deliveries"):
+        _call(
+            server,
+            "render_format",
+            {"format_id": "solo_explainer", "script": _THOUSAND, "delivery": "nope"},
         )
 
 
@@ -2302,6 +2360,11 @@ def test_estimate_cost_equals_each_one_shot_render_s_cost(
     cases = [("render_format", {"format_id": f}) for f in braidio.FORMATS]
     cases += [("render_production", {"delivery": d}) for d in braidio.DELIVERIES]
     cases += [("render_production", {})]  # each tool's own default
+    cases += [  # a delivery over a format's own (braidio#208)
+        ("render_format", {"format_id": f, "delivery": d})
+        for f in braidio.FORMATS
+        for d in braidio.DELIVERIES
+    ]
     for tool, chosen in cases:
         args = {"script": script, "profile": profile, **chosen}
         rendered = _call(server, tool, args).structured_content["cost_usd"]
@@ -2323,7 +2386,13 @@ def test_estimate_cost_equals_a_first_weave_s_cost(
     )
     server = _local_server(ledger={})
     _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
-    for chosen in [{}, *({"format_id": f} for f in braidio.FORMATS)]:
+    cases = [{}, *({"format_id": f} for f in braidio.FORMATS)]
+    cases += [  # a delivery over a format's own (braidio#208)
+        {"format_id": f, "delivery": d}
+        for f in braidio.FORMATS
+        for d in braidio.DELIVERIES
+    ]
+    for chosen in cases:
         args = {"project_id": "demo", "script": _TALK, **chosen}
         woven = _call(server, "weave_project", args).structured_content["cost_usd"]
         assert _usd(server, _TALK, **chosen) == pytest.approx(woven), chosen

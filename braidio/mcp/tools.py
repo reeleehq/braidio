@@ -18,10 +18,12 @@ intermediate/work files stay inside the workspace (never the server CWD).
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 
 import braidio  # attr access (braidio.narrate, ...) so tests can monkeypatch
 from fastmcp.exceptions import ToolError
 
+from braidio import commentary_rules as rules
 from braidio.mcp._helpers import (
     script_from_json,
     script_to_json,
@@ -120,34 +122,34 @@ def _graph_structure(
     return fmt, structure, bed, sting_applied, sting_ignored_reason
 
 
+def _refused(prefix: str = ""):
+    """Translate the shared rules' refusals into the connector's ``ToolError``.
+
+    ``prefix`` is the tool's name (``"design_sound: "``) where its pinned wire message
+    carries one; the rule's own text follows.
+    """
+    from contextlib import contextmanager
+
+    @contextmanager
+    def _cm():
+        try:
+            yield
+        except rules.Refused as exc:
+            raise ToolError(f"{prefix}{exc}") from exc
+
+    return _cm()
+
+
 def _format(format_id: str | None):
     """The :class:`~braidio.formats.Format` for ``format_id`` (``None`` = none)."""
-    if format_id is None:
-        return None
-    if format_id not in braidio.FORMATS:
-        raise ToolError(
-            f"unknown format {format_id!r}; use one of {sorted(braidio.FORMATS)}"
-        )
-    return braidio.FORMATS[format_id]
+    with _refused():
+        return rules.format_for(format_id)
 
 
 def _profile(profile: str):
-    """The :class:`~braidio.rights.Profile` for ``profile``.
-
-    Every tool that takes a rights profile resolves it here, so an unknown value
-    is one ToolError naming the choices rather than whichever raw ``ValueError``
-    ``Profile()`` happens to produce — the same courtesy :func:`_format` does
-    for ``format_id``.
-    """
-    from braidio import Profile
-
-    try:
-        return Profile(profile)
-    except ValueError:
-        raise ToolError(
-            f"unknown profile {profile!r}; use one of "
-            f"{sorted(p.value for p in Profile)}"
-        ) from None
+    """The :class:`~braidio.rights.Profile` for ``profile``: one ToolError naming the choices."""
+    with _refused():
+        return rules.profile_for(profile)
 
 
 # --- assistance -------------------------------------------------------------
@@ -687,85 +689,31 @@ def _check_source(scr, source) -> None:
 
 
 def _render_models(fmt, delivery: str | None = None) -> tuple[str, str]:
-    """``(narration model_id, dialogue model_id)`` a one-shot render voices with.
-
-    The named ``delivery`` when given, else the format's narration delivery, else
-    :data:`_DEFAULT_DELIVERY`; the format's cast, else ``DEFAULT_CAST`` — the
-    rule ``render_format`` / ``render_production`` follow, stated once so
-    ``estimate_cost`` prices exactly what they will submit (braidio#175).
-    """
-    from braidio.conversation import DEFAULT_CAST
-
-    if delivery is not None:  # an explicit delivery wins over the format's
-        narration = _delivery(delivery)
-    elif fmt is not None:
-        narration = fmt.narration_delivery
-    else:
-        narration = _delivery(_DEFAULT_DELIVERY)
-    cast = fmt.cast if fmt is not None and fmt.cast is not None else DEFAULT_CAST
-    return narration.model_id, cast.model_id
+    """``(narration model_id, dialogue model_id)`` a one-shot render voices with."""
+    try:
+        return rules.render_models(fmt, delivery)
+    except rules.Refused as exc:  # the only refusal it can raise is a bad delivery
+        raise ToolError(f"{exc} (list_deliveries describes them)") from exc
 
 
 def _render_cost(scr, profile: str, *, model_id: str, dialogue_model_id: str) -> dict:
-    """Estimate the spend of the beats that WILL render under ``profile``.
-
-    :func:`braidio.cost.price_plan` over :func:`braidio.plan_production`'s output
-    (the SSOT for the rights projection, so under ``"published"`` dropped clips
-    cost nothing and synthesized substitutes are billed), at the models the
-    render actually submits: ``model_id`` for narration (the delivery's, or the
-    graph's weave-config) and ``dialogue_model_id`` for dialogue (the cast's;
-    see :func:`_render_models`). The figure is a rate estimate
-    (``cost_basis="estimate"``; see :mod:`braidio.cost` + braidio#8).
-    """
-    from braidio.cost import price_plan
-
-    roll = price_plan(
-        braidio.plan_production(scr, _profile(profile)),
-        model_id=model_id,
-        dialogue_model_id=dialogue_model_id,
-    )
-    return {
-        "cost_usd": roll.usd,
-        "characters": roll.characters,
-        "unpriced": roll.unpriced,
-        "cost_basis": "estimate",
-    }
+    """Estimate the spend of the beats that WILL render under ``profile``."""
+    with _refused():
+        return rules.price_beats(
+            scr, profile, model_id=model_id, dialogue_model_id=dialogue_model_id
+        )
 
 
 def _weave_spend(receipt) -> dict:
-    """What a weave actually synthesized, for the spend ledger (braidio#159).
-
-    ``cost_usd`` stays the estimate of every beat the script renders;
-    ``cost_usd_actual`` is what *this* run synthesized (``0.0`` on a re-run
-    that reused every render), which a metering ledger reads first. When some
-    stage could not be priced it is ``None``, so the ledger falls back to the
-    estimate rather than recording an unknown spend as free. A run that fails
-    part-way reports nothing here: its partial spend is on the exception
-    (``exc.weave_receipt``), for the metering layer's error path.
-    """
-    return {
-        "cost_usd_actual": (
-            None if receipt.has_unknown_costs else round(receipt.cost_usd_actual, 6)
-        ),
-        "cache_hit_savings_usd": round(receipt.cache_hit_savings_usd, 6),
-        "cost_note": _COST_NOTE,
-    }
-
-
-#: What the two spend figures mean, for whoever reads the result.
-_COST_NOTE = (
-    "cost_usd estimates synthesizing the whole script; cost_usd_actual is what "
-    "this run synthesized (0 when every take was reused)"
-)
+    """What a weave actually synthesized, for the spend ledger (braidio#159)."""
+    return rules.weave_spend(receipt)
 
 
 def _delivery(name: str):
     """Resolve a delivery/register preset name to its :class:`braidio.Delivery`."""
-    from braidio.delivery import as_delivery
-
     try:
-        return as_delivery(name)
-    except (TypeError, ValueError) as exc:
+        return rules.delivery_for(name)
+    except rules.Refused as exc:
         raise ToolError(f"{exc} (list_deliveries describes them)") from exc
 
 
@@ -1109,36 +1057,14 @@ def design_sound(
     credits to publish with it.
     """
     _require_nw("design_sound")
-    cap = _spend_cap(max_usd)
-    from braidio.sound_design import DFLT_MAX_EVENTS, SoundDesign
-
-    events = DFLT_MAX_EVENTS if max_events is None else int(max_events)
-    if not 1 <= events <= MAX_DESIGN_EVENTS:
-        raise ToolError(
-            f"design_sound: max_events must be between 1 and {MAX_DESIGN_EVENTS}"
+    with _refused("design_sound: "):
+        cap = rules.spend_cap(max_usd)
+        design = rules.sound_design_for(
+            cap=cap, allow_generate=allow_generate, max_events=max_events
         )
-
-    design = SoundDesign(
-        max_events=events,
-        max_usd=cap,
-        allow_generate=bool(allow_generate),
-    )
     proj = _workspace().open_project(project_id)
-    try:
-        receipt = braidio.transforms.design_project_sound(
-            proj, design, return_receipt=True
-        )
-    except ValueError as exc:  # no episode yet, a bad knob
-        raise ToolError(str(exc)) from exc
-    except ModuleNotFoundError as exc:  # foley not installed: before any spend
-        raise ToolError(str(exc)) from exc
-    except Exception as exc:  # foley may have spent: the cap is the bound to record
-        partial = getattr(exc, "weave_receipt", None)
-        if partial is not None and partial.has_unknown_costs:
-            exc.weave_receipt = replace(
-                partial, cost_usd_actual=max(partial.cost_usd_actual, cap)
-            )
-        raise
+    with _refused():
+        receipt = rules.run_sound_design(proj, design, cap=cap)
     try:
         return _design_result(receipt, proj, project_id, cap=cap, design=design)
     except Exception as exc:  # the design ran (and may have billed): carry the bound
@@ -1148,38 +1074,17 @@ def design_sound(
 
 def _spend_cap(max_usd) -> float:
     """``max_usd`` as a finite positive float, else a ToolError (the cap is mandatory)."""
-    import math
-
-    try:
-        cap = float(max_usd)
-    except (TypeError, ValueError):
-        cap = float("nan")
-    if not math.isfinite(cap) or cap <= 0:
-        raise ToolError("design_sound: max_usd must be a positive number of USD")
-    if cap > MAX_DESIGN_USD:
-        raise ToolError(
-            f"design_sound: max_usd is capped at {MAX_DESIGN_USD:g} USD per call"
-        )
-    return cap
+    with _refused("design_sound: "):
+        return rules.spend_cap(max_usd)
 
 
 def _design_result(receipt, proj, project_id: str, *, cap: float, design) -> dict:
-    """The ``design_sound`` result. foley's spend is a bound, not a reading: when
-    the receipt cannot price it, the ledger records the cap (``cost_usd``) as the
-    upper bound, never ``0.0``; a priced run reports ``cost_usd_actual`` too."""
-    from braidio.transforms import sound_design_row
-
-    row = sound_design_row(receipt.sound_design)
-    priced = not receipt.has_unknown_costs
-    artifact_id = row["artifact_id"]
+    """The ``design_sound`` result: the shared one, plus the project and how to fetch the mix."""
+    out = rules.sound_design_result(receipt, design, cap=cap)
+    artifact_id = out["sound_design"]["artifact_id"]
     return {
         "project_id": project_id,
-        "episode_id": str(receipt.episode.id),
-        "sound_design": row,
-        "settings": design.to_dict(),
-        "cost_usd": cap,
-        "cost_usd_actual": round(receipt.cost_usd_actual, 6) if priced else None,
-        "cost_basis": "actual" if priced else "cap",
+        **out,
         "cost_note": (
             "cost_usd is the cap you set (an upper bound) unless cost_usd_actual "
             "is given; foley's spend is not always priced"
@@ -1203,15 +1108,9 @@ def _weave_result(
     """The ``weave_project`` tool's result for a finished weave."""
     episode = receipt.episode
     body = episode.body
-    config = (
-        braidio.transforms.resolve_config(
-            proj,
-            fmt,
-            delivery=None if delivery is None else _delivery(delivery),
-            fallback_delivery=None,
-        )
-        or braidio.WeaveConfig()
-    )
+    if delivery is not None:
+        _delivery(delivery)  # a bad name is the tool's ToolError, not a refusal
+    config = rules.graph_config(proj, fmt, delivery=delivery)
     # a project already voiced keeps its narration model and ignores a later delivery
     # (resolve_config warns, which never reaches the caller): say so in the result
     delivery_ignored = (

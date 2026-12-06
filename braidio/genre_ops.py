@@ -20,33 +20,25 @@ host's ``api_key`` is a ``host_param`` no client can send.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Optional
 
 from nw import GenreOp, GenreOpRefused, register_genre_ops
 
 from braidio.jsonio import script_from_json, to_json
 from braidio.rights import DEFAULT_PROFILE
+from braidio.wire_limits import DEFAULT_DELIVERY, MAX_DESIGN_EVENTS, MAX_DESIGN_USD
 
 COMMENTARY_WEAVE_SLUG = "commentary_weave"
 
 #: The read op every writing op names in ``invalidates``.
 STATUS_OP = "project_status"
 
-#: The one definition of the narration register a render voices with when none is named
-#: (the MCP tools' ``_DEFAULT_DELIVERY``).
-DEFAULT_DELIVERY = "narration"
-
 #: What the two spend figures of a weave mean, for whoever reads the result.
 COST_NOTE = (
     "cost_usd estimates synthesizing the whole script; cost_usd_actual is what "
     "this run synthesized (0 when every take was reused)"
 )
-
-#: The most one ``design_sound`` call may be allowed to spend, and the most sounds per
-#: sentence it may ask for (the MCP tool's bounds: ``braidio.mcp.tools``).
-MAX_DESIGN_USD = 2.0
-MAX_DESIGN_EVENTS = 12
-
 
 class CommentaryOpRefused(GenreOpRefused):
     """A commentary op declined: a bad argument or a script this host cannot take."""
@@ -233,12 +225,14 @@ def _quote_weave(
     """The estimated USD of weaving ``script`` (``None``: unpriced, which is unknown)."""
     fmt = _format(format_id)
     model_id, dialogue_model_id = _graph_models(project, fmt)
-    return _cost(
+    figures = _cost(
         _script(script, needs_no_source=True),
         profile,
         model_id=model_id,
         dialogue_model_id=dialogue_model_id,
-    )["cost_usd"]
+    )
+    # an unpriced figure is a lower bound: unknown, never a quote (nw reads None so)
+    return None if figures["unpriced"] else figures["cost_usd"]
 
 
 def weave_project(
@@ -247,13 +241,16 @@ def weave_project(
     script: dict,
     format_id: Optional[str] = None,
     profile: str = DEFAULT_PROFILE.value,
-    api_key: Optional[str] = None,
+    api_key: Optional[str],
 ) -> dict:
     """[COSTED] Ingest a script and run the full commentary_weave pipeline.
 
     Renders narration and dialogue beats. Re-running re-ingests: unchanged beats reuse
     their renders; only what changed (a beat, the format/cast, the profile) is
-    re-synthesized. Bills the ElevenLabs key the host supplies.
+    re-synthesized. Bills the ElevenLabs key the host supplies (``api_key``, required
+    of the host so a forgotten key cannot silently bill the server's; ``None`` says
+    "the server's"). The quote prices the whole script, so a re-weave that reuses every
+    take is quoted high and costs less.
     """
     import braidio
 
@@ -269,20 +266,25 @@ def weave_project(
         api_key=api_key,
         return_receipt=True,
     )
-    body = receipt.episode.body
-    model_id, dialogue_model_id = _graph_models(project, fmt)
-    return {
-        "episode_id": str(receipt.episode.id),
-        "artifact_id": body.get("artifact_id"),
-        "duration_s": body.get("duration_s"),
-        "profile": profile,
-        **_cost(scr, profile, model_id=model_id, dialogue_model_id=dialogue_model_id),
-        "cost_usd_actual": (
-            None if receipt.has_unknown_costs else round(receipt.cost_usd_actual, 6)
-        ),
-        "cache_hit_savings_usd": round(receipt.cache_hit_savings_usd, 6),
-        "cost_note": COST_NOTE,
-    }
+    try:
+        body = receipt.episode.body
+        model_id, dialogue_model_id = _graph_models(project, fmt)
+        return {
+            "episode_id": str(receipt.episode.id),
+            "artifact_id": body.get("artifact_id"),
+            "duration_s": body.get("duration_s"),
+            "profile": profile,
+            **_cost(scr, profile, model_id=model_id, dialogue_model_id=dialogue_model_id),
+            "cost_usd_actual": (
+                None if receipt.has_unknown_costs else round(receipt.cost_usd_actual, 6)
+            ),
+            "cache_hit_savings_usd": round(receipt.cache_hit_savings_usd, 6),
+            "cost_note": COST_NOTE,
+        }
+    except Exception as exc:  # noqa: BLE001 - not swallowed: carry the spend, re-raise
+        # the weave billed already: a failure reporting it must still meter it
+        exc.weave_receipt = receipt
+        raise
 
 
 def _cap(max_usd) -> float:
@@ -338,16 +340,27 @@ def design_sound(
         )
     except (ValueError, ModuleNotFoundError) as exc:  # no episode yet / foley absent
         raise CommentaryOpRefused(str(exc)) from exc
-    row = sound_design_row(receipt.sound_design)
-    priced = not receipt.has_unknown_costs
-    return {
-        "episode_id": str(receipt.episode.id),
-        "sound_design": row,
-        "settings": design.to_dict(),
-        "cost_usd": cap,
-        "cost_usd_actual": round(receipt.cost_usd_actual, 6) if priced else None,
-        "cost_basis": "actual" if priced else "cap",
-    }
+    except Exception as exc:  # noqa: BLE001 - re-raised: foley may have spent; the cap bounds it
+        partial = getattr(exc, "weave_receipt", None)
+        if partial is not None and partial.has_unknown_costs:
+            exc.weave_receipt = replace(
+                partial, cost_usd_actual=max(partial.cost_usd_actual, cap)
+            )
+        raise
+    try:
+        row = sound_design_row(receipt.sound_design)
+        priced = not receipt.has_unknown_costs
+        return {
+            "episode_id": str(receipt.episode.id),
+            "sound_design": row,
+            "settings": design.to_dict(),
+            "cost_usd": cap,
+            "cost_usd_actual": round(receipt.cost_usd_actual, 6) if priced else None,
+            "cost_basis": "actual" if priced else "cap",
+        }
+    except Exception as exc:  # noqa: BLE001 - the design ran (and may have billed): carry the bound
+        exc.weave_receipt = replace(receipt, cost_usd_actual=cap)
+        raise
 
 
 COMMENTARY_WEAVE_OPS: tuple = register_genre_ops(

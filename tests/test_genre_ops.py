@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from dataclasses import dataclass
 from types import SimpleNamespace
 
 import pytest
@@ -64,10 +65,20 @@ def test_names_and_spends_match_the_mcp_tools():
             assert op.invalidates == (genre_ops.STATUS_OP,)
 
 
-def test_the_api_key_is_the_hosts_never_a_clients():
+def test_the_api_key_is_the_hosts_never_a_clients(project):
     weave = _op("weave_project")
     assert "api_key" not in weave.params_schema["properties"]
     assert weave.host_params == ("api_key",)
+    # required of the host: a forgotten key must not silently bill the server's
+    with pytest.raises(TypeError):
+        weave.run(project, {"script": SCRIPT}, host={})
+
+
+def test_the_limits_are_one_definition_shared_with_the_tools():
+    mcp_tools = pytest.importorskip("braidio.mcp.tools")
+    assert mcp_tools.MAX_DESIGN_USD is genre_ops.MAX_DESIGN_USD
+    assert mcp_tools.MAX_DESIGN_EVENTS is genre_ops.MAX_DESIGN_EVENTS
+    assert mcp_tools._DEFAULT_DELIVERY is genre_ops.DEFAULT_DELIVERY
 
 
 def test_estimate_cost_answers_like_the_tool():
@@ -103,6 +114,13 @@ def test_refusals_are_the_genres_own_and_name_the_choices(project):
 def test_weave_is_quoted_and_the_host_key_reaches_the_weave(project, monkeypatch):
     quote = _op("weave_project").price(project, {"script": SCRIPT})
     assert quote.to_dict()["status"] == "quoted" and quote.to_dict()["usd"] > 0
+    # the figure is the one the tool reports for the same project and script
+    tools = pytest.importorskip("braidio.mcp.tools")
+    models = genre_ops._graph_models(project, None)
+    theirs = tools._render_cost(
+        genre_ops._script(SCRIPT), "personal", model_id=models[0], dialogue_model_id=models[1]
+    )
+    assert quote.to_dict()["usd"] == theirs["cost_usd"]
 
     seen = {}
 
@@ -131,6 +149,57 @@ def test_design_sound_is_capped_and_quoted_at_its_cap(project):
             _op("design_sound").run(project, {"max_usd": bad})
     with pytest.raises(nw.GenreOpRefused, match="max_events"):
         _op("design_sound").run(project, {"max_usd": 1.0, "max_events": 99})
+
+
+@dataclass(frozen=True)
+class _Receipt:  # a dataclass, as the real receipt is (the metering path ``replace``s it)
+    episode: object
+    sound_design: object
+    has_unknown_costs: bool
+    cost_usd_actual: float
+
+
+def _design_receipt(*, unknown=True, spent=0.0):
+    return _Receipt(SimpleNamespace(id="e1"), SimpleNamespace(), unknown, spent)
+
+
+def test_design_sound_success_reports_the_cap_as_a_bound(project, monkeypatch):
+    from braidio import transforms
+
+    monkeypatch.setattr(transforms, "design_project_sound", lambda p, d, **kw: _design_receipt())
+    monkeypatch.setattr(transforms, "sound_design_row", lambda sd: {"artifact_id": "a"})
+    out = _op("design_sound").run(project, {"max_usd": 0.5})
+    assert (out["cost_usd"], out["cost_usd_actual"], out["cost_basis"]) == (0.5, None, "cap")
+
+
+def test_a_design_that_fails_midway_meters_at_least_the_cap(project, monkeypatch):
+    from braidio import transforms
+
+    def boom(p, d, **kw):
+        exc = RuntimeError("foley died")
+        exc.weave_receipt = _design_receipt(spent=0.1)
+        raise exc
+
+    monkeypatch.setattr(transforms, "design_project_sound", boom)
+    with pytest.raises(RuntimeError) as e:
+        _op("design_sound").run(project, {"max_usd": 0.5})
+    assert e.value.weave_receipt.cost_usd_actual == 0.5
+
+
+def test_a_weave_whose_result_fails_carries_its_receipt(project, monkeypatch):
+    receipt = SimpleNamespace(episode=None, has_unknown_costs=False,
+                              cost_usd_actual=0.2, cache_hit_savings_usd=0.0)
+    monkeypatch.setattr(braidio, "weave_project", lambda *a, **kw: receipt)
+    with pytest.raises(AttributeError) as e:  # episode is None: building the result fails
+        _op("weave_project").run(project, {"script": SCRIPT}, host={"api_key": None})
+    assert e.value.weave_receipt is receipt
+
+
+def test_an_unpriced_script_is_an_unknown_quote_not_a_cheap_one(project, monkeypatch):
+    monkeypatch.setattr(
+        genre_ops, "_cost", lambda *a, **kw: {"cost_usd": 0.0, "unpriced": True}
+    )
+    assert _op("weave_project").price(project, {"script": SCRIPT}).to_dict()["status"] == "unknown"
 
 
 def test_importing_the_ops_pulls_no_mcp_layer():

@@ -29,6 +29,7 @@ from braidio.mcp._helpers import (
     to_json,
 )
 from braidio.rights import DEFAULT_PROFILE
+from braidio.wire_limits import DEFAULT_DELIVERY, MAX_DESIGN_EVENTS, MAX_DESIGN_USD
 from braidio.mcp.credentials import caller_elevenlabs_key
 from braidio.mcp.metering import current_email
 from braidio.mcp.workspace import Workspace
@@ -36,7 +37,7 @@ from braidio.mcp.workspace import Workspace
 #: The narration register ``render_production`` voices with when the caller names
 #: none — and so what ``estimate_cost`` prices when given neither a delivery nor a
 #: format. One name, so the estimate and the render cannot drift apart.
-_DEFAULT_DELIVERY = "narration"
+_DEFAULT_DELIVERY = DEFAULT_DELIVERY
 
 
 def _workspace() -> Workspace:
@@ -1089,11 +1090,8 @@ def weave_project(
         raise
 
 
-#: The most one ``design_sound`` call may be allowed to spend, whatever the caller asks.
-MAX_DESIGN_USD = 2.0
-
-#: The most sounds per sentence a caller may ask ``design_sound`` for.
-MAX_DESIGN_EVENTS = 12
+# MAX_DESIGN_USD / MAX_DESIGN_EVENTS (what one ``design_sound`` call may spend, and
+# ask for) come from braidio.wire_limits, shared with the genre op.
 
 
 def design_sound(

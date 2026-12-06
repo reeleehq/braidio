@@ -181,3 +181,8 @@ def _commentary_weave_project_factory(
 
 
 register_genre_project_factory(COMMENTARY_WEAVE_SLUG, _commentary_weave_project_factory)
+
+
+# The genre's operations, beside its project factory (braidio#206). Imported last: the
+# ops module registers against the slug above and stays fastmcp-free.
+from braidio.genre_ops import COMMENTARY_WEAVE_OPS  # noqa: E402,F401

@@ -40,6 +40,7 @@ COMMENTARY_WEAVE_SLUG = "commentary_weave"
 #: The read op every writing op names in ``invalidates``.
 STATUS_OP = "project_status"
 
+
 class CommentaryOpRefused(GenreOpRefused):
     """A commentary op declined: a bad argument or a script this host cannot take."""
 

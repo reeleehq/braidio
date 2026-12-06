@@ -2708,3 +2708,37 @@ def test_design_sound_has_a_server_side_ceiling():
     assert tools._spend_cap(tools.MAX_DESIGN_USD) == tools.MAX_DESIGN_USD
     with pytest.raises(ToolError, match="capped"):
         tools._spend_cap(tools.MAX_DESIGN_USD + 1)
+
+
+@_NW
+def test_a_failed_design_sound_records_the_cap_as_its_spend(monkeypatch):
+    """foley may bill and then fail: the metering error path reads the bound off the
+    exception (braidio#268: the tool's own copy of this path had no ``replace`` in scope)."""
+    partial = braidio.WeaveReceipt(None, cost_usd_actual=0.01, has_unknown_costs=True)
+    boom = RuntimeError("foley failed")
+    boom.weave_receipt = partial
+
+    def _design(proj, design, **kw):
+        raise boom
+
+    monkeypatch.setattr(braidio.transforms, "design_project_sound", _design)
+    server = _local_server(ledger={})
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    with pytest.raises(Exception):
+        _call(server, "design_sound", {"project_id": "demo", "max_usd": 0.25})
+    assert boom.weave_receipt.cost_usd_actual == 0.25
+
+
+@_NW
+@pytest.mark.parametrize(
+    "args, message",
+    [
+        ({"max_usd": 0}, "design_sound: max_usd must be a positive number of USD"),
+        ({"max_usd": 0.5, "max_events": 0}, "design_sound: max_events must be between 1 and"),
+    ],
+)
+def test_design_sound_refusals_keep_their_wire_text(args, message):
+    server = _local_server(ledger={})
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    with pytest.raises(Exception, match=message):
+        _call(server, "design_sound", {"project_id": "demo", **args})

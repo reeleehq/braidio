@@ -20,52 +20,47 @@ host's ``api_key`` is a ``host_param`` no client can send.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from contextlib import contextmanager
 from typing import Optional
 
 from nw import GenreOp, GenreOpRefused, register_genre_ops
 
+from braidio import commentary_rules as rules
+from braidio.commentary_rules import COST_NOTE  # noqa: F401 - re-exported
 from braidio.jsonio import script_from_json, to_json
 from braidio.rights import DEFAULT_PROFILE
-from braidio.wire_limits import DEFAULT_DELIVERY, MAX_DESIGN_EVENTS, MAX_DESIGN_USD
+from braidio.wire_limits import (  # noqa: F401 - re-exported: the tools share these
+    DEFAULT_DELIVERY,
+    MAX_DESIGN_EVENTS,
+    MAX_DESIGN_USD,
+)
 
 COMMENTARY_WEAVE_SLUG = "commentary_weave"
 
 #: The read op every writing op names in ``invalidates``.
 STATUS_OP = "project_status"
 
-#: What the two spend figures of a weave mean, for whoever reads the result.
-COST_NOTE = (
-    "cost_usd estimates synthesizing the whole script; cost_usd_actual is what "
-    "this run synthesized (0 when every take was reused)"
-)
-
-
 class CommentaryOpRefused(GenreOpRefused):
     """A commentary op declined: a bad argument or a script this host cannot take."""
 
 
-def _format(format_id: Optional[str]):
-    import braidio
+@contextmanager
+def _refusals():
+    """The shared rules' :class:`~braidio.commentary_rules.Refused` as this genre's refusal."""
+    try:
+        yield
+    except rules.Refused as exc:
+        raise CommentaryOpRefused(str(exc)) from exc
 
-    if format_id is None:
-        return None
-    if format_id not in braidio.FORMATS:
-        raise CommentaryOpRefused(
-            f"unknown format {format_id!r}; use one of {sorted(braidio.FORMATS)}"
-        )
-    return braidio.FORMATS[format_id]
+
+def _format(format_id: Optional[str]):
+    with _refusals():
+        return rules.format_for(format_id)
 
 
 def _profile(profile: str):
-    from braidio import Profile
-
-    try:
-        return Profile(profile)
-    except ValueError:
-        raise CommentaryOpRefused(
-            f"unknown profile {profile!r}; use one of {sorted(p.value for p in Profile)}"
-        ) from None
+    with _refusals():
+        return rules.profile_for(profile)
 
 
 def _script(script: dict, *, needs_no_source: bool = False):
@@ -85,53 +80,21 @@ def _script(script: dict, *, needs_no_source: bool = False):
 
 def _render_models(fmt, delivery: Optional[str]) -> tuple:
     """``(narration model_id, dialogue model_id)`` a one-shot render voices with."""
-    from braidio.conversation import DEFAULT_CAST
-    from braidio.delivery import as_delivery
-
-    if (
-        delivery is not None or fmt is None
-    ):  # an explicit delivery wins over the format's
-        try:
-            narration = as_delivery(
-                delivery if delivery is not None else DEFAULT_DELIVERY
-            )
-        except (TypeError, ValueError) as exc:
-            raise CommentaryOpRefused(str(exc)) from exc
-    else:
-        narration = fmt.narration_delivery
-    cast = fmt.cast if fmt is not None and fmt.cast is not None else DEFAULT_CAST
-    return narration.model_id, cast.model_id
+    with _refusals():
+        return rules.render_models(fmt, delivery)
 
 
 def _graph_models(project, fmt) -> tuple:
     """The models the GRAPH voices with: the project's weave config, the format's cast."""
-    import braidio
-    from braidio.conversation import DEFAULT_CAST
-
-    config = (
-        braidio.transforms.resolve_config(project, fmt, fallback_delivery=None)
-        or braidio.WeaveConfig()
-    )
-    cast = fmt.cast if fmt is not None and fmt.cast is not None else DEFAULT_CAST
-    return config.model_id, cast.model_id
+    return rules.graph_models(project, fmt)
 
 
 def _cost(scr, profile: str, *, model_id: str, dialogue_model_id: str) -> dict:
     """The estimate of the beats that WILL render under ``profile`` (rate estimate)."""
-    import braidio
-    from braidio.cost import price_plan
-
-    roll = price_plan(
-        braidio.plan_production(scr, _profile(profile)),
-        model_id=model_id,
-        dialogue_model_id=dialogue_model_id,
-    )
-    return {
-        "cost_usd": roll.usd,
-        "characters": roll.characters,
-        "unpriced": roll.unpriced,
-        "cost_basis": "estimate",
-    }
+    with _refusals():
+        return rules.price_beats(
+            scr, profile, model_id=model_id, dialogue_model_id=dialogue_model_id
+        )
 
 
 # -- reads -----------------------------------------------------------------------------
@@ -279,11 +242,7 @@ def weave_project(
             **_cost(
                 scr, profile, model_id=model_id, dialogue_model_id=dialogue_model_id
             ),
-            "cost_usd_actual": (
-                None if receipt.has_unknown_costs else round(receipt.cost_usd_actual, 6)
-            ),
-            "cache_hit_savings_usd": round(receipt.cache_hit_savings_usd, 6),
-            "cost_note": COST_NOTE,
+            **rules.weave_spend(receipt),
         }
     except Exception as exc:  # noqa: BLE001 - not swallowed: carry the spend, re-raise
         # the weave billed already: a failure reporting it must still meter it
@@ -293,19 +252,8 @@ def weave_project(
 
 def _cap(max_usd) -> float:
     """``max_usd`` as a finite positive float within :data:`MAX_DESIGN_USD`."""
-    import math
-
-    try:
-        cap = float(max_usd)
-    except (TypeError, ValueError):
-        cap = float("nan")
-    if not math.isfinite(cap) or cap <= 0:
-        raise CommentaryOpRefused("max_usd must be a positive number of USD")
-    if cap > MAX_DESIGN_USD:
-        raise CommentaryOpRefused(
-            f"max_usd is capped at {MAX_DESIGN_USD:g} USD per call"
-        )
-    return cap
+    with _refusals():
+        return rules.spend_cap(max_usd)
 
 
 def _quote_design(
@@ -332,46 +280,13 @@ def design_sound(
     most 2 USD) and the only bound, since foley may pay for an LLM step.
     ``allow_generate`` (default off) lets it pay for generated sounds.
     """
-    import braidio
-    from braidio.sound_design import DFLT_MAX_EVENTS, SoundDesign
-    from braidio.transforms import sound_design_row
-
     cap = _cap(max_usd)
-    events = DFLT_MAX_EVENTS if max_events is None else int(max_events)
-    if not 1 <= events <= MAX_DESIGN_EVENTS:
-        raise CommentaryOpRefused(
-            f"max_events must be between 1 and {MAX_DESIGN_EVENTS}"
+    with _refusals():
+        design = rules.sound_design_for(
+            cap=cap, allow_generate=allow_generate, max_events=max_events
         )
-    design = SoundDesign(
-        max_events=events, max_usd=cap, allow_generate=bool(allow_generate)
-    )
-    try:
-        receipt = braidio.transforms.design_project_sound(
-            project, design, return_receipt=True
-        )
-    except (ValueError, ModuleNotFoundError) as exc:  # no episode yet / foley absent
-        raise CommentaryOpRefused(str(exc)) from exc
-    except Exception as exc:  # noqa: BLE001 - re-raised: foley may have spent; the cap bounds it
-        partial = getattr(exc, "weave_receipt", None)
-        if partial is not None and partial.has_unknown_costs:
-            exc.weave_receipt = replace(
-                partial, cost_usd_actual=max(partial.cost_usd_actual, cap)
-            )
-        raise
-    try:
-        row = sound_design_row(receipt.sound_design)
-        priced = not receipt.has_unknown_costs
-        return {
-            "episode_id": str(receipt.episode.id),
-            "sound_design": row,
-            "settings": design.to_dict(),
-            "cost_usd": cap,
-            "cost_usd_actual": round(receipt.cost_usd_actual, 6) if priced else None,
-            "cost_basis": "actual" if priced else "cap",
-        }
-    except Exception as exc:  # noqa: BLE001 - the design ran (and may have billed): carry the bound
-        exc.weave_receipt = replace(receipt, cost_usd_actual=cap)
-        raise
+        receipt = rules.run_sound_design(project, design, cap=cap)
+    return rules.sound_design_result(receipt, design, cap=cap)
 
 
 COMMENTARY_WEAVE_OPS: tuple = register_genre_ops(

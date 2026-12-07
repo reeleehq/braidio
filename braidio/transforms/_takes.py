@@ -408,7 +408,9 @@ def carry_forward_picks(
     }
     old, new = take_ids(old_episode), take_ids(new_episode)
     render_map = {
-        beat_ids[b]: {"old": old[b], "new": new[b]} for b in old if b in new and b in beat_ids
+        beat_ids[b]: {"old": old[b], "new": new[b]}
+        for b in old
+        if b in new and b in beat_ids
     }
     changed = {b for b, m in render_map.items() if m["old"] != m["new"]}
     panels = panels_for_episode(project, old_episode.id)

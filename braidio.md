@@ -1,4 +1,4 @@
-> built 2026-12-06 16:57 UTC from 25506ec (main) · braidio 0.0.155. Details: build_info.json
+> built 2026-12-07 07:55 UTC from fba4679 (main) · braidio 0.0.156. Details: build_info.json
 
 # index.html.md
 
@@ -6940,20 +6940,20 @@ The most one `design_sound` call may be allowed to spend, whatever the caller as
 
 # About this build
 
-This documentation was built on **2026-12-06 16:57 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/25506ec486959f1e74effec45d8423ad5e62c956"><code>25506ec</code></a> on branch <code>main</code>, for **braidio 0.0.155** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-07 07:55 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/fba4679cadf3ca5a8da40017625e6b6d51cce44d"><code>fba4679</code></a> on branch <code>main</code>, for **braidio 0.0.156** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.155) is ahead of the latest release on PyPI (0.0.154): these docs describe unreleased code.
+- The documented version (0.0.156) is ahead of the latest release on PyPI (0.0.155): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/braidio/commit/25506ec486959f1e74effec45d8423ad5e62c956"><code>25506ec486959f1e74effec45d8423ad5e62c956</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/braidio/commit/fba4679cadf3ca5a8da40017625e6b6d51cce44d"><code>fba4679cadf3ca5a8da40017625e6b6d51cce44d</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
-| Tags at this commit | none                                                                                                                                                    |
+| Tags at this commit | <code>0.0.156</code>                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
 | Remote              | <code>https://github.com/reeleehq/braidio</code>                                                                                                        |
 
@@ -6962,9 +6962,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/braidio</code>                                                              |
-| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/47675477464">47675477464</a>     |
+| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/47774841031">47774841031</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>247dfa48b53077ea4e9559bf937318aa7d222fc6</code> (in the history of the built commit) |
+| Event commit | <code>78f7db65028731159fb8d65b90769d92c36b7339</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -6989,13 +6989,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/braidio/0.0.154/">0.0.154</a>, older than the documented version (0.0.155).
+Latest release: <a href="https://pypi.org/project/braidio/0.0.155/">0.0.155</a>, older than the documented version (0.0.156).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 25506ec486959f1e74effec45d8423ad5e62c956
+git checkout fba4679cadf3ca5a8da40017625e6b6d51cce44d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

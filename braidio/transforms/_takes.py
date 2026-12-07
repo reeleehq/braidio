@@ -352,6 +352,74 @@ def pending_takes(project, *, episode=_CURRENT) -> tuple[str, ...]:
     return tuple(pending)
 
 
+@dataclass(frozen=True)
+class CarriedPicks:
+    """What survives a re-weave of the panel track, beat by beat (braidio#86).
+
+    ``picks`` is the pick map to hand ``video_panels.plan`` over the NEW mix:
+    ``{beat_id: [still_key, ...]}`` (pick mappings with ``with_reasons``) for the
+    beats whose take is the same in both mixes. ``fresh`` lists the beats whose
+    take changed (a recording replaced or restored): their old pictures were
+    chosen against words spoken another way, so they are left out of ``picks``
+    for a fresh choice instead of being kept silently. ``render_map`` is the
+    old-to-new narration render id of every beat in both mixes, the evidence.
+    """
+
+    picks: dict
+    fresh: tuple[str, ...]
+    render_map: dict
+
+
+def carry_forward_picks(
+    project, old_episode, new_episode, *, with_reasons: bool = False
+) -> CarriedPicks:
+    """Carry the panel picks of ``old_episode`` over a re-weave to ``new_episode``.
+
+    Each replace or restore gives a beat a different narration render, so the
+    mix's members change for that beat only. The mapping is by beat (the take of
+    the same beat in each mix, found through :func:`_takes_of`): a beat whose
+    render is the same in both keeps its picks (:func:`picks_from_panels` over the
+    old track); one whose render differs is ``fresh``. Plugs in between a
+    re-weave and ``video_panels.plan``: ``plan(picks=carried.picks)``, then pick
+    for ``carried.fresh``. Reads only; ``old_episode`` without a panel track
+    carries nothing.
+
+    Label cards are not carried: a ``label-track`` card is an interval on the
+    old mix's audio, not a beat's, so moving it needs the per-beat time offsets
+    of the two mixes (a separate step on braidio#86).
+    """
+    import nw
+
+    from braidio.transforms._common import graph_index
+    from braidio.transforms._video_panels import panels_for_episode, picks_from_panels
+
+    def take_ids(episode) -> dict[str, str]:
+        members = {str(m) for m in (episode.body.get("ordered_member_ids") or ())}
+        out: dict[str, str] = {}
+        for a in nw.annotations_at_tier(project.root, TIER_NARRATION_RENDER):
+            if str(a.id) in members:
+                for parent in annotation_parents(a):
+                    out[str(parent)] = str(a.id)
+        return out
+
+    beat_ids = {
+        str(b.id): str(b.body.get("beat_id"))
+        for b in nw.annotations_at_tier(project.root, TIER_NARRATIVE_BEAT)
+    }
+    old, new = take_ids(old_episode), take_ids(new_episode)
+    render_map = {
+        beat_ids[b]: {"old": old[b], "new": new[b]} for b in old if b in new and b in beat_ids
+    }
+    changed = {b for b, m in render_map.items() if m["old"] != m["new"]}
+    panels = panels_for_episode(project, old_episode.id)
+    carried = picks_from_panels(panels, graph_index(project), with_reasons=with_reasons)
+    gone = {beat_ids[b] for b in old if b not in new and b in beat_ids}
+    picks = {b: v for b, v in carried.items() if b not in changed and b not in gone}
+    return CarriedPicks(
+        picks=picks, fresh=tuple(sorted(changed & set(carried))), render_map=render_map
+    )
+
+
 def _all_overrides(project) -> list[Annotation]:
     import nw
 

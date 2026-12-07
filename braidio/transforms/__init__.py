@@ -101,7 +101,9 @@ from braidio.transforms._episode import (
 )
 from braidio.transforms._takes import (
     UPLOAD_CACHE_KEY_PREFIX,
+    CarriedPicks,
     TakePreview,
+    carry_forward_picks,
     pending_takes,
     preview_take,
     replace_take,
@@ -162,6 +164,8 @@ __all__ = [
     "MemberSpan",
     "episode_script",
     "TakePreview",
+    "CarriedPicks",
+    "carry_forward_picks",
     "pending_takes",
     "preview_take",
     "replace_take",

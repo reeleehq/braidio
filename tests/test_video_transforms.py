@@ -2470,3 +2470,67 @@ def test_a_body_with_nothing_recorded_is_a_value_error(project):
 
     with pytest.raises(ValueError, match="nothing to read"):
         media_path(project.root, {}, what="still")
+
+
+# --- carrying picks across a take replacement (braidio#86) -----------------------
+
+
+def test_picks_are_carried_across_a_replaced_take_and_a_restore(
+    project, tmp_path, patched_synthesis, stills, monkeypatch
+):
+    """Three narration beats, a track over the first mix, one beat's take replaced
+    and the project re-woven: the two untouched beats keep their picks, the replaced
+    beat is flagged for a fresh pick, and restoring the take maps back to the original."""
+    from braidio.transforms import (
+        VIDEO_PANELS_TRANSFORM,
+        carry_forward_picks,
+        replace_take,
+        restore_take,
+    )
+
+    script = braidio.Script(
+        title="Demo",
+        id_slug="demo",
+        beats=[
+            braidio.Narration(text="First, the opening line about the song."),
+            braidio.Narration(text="Second, a different thing entirely."),
+            braidio.Narration(text="Third, the closing thought."),
+        ],
+    )
+    first = braidio.weave_project(project, script, source=None)
+    picks = {"0000": ["a"], "0001": ["b"], "0002": ["c"]}
+    track = list(
+        _run(VIDEO_PANELS_TRANSFORM, project, first, params={"picks": picks}).annotations
+    )
+    assert {p.body["beat_id"] for p in track} == set(picks)
+
+    recording = tmp_path / "my_take.wav"
+    recording.write_bytes(b"A PERSON SAYING IT")
+    monkeypatch.setattr(
+        braidio,
+        "duration_s",
+        lambda p: 5.0 if "my_take" in str(p) or "takes" in Path(p).parts else 8.0,
+    )
+    replace_take(project, 0, recording)
+    second = braidio.weave_project(project, script, source=None)
+    assert second.id != first.id
+
+    carried = carry_forward_picks(project, first, second)
+    assert carried.fresh == ("0000",)  # the replaced beat is flagged, not kept
+    assert carried.picks == {"0001": ["b"], "0002": ["c"]}  # the others keep theirs
+    rm = carried.render_map
+    assert rm["0000"]["old"] != rm["0000"]["new"]
+    assert rm["0001"]["old"] == rm["0001"]["new"] and rm["0002"]["old"] == rm["0002"]["new"]
+    # with the reasons too
+    assert set(carry_forward_picks(project, first, second, with_reasons=True).picks) == {
+        "0001",
+        "0002",
+    }
+
+    restore_take(project, 0)
+    third = braidio.weave_project(project, script, source=None)
+    back = carry_forward_picks(project, first, third)
+    assert back.fresh == () and back.picks == picks  # a restore round-trips to the original
+    assert {b: m["old"] == m["new"] for b, m in back.render_map.items()} == dict.fromkeys(picks, True)
+    # a mix with no track carries nothing
+    assert carry_forward_picks(project, second, third).picks == {}

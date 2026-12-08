@@ -2595,3 +2595,32 @@ def test_label_cards_follow_their_beats_across_a_replaced_take(
     assert carried.cards[later] == pytest.approx(
         (late_start + moved, late_start + 2.0 + moved), abs=2e-3
     )
+    # a card naming another mix's audio is none of this one's business
+    from lacing import MediaRef
+
+    stray = _add_label_track(
+        project, first, start=1.0, end=2.0, kind="note", headline="elsewhere"
+    )
+    elsewhere = stray.model_copy(
+        update={
+            "id": uuid.uuid4(),
+            "provenance": stray.provenance.model_copy(update={"was_derived_from": ()}),
+            "reference": MediaRef(
+                asset_id="0" * 64, interval=stray.reference.interval
+            )
+        }
+    )
+    project.graph.add_annotation(elsewhere)
+    again = carry_forward_cards(project, first, second)
+    assert str(stray.id) in again.fresh  # on this mix, inside the replaced take
+    assert str(elsewhere.id) not in {*again.cards, *again.fresh}
+
+    # a line added in front: beats are known by position, so nothing is guessed
+    longer = braidio.Script(
+        title="Demo",
+        id_slug="demo",
+        beats=[braidio.Narration(text="A new line in front."), *script.beats],
+    )
+    third = braidio.weave_project(project, longer, source=None)
+    guessed = carry_forward_cards(project, first, third)
+    assert guessed.cards == {} and later in guessed.fresh

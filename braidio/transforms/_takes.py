@@ -392,39 +392,33 @@ def carry_forward_picks(
     from braidio.transforms._common import graph_index
     from braidio.transforms._video_panels import panels_for_episode, picks_from_panels
 
+    def take_ids(episode) -> dict[str, str]:
+        members = {str(m) for m in (episode.body.get("ordered_member_ids") or ())}
+        out: dict[str, str] = {}
+        for a in nw.annotations_at_tier(project.root, TIER_NARRATION_RENDER):
+            if str(a.id) in members:
+                for parent in annotation_parents(a):
+                    out[str(parent)] = str(a.id)
+        return out
+
     beat_ids = {
         str(b.id): str(b.body.get("beat_id"))
         for b in nw.annotations_at_tier(project.root, TIER_NARRATIVE_BEAT)
     }
-    old = _takes_in(project, old_episode)
-    new = _takes_in(project, new_episode)
-    render_map = {beat_ids[b]: {"old": old[b], "new": new[b]} for b in old if b in new}
+    old, new = take_ids(old_episode), take_ids(new_episode)
+    render_map = {
+        beat_ids[b]: {"old": old[b], "new": new[b]}
+        for b in old
+        if b in new and b in beat_ids
+    }
     changed = {b for b, m in render_map.items() if m["old"] != m["new"]}
     panels = panels_for_episode(project, old_episode.id)
     carried = picks_from_panels(panels, graph_index(project), with_reasons=with_reasons)
-    gone = {beat_ids[b] for b in old if b not in new}
+    gone = {beat_ids[b] for b in old if b not in new and b in beat_ids}
     picks = {b: v for b, v in carried.items() if b not in changed and b not in gone}
     return CarriedPicks(
         picks=picks, fresh=tuple(sorted(changed & set(carried))), render_map=render_map
     )
-
-
-def _takes_in(project, episode) -> dict[str, str]:
-    """``{beat annotation id: narration render id}`` for the takes ``episode`` plays."""
-    import nw
-
-    members = {str(m) for m in (episode.body.get("ordered_member_ids") or ())}
-    # A take derives from its beat, and a recorded one from its override as well.
-    beats = {
-        str(b.id) for b in nw.annotations_at_tier(project.root, TIER_NARRATIVE_BEAT)
-    }
-    out: dict[str, str] = {}
-    for a in nw.annotations_at_tier(project.root, TIER_NARRATION_RENDER):
-        if str(a.id) in members:
-            for parent in annotation_parents(a):
-                if str(parent) in beats:
-                    out[str(parent)] = str(a.id)
-    return out
 
 
 @dataclass(frozen=True)
@@ -434,7 +428,7 @@ class CarriedCards:
     ``cards`` is ``{card annotation id: (start_s, end_s)}`` on the NEW mix.
     ``fresh`` lists the cards that cannot be placed without looking: one starts or
     ends inside a take that was replaced (the words under it are spoken another
-    way), or the member it was pinned to is gone.
+    way), or the two mixes do not play the same lines.
     """
 
     cards: dict
@@ -445,26 +439,43 @@ def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
     """Move the label cards of ``old_episode`` onto ``new_episode``'s timeline.
 
     A card is pinned in seconds on the mix. Each end of it is re-pinned to what was
-    playing there: the same offset from the start of the same member (a narration
-    beat, whichever take speaks it, or a clip), so everything after a replaced take
-    shifts with it. An end that sits on a member's boundary follows that boundary
-    even when the take changed. Reads only: it says where each card goes, and
-    writes no label track.
+    playing there: the same offset from the start of the same member, so everything
+    after a replaced take shifts with it. An end that sits on a member's boundary
+    follows that boundary even when its take changed. Reads only: it says where
+    each card goes, and writes no label track.
+
+    Only a re-weave of the **same lines** is followed: as many members, each the
+    same one or a narration take recorded or restored (:func:`replace_take`,
+    :func:`restore_take`). A line added, removed or rewritten leaves every card
+    ``fresh``: a beat is known by its position, so there is no telling which
+    words a card was about.
     """
     import nw
 
-    from braidio.transforms._common import TIER_LABEL_TRACK
+    from braidio.transforms._common import TIER_LABEL_TRACK, graph_index
     from braidio.transforms._episode import member_spans
 
+    index = {str(k): v for k, v in graph_index(project).items()}
+
+    def recorded(member_id: str) -> bool:
+        member = index.get(member_id)
+        return member is not None and member.body.get("source") == "upload"
+
+    old_ids = [str(m) for m in old_episode.body.get("ordered_member_ids") or ()]
+    new_ids = [str(m) for m in new_episode.body.get("ordered_member_ids") or ()]
+    same_lines = len(old_ids) == len(new_ids) and all(
+        a == b or recorded(a) or recorded(b) for a, b in zip(old_ids, new_ids)
+    )
+
     def sequential(episode) -> dict:
-        beat_of = {take: beat for beat, take in _takes_in(project, episode).items()}
         return {
-            beat_of.get(m.member_id, m.member_id): (m.member_id, m.start_s, m.end_s)
+            m.position: (m.member_id, m.start_s, m.end_s)
             for m in member_spans(project, episode)
-            if m.start_s is not None and not m.concurrent
+            if same_lines and m.start_s is not None and not m.concurrent
         }
 
     old, new = sequential(old_episode), sequential(new_episode)
+    mix_end = float(new_episode.body.get("duration_s") or 0.0) or float("inf")
     cards, fresh = {}, []
     for track in nw.annotations_at_tier(project.root, TIER_LABEL_TRACK):
         # Pinned to this mix: by the audio it names (an authored card) or by
@@ -476,7 +487,7 @@ def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
         interval = track.reference.interval
         start = remap_time(interval.start.to_seconds(), old, new)
         end = remap_time(interval.end.to_seconds(), old, new, closing=True)
-        if start is None or end is None or end <= start:
+        if start is None or end is None or not start < end <= mix_end + 2e-3:
             fresh.append(str(track.id))
         else:
             cards[str(track.id)] = (start, end)

@@ -492,15 +492,15 @@ def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
     def same_line(a: str, b: str) -> bool:
         if a == b:
             return True
-        return (recorded(a) or recorded(b)) and line_of(a) is not None and (
-            line_of(a) == line_of(b)
+        return (
+            (recorded(a) or recorded(b))
+            and line_of(a) is not None
+            and (line_of(a) == line_of(b))
         )
 
     old_ids = [str(m) for m in old_episode.body.get("ordered_member_ids") or ()]
     new_ids = [str(m) for m in new_episode.body.get("ordered_member_ids") or ()]
-    same_lines = len(old_ids) == len(new_ids) and all(
-        map(same_line, old_ids, new_ids)
-    )
+    same_lines = len(old_ids) == len(new_ids) and all(map(same_line, old_ids, new_ids))
 
     def sequential(episode) -> dict:
         return {

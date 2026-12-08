@@ -58,7 +58,9 @@ import shutil
 import subprocess
 import uuid
 from dataclasses import dataclass
+from collections.abc import Mapping
 from pathlib import Path
+from types import MappingProxyType
 from typing import Optional
 
 from lacing import Annotation, Artifact
@@ -433,6 +435,10 @@ class CarriedCards:
 
     cards: dict
     fresh: tuple[str, ...]
+    #: The mixes it was worked out between, and where each placed card sat then.
+    old_episode_id: str = ""
+    new_episode_id: str = ""
+    was: Mapping = MappingProxyType({})
 
 
 def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
@@ -442,7 +448,7 @@ def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
     playing there: the same offset from the start of the same member, so everything
     after a replaced take shifts with it. An end that sits on a member's boundary
     follows that boundary even when its take changed. Reads only: it says where
-    each card goes, and writes no label track.
+    each card goes; :func:`apply_carried_cards` moves them.
 
     Only a re-weave of the **same lines** is followed: as many members, each the
     same one or a narration take recorded or restored (:func:`replace_take`,
@@ -476,14 +482,11 @@ def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
 
     old, new = sequential(old_episode), sequential(new_episode)
     mix_end = float(new_episode.body.get("duration_s") or 0.0) or float("inf")
-    cards, fresh = {}, []
+    cards, fresh, was = {}, [], {}
     for track in nw.annotations_at_tier(project.root, TIER_LABEL_TRACK):
-        # Pinned to this mix: by the audio it names (an authored card) or by
-        # derivation (an imported one).
-        if track.reference.asset_id != old_episode.body.get("artifact_id") and (
-            str(old_episode.id) not in {str(p) for p in annotation_parents(track)}
-        ):
+        if not _pinned_to(track, old_episode):
             continue
+        was[str(track.id)] = track.reference
         interval = track.reference.interval
         start = remap_time(interval.start.to_seconds(), old, new)
         end = remap_time(interval.end.to_seconds(), old, new, closing=True)
@@ -491,7 +494,84 @@ def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
             fresh.append(str(track.id))
         else:
             cards[str(track.id)] = (start, end)
-    return CarriedCards(cards=cards, fresh=tuple(sorted(fresh)))
+    return CarriedCards(
+        cards=cards,
+        fresh=tuple(sorted(fresh)),
+        old_episode_id=str(old_episode.id),
+        new_episode_id=str(new_episode.id),
+        was=was,
+    )
+
+
+def _pinned_to(track, episode) -> bool:
+    """Whether label card ``track`` is on ``episode``'s mix: by the audio it names
+    (an authored card) or by derivation (an imported one)."""
+    return track.reference.asset_id == episode.body.get("artifact_id") or str(
+        episode.id
+    ) in {str(p) for p in annotation_parents(track)}
+
+
+def apply_carried_cards(project, carried: CarriedCards) -> int:
+    """Move the cards :func:`carry_forward_cards` placed onto the new mix.
+
+    Each keeps its id and words and is re-pinned: the new mix's audio, its interval
+    there, and that episode in place of the old one in what it derives from. A
+    finish cut over the old pinning reads out of date, as it should. Returns how
+    many moved; a card changed or removed since ``carried`` was worked out is left
+    alone, so applying twice moves nothing the second time.
+
+    The ``fresh`` cards are **not** touched: they still name their old seconds,
+    and a finish takes every label track, so re-place or remove them before the
+    next one. Re-importing an imported production puts its cards back where the
+    import had them.
+    """
+    import nw
+    from lacing import MediaRef, RationalTime, TimeInterval
+
+    from braidio.transforms._common import _RATE, TIER_LABEL_TRACK, graph_index
+
+    index = {str(k): v for k, v in graph_index(project).items()}
+    new_episode = index.get(carried.new_episode_id)
+    if new_episode is None or not new_episode.body.get("artifact_id"):
+        raise ValueError(
+            f"episode {carried.new_episode_id!r} has no rendered mix to pin to"
+        )
+    moved = 0
+    for track in nw.annotations_at_tier(project.root, TIER_LABEL_TRACK):
+        card_id = str(track.id)
+        span = carried.cards.get(card_id)
+        if span is None or track.reference != carried.was.get(card_id):
+            continue
+        derived = [
+            new_episode.id if str(parent) == carried.old_episode_id else parent
+            for parent in track.provenance.was_derived_from
+        ]
+        updated = track.model_copy(
+            update={
+                "reference": MediaRef(
+                    asset_id=str(new_episode.body["artifact_id"]),
+                    interval=TimeInterval.from_seconds_lossy(*span, rate=_RATE),
+                ),
+                "provenance": track.provenance.model_copy(
+                    update={
+                        "was_derived_from": list(dict.fromkeys(derived)),
+                        "was_generated_by": "braidio:carry-forward-cards",
+                        "generated_at_time": RationalTime.now(),
+                    }
+                ),
+            }
+        )
+        # The store keeps ids unique, so replacing is removing, then adding: put
+        # the card back if the second half fails.
+        if not project.graph.remove_annotation(track.id):
+            continue
+        try:
+            project.graph.add_annotation(updated)
+        except BaseException:
+            project.graph.add_annotation(track)
+            raise
+        moved += 1
+    return moved
 
 
 def remap_time(

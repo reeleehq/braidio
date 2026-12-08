@@ -19,6 +19,7 @@ no ffmpeg, no minutes of frames. Proves:
 
 from __future__ import annotations
 
+import dataclasses
 import uuid
 from pathlib import Path
 
@@ -2624,3 +2625,48 @@ def test_label_cards_follow_their_beats_across_a_replaced_take(
     third = braidio.weave_project(project, longer, source=None)
     guessed = carry_forward_cards(project, first, third)
     assert guessed.cards == {} and later in guessed.fresh
+
+    # applying moves the placed cards and leaves the fresh ones where they were
+    from braidio.transforms import TIER_LABEL_TRACK, apply_carried_cards
+
+    def cards_now():
+        import nw
+
+        return {
+            str(t.id): t
+            for t in nw.annotations_at_tier(project.root, TIER_LABEL_TRACK)
+        }
+
+    before = cards_now()
+    carried = carry_forward_cards(project, first, second)
+
+    # a failed write keeps the card where it was
+    real_add, failing = project.graph.add_annotation, [True]
+
+    def add_once_failing(annotation):
+        if failing and failing.pop():
+            raise OSError("disk full")
+        return real_add(annotation)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(project.graph, "add_annotation", add_once_failing)
+        with pytest.raises(OSError):
+            apply_carried_cards(project, carried)
+    assert {k: v.reference for k, v in cards_now().items()} == {
+        k: v.reference for k, v in before.items()
+    }
+
+    assert apply_carried_cards(project, carried) == len(carried.cards) == 2
+    after = cards_now()
+    assert set(after) == set(before)  # same ids, none added
+    interval = after[later].reference.interval
+    assert (interval.start.to_seconds(), interval.end.to_seconds()) == pytest.approx(
+        carried.cards[later], abs=2e-3
+    )
+    assert after[later].body == before[later].body
+    assert after[inside_replaced].reference == before[inside_replaced].reference
+    assert apply_carried_cards(project, carried) == 0  # already moved
+    with pytest.raises(ValueError, match="no rendered mix"):
+        apply_carried_cards(
+            project, dataclasses.replace(carried, new_episode_id="nope")
+        )

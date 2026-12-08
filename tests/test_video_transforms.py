@@ -2670,3 +2670,23 @@ def test_label_cards_follow_their_beats_across_a_replaced_take(
         apply_carried_cards(
             project, dataclasses.replace(carried, new_episode_id="nope")
         )
+
+    # a finish says which cards are still timed on the earlier mix
+    from braidio.transforms._video_cut import _warn_cards_of_other_mixes
+
+    # (the fake mixes are the same bytes; a real re-woven mix has its own audio)
+    own_audio = second.model_copy(
+        update={"body": {**second.body, "artifact_id": "0" * 64}}
+    )
+    left = cards_now()[inside_replaced]
+    on_it = cards_now()[later]
+    on_it = on_it.model_copy(
+        update={
+            "reference": MediaRef(
+                asset_id="0" * 64, interval=on_it.reference.interval
+            )
+        }
+    )
+    with pytest.warns(UserWarning, match=inside_replaced) as seen:
+        _warn_cards_of_other_mixes([left, on_it], own_audio)
+    assert later not in str(seen[0].message)

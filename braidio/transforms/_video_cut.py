@@ -71,6 +71,7 @@ import math
 import shutil
 import subprocess
 import uuid
+import warnings
 from pathlib import Path
 
 from falaw import Plan
@@ -1629,6 +1630,25 @@ def _require_current_motion(motion: Annotation, panels, stills, index: dict) -> 
         )
 
 
+def _warn_cards_of_other_mixes(tracks, episode) -> None:
+    """Warn about label cards not timed on ``episode``'s mix.
+
+    A finish takes every card of the project, so one left behind by a replaced take
+    is drawn at seconds that meant something in the earlier audio (braidio#86). A
+    card is on this mix when it names its audio or derives from its episode.
+    """
+    from braidio.transforms._takes import _pinned_to
+
+    stray = sorted(str(t.id) for t in tracks if not _pinned_to(t, episode))
+    if stray:
+        warnings.warn(
+            f"{len(stray)} label card(s) are not timed on this mix and will be drawn "
+            f"at another's seconds: {', '.join(stray)}. After a replaced take, move "
+            "them with carry_forward_cards and apply_carried_cards, or remove them.",
+            stacklevel=3,
+        )
+
+
 @register_transform(FINISH_NAME)
 class VideoCutFinish(BaseTransform):
     """A motion cut (+ label tracks, panels, stills) → ``video-cut/v1`` (delivered)."""
@@ -1666,6 +1686,8 @@ class VideoCutFinish(BaseTransform):
             motion, panels, [stills[str(p.body["still_id"])] for p in panels], index
         )
         episode = require_tier(resolve_parents(motion, index), TIER_EPISODE_RENDER)
+        if not explicit_tracks:
+            _warn_cards_of_other_mixes(tracks, episode)
         # The rights position is the episode's as it stands now, not as it was
         # when the motion was cut: a production re-profiled to `published` since
         # must be checked (and stamped) here too.

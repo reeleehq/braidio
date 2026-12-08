@@ -2534,3 +2534,93 @@ def test_picks_are_carried_across_a_replaced_take_and_a_restore(
     assert {b: m["old"] == m["new"] for b, m in back.render_map.items()} == dict.fromkeys(picks, True)
     # a mix with no track carries nothing
     assert carry_forward_picks(project, second, third).picks == {}
+
+
+# --- label cards across a re-weave (braidio#86) -------------------------------------
+
+
+def test_label_cards_follow_their_beats_across_a_replaced_take(
+    project, tmp_path, patched_synthesis, monkeypatch
+):
+    from braidio.transforms import (
+        carry_forward_cards,
+        member_spans,
+        replace_take,
+    )
+
+    script = braidio.Script(
+        title="Demo",
+        id_slug="demo",
+        beats=[
+            braidio.Narration(text="First, the opening line about the song."),
+            braidio.Narration(text="Second, a different thing entirely."),
+            braidio.Narration(text="Third, the closing thought."),
+        ],
+    )
+    lengths = {"takes": 5.0, "episodes": 60.0}  # the recording; the whole mix
+    monkeypatch.setattr(
+        braidio, "duration_s", lambda p: lengths.get(Path(p).parent.name, 8.0)
+    )
+    first = braidio.weave_project(project, script, source=None)
+    old = member_spans(project, first)
+
+    def card(start, end):
+        added = _add_label_track(
+            project,
+            first,
+            start=start,
+            end=end,
+            kind="note",
+            headline="hi",
+        )
+        return str(added.id)
+
+    inside_replaced = card(old[0].start_s + 1.0, old[0].start_s + 2.0)
+    whole_replaced = card(old[0].start_s, old[0].end_s)
+    # whole seconds: the helper takes only instants a millisecond tick holds exactly
+    late_start = float(int(old[2].start_s) + 2)
+    later = card(late_start, late_start + 2.0)
+
+    recording = tmp_path / "my_take.wav"
+    recording.write_bytes(b"A PERSON SAYING IT")
+    replace_take(project, 0, recording)
+    second = braidio.weave_project(project, script, source=None)
+    new = member_spans(project, second)
+
+    carried = carry_forward_cards(project, first, second)
+    assert carried.fresh == (inside_replaced,)
+    assert carried.cards[whole_replaced] == (new[0].start_s, new[0].end_s)
+    moved = new[2].start_s - old[2].start_s
+    assert moved < -1.0  # the take got shorter, so what follows came earlier
+    assert carried.cards[later] == pytest.approx(
+        (late_start + moved, late_start + 2.0 + moved), abs=2e-3
+    )
+    # a card naming another mix's audio is none of this one's business
+    from lacing import MediaRef
+
+    stray = _add_label_track(
+        project, first, start=1.0, end=2.0, kind="note", headline="elsewhere"
+    )
+    elsewhere = stray.model_copy(
+        update={
+            "id": uuid.uuid4(),
+            "provenance": stray.provenance.model_copy(update={"was_derived_from": ()}),
+            "reference": MediaRef(
+                asset_id="0" * 64, interval=stray.reference.interval
+            )
+        }
+    )
+    project.graph.add_annotation(elsewhere)
+    again = carry_forward_cards(project, first, second)
+    assert str(stray.id) in again.fresh  # on this mix, inside the replaced take
+    assert str(elsewhere.id) not in {*again.cards, *again.fresh}
+
+    # a line added in front: beats are known by position, so nothing is guessed
+    longer = braidio.Script(
+        title="Demo",
+        id_slug="demo",
+        beats=[braidio.Narration(text="A new line in front."), *script.beats],
+    )
+    third = braidio.weave_project(project, longer, source=None)
+    guessed = carry_forward_cards(project, first, third)
+    assert guessed.cards == {} and later in guessed.fresh

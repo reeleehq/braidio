@@ -384,42 +384,137 @@ def carry_forward_picks(
     for ``carried.fresh``. Reads only; ``old_episode`` without a panel track
     carries nothing.
 
-    Label cards are not carried: a ``label-track`` card is an interval on the
-    old mix's audio, not a beat's, so moving it needs the per-beat time offsets
-    of the two mixes (a separate step on braidio#86).
+    Label cards are intervals on the mix rather than a beat's:
+    :func:`carry_forward_cards` moves those.
     """
     import nw
 
     from braidio.transforms._common import graph_index
     from braidio.transforms._video_panels import panels_for_episode, picks_from_panels
 
-    def take_ids(episode) -> dict[str, str]:
-        members = {str(m) for m in (episode.body.get("ordered_member_ids") or ())}
-        out: dict[str, str] = {}
-        for a in nw.annotations_at_tier(project.root, TIER_NARRATION_RENDER):
-            if str(a.id) in members:
-                for parent in annotation_parents(a):
-                    out[str(parent)] = str(a.id)
-        return out
-
     beat_ids = {
         str(b.id): str(b.body.get("beat_id"))
         for b in nw.annotations_at_tier(project.root, TIER_NARRATIVE_BEAT)
     }
-    old, new = take_ids(old_episode), take_ids(new_episode)
-    render_map = {
-        beat_ids[b]: {"old": old[b], "new": new[b]}
-        for b in old
-        if b in new and b in beat_ids
-    }
+    old = _takes_in(project, old_episode)
+    new = _takes_in(project, new_episode)
+    render_map = {beat_ids[b]: {"old": old[b], "new": new[b]} for b in old if b in new}
     changed = {b for b, m in render_map.items() if m["old"] != m["new"]}
     panels = panels_for_episode(project, old_episode.id)
     carried = picks_from_panels(panels, graph_index(project), with_reasons=with_reasons)
-    gone = {beat_ids[b] for b in old if b not in new and b in beat_ids}
+    gone = {beat_ids[b] for b in old if b not in new}
     picks = {b: v for b, v in carried.items() if b not in changed and b not in gone}
     return CarriedPicks(
         picks=picks, fresh=tuple(sorted(changed & set(carried))), render_map=render_map
     )
+
+
+def _takes_in(project, episode) -> dict[str, str]:
+    """``{beat annotation id: narration render id}`` for the takes ``episode`` plays."""
+    import nw
+
+    members = {str(m) for m in (episode.body.get("ordered_member_ids") or ())}
+    # A take derives from its beat, and a recorded one from its override as well.
+    beats = {
+        str(b.id) for b in nw.annotations_at_tier(project.root, TIER_NARRATIVE_BEAT)
+    }
+    out: dict[str, str] = {}
+    for a in nw.annotations_at_tier(project.root, TIER_NARRATION_RENDER):
+        if str(a.id) in members:
+            for parent in annotation_parents(a):
+                if str(parent) in beats:
+                    out[str(parent)] = str(a.id)
+    return out
+
+
+@dataclass(frozen=True)
+class CarriedCards:
+    """Where the label cards of one mix belong on a re-woven one (braidio#86).
+
+    ``cards`` is ``{card annotation id: (start_s, end_s)}`` on the NEW mix.
+    ``fresh`` lists the cards that cannot be placed without looking: one starts or
+    ends inside a take that was replaced (the words under it are spoken another
+    way), or the member it was pinned to is gone.
+    """
+
+    cards: dict
+    fresh: tuple[str, ...]
+
+
+def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
+    """Move the label cards of ``old_episode`` onto ``new_episode``'s timeline.
+
+    A card is pinned in seconds on the mix. Each end of it is re-pinned to what was
+    playing there: the same offset from the start of the same member (a narration
+    beat, whichever take speaks it, or a clip), so everything after a replaced take
+    shifts with it. An end that sits on a member's boundary follows that boundary
+    even when the take changed. Reads only: it says where each card goes, and
+    writes no label track.
+    """
+    import nw
+
+    from braidio.transforms._common import TIER_LABEL_TRACK
+    from braidio.transforms._episode import member_spans
+
+    def sequential(episode) -> dict:
+        beat_of = {take: beat for beat, take in _takes_in(project, episode).items()}
+        return {
+            beat_of.get(m.member_id, m.member_id): (m.member_id, m.start_s, m.end_s)
+            for m in member_spans(project, episode)
+            if m.start_s is not None and not m.concurrent
+        }
+
+    old, new = sequential(old_episode), sequential(new_episode)
+    cards, fresh = {}, []
+    for track in nw.annotations_at_tier(project.root, TIER_LABEL_TRACK):
+        # Pinned to this mix: by the audio it names (an authored card) or by
+        # derivation (an imported one).
+        if track.reference.asset_id != old_episode.body.get("artifact_id") and (
+            str(old_episode.id) not in {str(p) for p in annotation_parents(track)}
+        ):
+            continue
+        interval = track.reference.interval
+        start = remap_time(interval.start.to_seconds(), old, new)
+        end = remap_time(interval.end.to_seconds(), old, new, closing=True)
+        if start is None or end is None or end <= start:
+            fresh.append(str(track.id))
+        else:
+            cards[str(track.id)] = (start, end)
+    return CarriedCards(cards=cards, fresh=tuple(sorted(fresh)))
+
+
+def remap_time(
+    t: float, old: dict, new: dict, *, closing: bool = False, slack_s: float = 2e-3
+) -> float | None:
+    """The instant of a re-woven mix that corresponds to ``t`` on the old one.
+
+    ``old`` and ``new`` map a stable key to ``(take_id, start_s, end_s)``, the
+    sequential members of each mix. ``t`` belongs to the last member that starts
+    at or before it (strictly before, for the ``closing`` end of an interval, so
+    a card ending where the next member begins stays with the one it covered).
+    ``None`` when that member is gone, or ``t`` is inside it and its take changed.
+
+    >>> old = {"a": ("a1", 0.0, 4.0), "b": ("b1", 4.0, 6.0)}
+    >>> new = {"a": ("a2", 0.0, 7.0), "b": ("b1", 7.0, 9.0)}
+    >>> remap_time(5.0, old, new), remap_time(4.0, old, new, closing=True)
+    (8.0, 7.0)
+    >>> remap_time(2.0, old, new) is None
+    True
+    """
+    edge = -slack_s if closing else slack_s
+    owners = [k for k, (_, start, _end) in old.items() if start < t + edge]
+    key = max(owners, key=lambda k: old[k][1], default=None)
+    if key is None or key not in new:
+        return None
+    take, start, end = old[key]
+    new_take, new_start, new_end = new[key]
+    if abs(t - start) <= slack_s:
+        return new_start
+    if t >= end - slack_s:  # its end, or the pause after it
+        return round(new_end + max(t - end, 0.0), 3)
+    if take != new_take:
+        return None
+    return round(new_start + (t - start), 3)
 
 
 def _all_overrides(project) -> list[Annotation]:

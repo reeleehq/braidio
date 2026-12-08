@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T10:37:29Z",
+  "built_at": "2026-12-08T10:59:24Z",
   "package": {
     "name": "braidio",
-    "version": "0.0.158",
+    "version": "0.0.159",
     "display_name": "braidio",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "53903402e487b21bf51af00557f9d3ece670b703",
-    "short_commit": "5390340",
+    "commit": "6790145a7822a3d1c38af3bb6d293945385dff45",
+    "short_commit": "6790145",
     "branch": "main",
     "tags": [
-      "0.0.158"
+      "0.0.159"
     ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/braidio",
-    "commit_url": "https://github.com/reeleehq/braidio/commit/53903402e487b21bf51af00557f9d3ece670b703",
+    "commit_url": "https://github.com/reeleehq/braidio/commit/6790145a7822a3d1c38af3bb6d293945385dff45",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/braidio",
-    "sha": "79813c90d103de86ca1803f8d7dc80cabc68354a",
+    "sha": "ea239369aa0e46879435bb24604c62519638c90e",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48040342141",
-    "run_url": "https://github.com/reeleehq/braidio/actions/runs/48040342141",
+    "run_id": "48044268430",
+    "run_url": "https://github.com/reeleehq/braidio/actions/runs/48044268430",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -63,13 +63,15 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.158",
-    "relation": "same",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout 53903402e487b21bf51af00557f9d3ece670b703\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout 6790145a7822a3d1c38af3bb6d293945385dff45\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.159) is ahead of the latest release on PyPI (0.0.158): these docs describe unreleased code."
+    ]
   }
 }

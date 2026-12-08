@@ -2,20 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-12-07 07:55 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/fba4679cadf3ca5a8da40017625e6b6d51cce44d"><code>fba4679</code></a> on branch <code>main</code>, for **braidio 0.0.156** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 10:01 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/b68692f5bb0c7c99ddd9ae512162293afcd2fcac"><code>b68692f</code></a> on branch <code>main</code>, for **braidio 0.0.157** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.156) is ahead of the latest release on PyPI (0.0.155): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/braidio/commit/fba4679cadf3ca5a8da40017625e6b6d51cce44d"><code>fba4679cadf3ca5a8da40017625e6b6d51cce44d</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/braidio/commit/b68692f5bb0c7c99ddd9ae512162293afcd2fcac"><code>b68692f5bb0c7c99ddd9ae512162293afcd2fcac</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
-| Tags at this commit | <code>0.0.156</code>                                                                                                                                    |
+| Tags at this commit | <code>0.0.157</code>                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
 | Remote              | <code>https://github.com/reeleehq/braidio</code>                                                                                                        |
 
@@ -24,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/braidio</code>                                                              |
-| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/47774841031">47774841031</a>     |
+| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/48034364376">48034364376</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>78f7db65028731159fb8d65b90769d92c36b7339</code> (in the history of the built commit) |
+| Event commit | <code>d48984a647cde2d9f7eb3d1084a49ea58f290122</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -51,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/braidio/0.0.155/">0.0.155</a>, older than the documented version (0.0.156).
+Latest release: <a href="https://pypi.org/project/braidio/0.0.157/">0.0.157</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout fba4679cadf3ca5a8da40017625e6b6d51cce44d
+git checkout b68692f5bb0c7c99ddd9ae512162293afcd2fcac
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -467,10 +467,39 @@ def carry_forward_cards(project, old_episode, new_episode) -> CarriedCards:
         member = index.get(member_id)
         return member is not None and member.body.get("source") == "upload"
 
+    # A re-weave rewrites a beat in place, so a take's parent shows today's words.
+    # Its verifying trace keeps the beat as it read when the take was made.
+    traces = {
+        str(a.body.get("for_annotation_id")): a.body.get("upstream") or ()
+        for a in index.values()
+        if "verifying-trace/" in a.body_schema_uri
+    }
+
+    def line_of(member_id: str):
+        member = index.get(member_id)
+        beats = {
+            str(p)
+            for p in (annotation_parents(member) if member is not None else ())
+            if getattr(index.get(str(p)), "tier", None) == TIER_NARRATIVE_BEAT
+        }
+        said = {
+            (u.get("annotation_id"), u.get("value_digest"))
+            for u in traces.get(member_id, ())
+            if u.get("annotation_id") in beats
+        }
+        return said or None  # unknown: never taken to be the same line
+
+    def same_line(a: str, b: str) -> bool:
+        if a == b:
+            return True
+        return (recorded(a) or recorded(b)) and line_of(a) is not None and (
+            line_of(a) == line_of(b)
+        )
+
     old_ids = [str(m) for m in old_episode.body.get("ordered_member_ids") or ()]
     new_ids = [str(m) for m in new_episode.body.get("ordered_member_ids") or ()]
     same_lines = len(old_ids) == len(new_ids) and all(
-        a == b or recorded(a) or recorded(b) for a, b in zip(old_ids, new_ids)
+        map(same_line, old_ids, new_ids)
     )
 
     def sequential(episode) -> dict:

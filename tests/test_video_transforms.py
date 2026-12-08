@@ -2690,3 +2690,47 @@ def test_label_cards_follow_their_beats_across_a_replaced_take(
     with pytest.warns(UserWarning, match=inside_replaced) as seen:
         _warn_cards_of_other_mixes([left, on_it], own_audio)
     assert later not in str(seen[0].message)
+
+
+def _lines(*texts):
+    return braidio.Script(
+        title="Demo",
+        id_slug="demo",
+        beats=[braidio.Narration(text=text) for text in texts],
+    )
+
+
+@pytest.mark.parametrize(
+    "rewritten",
+    [
+        ("Bravo line two.", "Charlie line three.", "Delta brand new."),
+        ("Alpha line one.", "Something else entirely.", "Charlie line three."),
+    ],
+    ids=["a line removed and one added", "a recorded line rewritten"],
+)
+def test_cards_do_not_follow_a_position_whose_words_changed(
+    project, tmp_path, patched_synthesis, monkeypatch, rewritten
+):
+    from braidio.transforms import carry_forward_cards, member_spans, replace_take
+
+    monkeypatch.setattr(braidio, "duration_s", lambda p: 5.0)
+    script = _lines("Alpha line one.", "Bravo line two.", "Charlie line three.")
+    braidio.weave_project(project, script, source=None)
+    for i in range(3):
+        recording = tmp_path / f"take{i}.wav"
+        recording.write_bytes(f"REC{i}".encode())
+        replace_take(project, i, recording)
+    recorded = braidio.weave_project(project, script, source=None)
+    span = member_spans(project, recorded)[1]
+    card = str(
+        _add_label_track(
+            project,
+            recorded,
+            start=span.start_s,
+            end=span.end_s,
+            kind="note",
+            headline="BRAVO",
+        ).id
+    )
+    after = braidio.weave_project(project, _lines(*rewritten), source=None)
+    assert carry_forward_cards(project, recorded, after).fresh == (card,)

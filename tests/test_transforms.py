@@ -1,4 +1,4 @@
-"""Offline tests for braidio's nw.Transform pipeline (thorwhalen/braidio#6).
+"""Offline tests for braidio's nw.Transform pipeline (reeleehq/braidio#6).
 
 Drives the whole ``commentary_weave`` chain (ingest → voice-assignment →
 narration-render → segment-extraction → weave-to-episode) with the synthesis

@@ -21,7 +21,7 @@ measured defect in the three finished productions:
    ``mode="auto"``, whose only use of the index was ``push = index % 2 == 1``,
    and every project set style by the same ordinal it passed as the index — so
    both halves landed on push-in and all 265 panels of all three films push in
-   (thorwhalen/braidio#72). Writing ``auto`` today would hand that panel to
+   (reeleehq/braidio#72). Writing ``auto`` today would hand that panel to
    ``burns.choose_move``, which picks from a weighted pool and yields a real
    directional drift about 40% of the time: a substantially different film,
    arrived at by an import that believed it was being faithful. The
@@ -42,7 +42,7 @@ measured defect in the three finished productions:
    therefore fails a published-profile check *silently* — fewer hits, no error.
    The human spelling is not discarded: it goes to ``license_label``, which
    ``credit_line`` prefers, so a credit still reads "CC BY-SA 4.0" while a gate
-   still reads ``by-sa`` (thorwhalen/illustration#24).
+   still reads ``by-sa`` (reeleehq/illustration#24).
 4. **A context card is written with ``weight >= 2``.** ``video_cut.finish``
    refuses an overlay collision at plan time, and a weight-1 card over a
    labelled still is one, so a weight-1 context card would make the cut
@@ -154,7 +154,7 @@ MOVE_IMPORT_NOTE = (
     "ordinal, but the alternation was a no-op on the render path: drift "
     "reached burns as mode='auto', whose only use of the index was "
     "push = (index % 2 == 1), and the same ordinal drove both — so all panels "
-    "pushed in. See thorwhalen/braidio#72. burns.choose_move now picks from a "
+    "pushed in. See reeleehq/braidio#72. burns.choose_move now picks from a "
     "weighted pool, so writing 'auto' would invent a drift the film never had. "
     "The intent to vary the motion is recorded here and is now expressible "
     "deliberately, per panel, through the move vocabulary."
@@ -659,7 +659,7 @@ _GAP_CORRECTION = (
     "burns.choose_move is a weighted pool, so 'auto' resolves to a real "
     "directional drift about 40% of the time against a source in which every "
     "panel pushed in. Every panel was imported as push_in — read the code, not "
-    "that note. See thorwhalen/braidio#72."
+    "that note. See reeleehq/braidio#72."
 )
 
 

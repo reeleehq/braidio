@@ -1,4 +1,4 @@
-"""Wire-description hygiene for braidio's MCP tools (thorwhalen/reelee#282 fix 1).
+"""Wire-description hygiene for braidio's MCP tools (reeleehq/reelee#282 fix 1).
 
 The whole docstring goes on the wire (``braidio.mcp.register_tools`` sends
 ``fn.__doc__``), and the wire description is what tool search indexes. The #282

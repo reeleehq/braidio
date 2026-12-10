@@ -1,4 +1,4 @@
-"""The rights ``Profile`` through the **graph** path (thorwhalen/braidio#47).
+"""The rights ``Profile`` through the **graph** path (reeleehq/braidio#47).
 
 The no-graph fast path has always filtered beats through
 ``braidio.plan_production``; the graph path did not. ``ingest_script`` walked

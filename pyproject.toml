@@ -68,9 +68,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/braidio"
-Repository = "https://github.com/thorwhalen/braidio"
-Documentation = "https://thorwhalen.github.io/braidio"
+Homepage = "https://github.com/reeleehq/braidio"
+Repository = "https://github.com/reeleehq/braidio"
+Documentation = "https://reeleehq.github.io/braidio"
 
 [project.optional-dependencies]
 dev = [
@@ -106,10 +106,10 @@ markdown = ["markdown-it-py", "mdit-py-plugins"]
 # braidio (so the reverse would be circular), and nothing here needs a storyboard
 # model. See braidio/video.py's docstring for the boundary.
 # burns>=0.0.15: ships `resolve_move` (the named-move vocabulary,
-# thorwhalen/burns#20), `MOVES` and `RESOLVER_IMPL_VERSION` for real —
+# reeleehq/burns#20), `MOVES` and `RESOLVER_IMPL_VERSION` for real —
 # braidio.transforms used to carry a shim with a second implementation of the
 # eight moves for the window before burns released it; that shim is gone
-# (thorwhalen/braidio#74 item 2), so this floor is now load-bearing rather
+# (reeleehq/braidio#74 item 2), so this floor is now load-bearing rather
 # than advisory. The floor also still covers 0.0.11's `sample_box_exact`
 # (sub-pixel frame sampling — below it a slow push emits runs of
 # pixel-identical frames, up to ~75% consecutive duplicates, then snaps:
@@ -120,7 +120,7 @@ markdown = ["markdown-it-py", "mdit-py-plugins"]
 # later than it is (the same trap documented for nw#27 below).
 # burns>=0.0.16: `resolve_move(content_box=)` + RESOLVER_IMPL_VERSION 2 — the
 # requested zoom is honoured on a detailed photograph, and saliency is confined
-# to the still on its canvas (thorwhalen/burns#21). `resolver_identity` refuses
+# to the still on its canvas (reeleehq/burns#21). `resolver_identity` refuses
 # an older resolver at plan time.
 # tituli: the text pass (`video_cut.finish`) composites labels, cards and the
 # credits roll through it; burning captions in uses mixing (already a core dep).

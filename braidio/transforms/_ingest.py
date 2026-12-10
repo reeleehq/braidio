@@ -5,7 +5,7 @@ the *same* rights filter the no-graph fast path
 (:func:`braidio.render.render_production`) runs, not a second copy of it — so a
 beat the profile refuses is never ingested, never extracted, and never paid
 for, and a beat it substitutes is ingested as the substitute
-(thorwhalen/braidio#47).
+(reeleehq/braidio#47).
 
 This writes the **authoring** layer the render Transforms consume:
 
@@ -18,9 +18,9 @@ This writes the **authoring** layer the render Transforms consume:
 - one ``narrative-beat/v1`` per :class:`~braidio.script.Narration`;
 - one ``dialogue-beat/v1`` per :class:`~braidio.script.Dialogue`, plus — only
   when there is at least one — the singleton ``dialogue-cast/v1`` recording
-  which voice each role speaks with (thorwhalen/braidio#46);
+  which voice each role speaks with (reeleehq/braidio#46);
 - one ``scene-break/v1`` per :class:`~braidio.script.SceneBreak` — the
-  structural boundary, ordered with the rest of the spine (thorwhalen/braidio#39);
+  structural boundary, ordered with the rest of the spine (reeleehq/braidio#39);
 - a ``source-media/v1`` + ``audio-clip/v1`` pair per
   :class:`~braidio.script.SegmentBeat` (its playable window resolved via a
   :class:`~braidio.sources.SegmentSource`).
@@ -29,7 +29,7 @@ Everything is written **through** ``project.graph.add_annotation`` so the
 whole pipeline (authoring → render) lives in one graph that
 ``nw.stale_after`` can traverse.
 
-Two phases, and the order is the point (thorwhalen/braidio#49, #51)
+Two phases, and the order is the point (reeleehq/braidio#49, #51)
 ----------------------------------------------------------------------
 
 **Plan** is pure: the rights plan, every ``SegmentSource.resolve``, every
@@ -152,7 +152,7 @@ class IngestedScript:
     #: The ``dialogue-beat/v1`` nodes, in script order.
     dialogue_beats: tuple[Annotation, ...] = ()
     #: The singleton ``dialogue-cast/v1`` node, when the script has a dialogue
-    #: beat to cast; ``None`` when it has none (thorwhalen/braidio#46).
+    #: beat to cast; ``None`` when it has none (reeleehq/braidio#46).
     cast: Annotation | None = None
     #: The singleton ``sound-design-config/v1`` node, when the production asked
     #: for sound design; ``None`` when it did not (braidio#161).
@@ -221,7 +221,7 @@ def ingest_script(
     the tier empty whatever cast was passed; every dialogue render derives
     from that node, so a recast re-stales the dialogue renders and nothing
     else. A turn whose role the cast does not name fails here, in the plan,
-    before anything is written (thorwhalen/braidio#46).
+    before anything is written (reeleehq/braidio#46).
 
     ``structure`` (a :class:`~braidio.structure.MusicStructure`, typically a
     format's declared one) and ``bed`` (a :class:`~braidio.music.MusicBed`) are
@@ -337,7 +337,7 @@ def _plan_nodes(
     Raises on anything the commit could not carry out — an unresolvable
     segment, a missing sting/bed asset, a dialogue role the cast does not
     name — *before* the caller has written a single node
-    (thorwhalen/braidio#49).
+    (reeleehq/braidio#49).
     """
     nodes = [_config_node(config)]
     structure_node = _structure_node(structure=structure, bed=bed)
@@ -461,7 +461,7 @@ def _cast_node(
     a script without dialogue keeps the graph it had before this node existed,
     whatever cast the caller or format supplied. With dialogue it is always
     written, default cast included, because the dialogue renders must derive
-    from the voices they actually used (thorwhalen/braidio#46). ``tts`` (the
+    from the voices they actually used (reeleehq/braidio#46). ``tts`` (the
     config's registered voice backend, braidio#132) is recorded only when set,
     so an ElevenLabs production keeps the exact body it had.
     """

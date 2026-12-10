@@ -50,7 +50,7 @@ def test_resolve_returns_the_shared_deliverable_not_a_path(tmp_path, monkeypatch
     """The host reads .path/.content_type/.filename off the return value.
 
     Typing this seam `-> Path` while a genre returned its own dataclass is what
-    made every muvid download a 500 for its whole life (thorwhalen/reelee#322).
+    made every muvid download a 500 for its whole life (reeleehq/reelee#322).
     braidio builds to the shared type from the start.
     """
     _render(tmp_path, monkeypatch)

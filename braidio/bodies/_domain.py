@@ -141,7 +141,7 @@ class DialogueBeatBodyV1(BaseModel):
     voice each role gets is a production-level decision recorded once, on the
     singleton ``dialogue-cast/v1`` node, and the ``dialogue-render/v1`` derives
     from both — so a recast re-stales every exchange while an edited exchange
-    re-stales only itself (thorwhalen/braidio#46). Rendered in ONE pass
+    re-stales only itself (reeleehq/braidio#46). Rendered in ONE pass
     (Text-to-Dialogue) so the turns sound like people talking to each other.
     """
 

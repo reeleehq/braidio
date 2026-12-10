@@ -24,7 +24,7 @@ A caller's ElevenLabs key reaches the synthesis through ``execute(secrets=)``
 — nw's per-caller credential seam — as ``secrets["elevenlabs"]``, and nowhere
 else: not the node, not provenance, not the ``cache_key`` (a key is not an
 audio-affecting input). ``None`` falls back to the process environment
-(thorwhalen/braidio#58).
+(reeleehq/braidio#58).
 """
 
 from __future__ import annotations
@@ -328,7 +328,7 @@ class NarrationRenderTTS(BaseTransform):
         r = _render_inputs(beat, va, cfg)
         # ElevenLabs bills per character — the only real spend here. A rate ESTIMATE
         # (== live-call spend; may over-report on a lower-level mixing-cache hit that
-        # braidio can't yet detect — thorwhalen/braidio#8).
+        # braidio can't yet detect — reeleehq/braidio#8).
         cost = backend_cost_usd(r.text, tts=r.tts, model_id=r.model_id)
 
         if use_cache and not force:
@@ -362,7 +362,7 @@ class NarrationRenderTTS(BaseTransform):
         # was_cached: mixing served this from its on-disk cache (no ElevenLabs call
         # = $0 real spend) even though our graph cache missed — braidio#8.
         # The caller's key, if the driver handed one in (nw's `secrets=` seam;
-        # thorwhalen/braidio#58) — else None, the process env. Never persisted:
+        # reeleehq/braidio#58) — else None, the process env. Never persisted:
         # not in the node, not in the cache_key.
         api_key = elevenlabs_key(secrets)
         out_path, was_cached = _speak_beat(

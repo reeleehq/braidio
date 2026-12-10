@@ -4,7 +4,7 @@ The credential counterpart of :func:`braidio.mcp.metering.current_email`: the
 key is resolved **from the request**, never from a tool argument (tool
 arguments are model-visible and land in the usage ledger), and read by the
 costed tools through one function so the one-shot and graph paths cannot
-diverge (thorwhalen/braidio#58).
+diverge (reeleehq/braidio#58).
 
 The carrier is the ``X-Elevenlabs-Key`` request header — reelee's BYO model
 (``reelee.key_policy``), so a client that already sends it to reelee sends

@@ -731,7 +731,7 @@ def test_every_move_resolves_to_a_burns_path(tmp_path):
 
 
 def test_resolve_move_keeps_burns_raise_default_for_a_cross_aspect_path(tmp_path):
-    """Post-hoc review of thorwhalen/braidio#81: burns' canvas-relative refit
+    """Post-hoc review of reeleehq/braidio#81: burns' canvas-relative refit
     frames a different part of the still once braidio's canvas letterboxes it
     at another aspect, so braidio must NOT refit silently by default. The
     explicit ``"refit"`` is still passed through for a caller whose canvas is
@@ -754,7 +754,7 @@ def test_resolve_move_keeps_burns_raise_default_for_a_cross_aspect_path(tmp_path
 
 
 def test_resolver_identity_prefers_burns_own_version_constant(monkeypatch):
-    """thorwhalen/braidio#74 item 1: the motion cache key must key on burns'
+    """reeleehq/braidio#74 item 1: the motion cache key must key on burns'
     own ``RESOLVER_IMPL_VERSION`` — the identity burns itself commits to
     bumping on any framing-affecting change — rather than a source digest,
     which only catches a change inside the one file it reads."""
@@ -846,7 +846,7 @@ def test_the_four_studio_zooms_are_distinct_on_a_letterboxed_canvas(tmp_path):
 def test_path_for_panel_converts_focus_from_still_to_canvas_coordinates(
     tmp_path, monkeypatch
 ):
-    """thorwhalen/braidio#74 item 4, pinned end to end. ``VideoPanelBodyV1.focus``'s
+    """reeleehq/braidio#74 item 4, pinned end to end. ``VideoPanelBodyV1.focus``'s
     own docstring says it is authored "on the picture AS SHOWN — the still
     after its crop". ``prepare_still`` then letterboxes that still onto a
     blurred fill to reach the delivery aspect, so the same normalized rect is
@@ -1065,7 +1065,7 @@ def test_a_stored_path_for_another_aspect_fails_the_render_plan(
     """A stored path's rectangles are relative to the prepared canvas of the
     delivery it was authored for; converting them to another aspect needs the
     still's size, and these stills record none. Without the conversion burns'
-    refit would frame blurred fill (post-hoc review of thorwhalen/braidio#81),
+    refit would frame blurred fill (post-hoc review of reeleehq/braidio#81),
     so refuse at plan time, before any canvas is prepared."""
     from braidio.transforms import VIDEO_CUT_RENDER_TRANSFORM
 
@@ -1667,7 +1667,7 @@ def test_finish_leaves_no_staging_file_where_the_lister_looks(
 def test_a_caption_overflow_names_the_still_and_the_delivery(
     project, episode, stills, panels, patched_render, monkeypatch
 ):
-    """thorwhalen/braidio#77 item 4: whatever the eventual fix for the fit
+    """reeleehq/braidio#77 item 4: whatever the eventual fix for the fit
     itself, the error at least has to say which still and which delivery —
     tituli's own message names only the truncated text. Fires regardless of
     (1)-(3) because it wraps the SAME ``TextDoesNotFit`` tituli always
@@ -1748,7 +1748,7 @@ def _label_overlay(subject, key="a"):
 
 
 def test_a_tall_frame_wraps_a_caption_a_wide_frame_would_refuse():
-    """thorwhalen/braidio#77: the same still that sets in 3 lines at 16:9 needs
+    """reeleehq/braidio#77: the same still that sets in 3 lines at 16:9 needs
     5 at 9:16. The tall frame has the height for them, so it gets them rather
     than refusing the cut — and nothing is truncated."""
     pytest.importorskip("tituli")
@@ -1800,7 +1800,7 @@ def test_a_caption_too_long_even_for_the_taller_budget_still_raises():
 def test_a_vertical_finish_hands_tituli_the_wrapped_caption(
     project, episode, stills, panels, patched_render, monkeypatch
 ):
-    """thorwhalen/braidio#77, through the transform: ``finish`` on a 1080x1920
+    """reeleehq/braidio#77, through the transform: ``finish`` on a 1080x1920
     cut must give tituli a laid-out caption for a subject that overflows the
     default budget. Guards the wiring, not just ``_wrap_labels_for_frame``."""
     pytest.importorskip("tituli")
@@ -1960,7 +1960,7 @@ def test_commentary_weave_genre_carries_the_picture_track():
     assert genre.projection_entrypoint == "weave_to_episode.default"
 
 
-# --- placement reasons, relevance and the knobs (thorwhalen/braidio#85) -------
+# --- placement reasons, relevance and the knobs (reeleehq/braidio#85) -------
 
 
 def _keys_by_order(skels, stills):
@@ -2342,7 +2342,7 @@ def test_panel_canvas_is_the_canvas_the_render_frames_on(
     assert panel_canvas(project, panels[1], size=[float(v) for v in size]) == prepared[1]
 
 
-# --- media by content, not by recorded path (thorwhalen/braidio#89) --------------
+# --- media by content, not by recorded path (reeleehq/braidio#89) --------------
 
 
 def _register(project, ann, path):

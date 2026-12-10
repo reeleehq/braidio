@@ -1,4 +1,4 @@
-"""Structural music through the **graph** path (thorwhalen/braidio#39).
+"""Structural music through the **graph** path (reeleehq/braidio#39).
 
 The reelee-shaped route — an ``nw`` project driven by ``braidio.weave_project``
 / the ``commentary_weave`` genre — used to refuse a ``SceneBreak`` and call
@@ -23,7 +23,7 @@ is not portable: CI renders on three ffmpeg builds (ubuntu apt on two Pythons,
 Windows choco) and mp3 output is not stable across them, which is why this
 suite (and ``tests/test_structure.py`` before it) compares renders made in the
 same run. Pre/post byte-identity against pristine ``origin/main`` was verified
-out of tree instead — see thorwhalen/braidio#45.
+out of tree instead — see reeleehq/braidio#45.
 
 Nothing here reaches a network or a paid API; ``narrate`` is a silence writer.
 """

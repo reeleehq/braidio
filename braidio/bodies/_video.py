@@ -174,7 +174,7 @@ class StillBodyV1(BaseModel):
     # read ("CC BY-SA 4.0"), kept BESIDE the canonical code rather than instead
     # of it: a gate that compares "CC BY-SA 4.0" against "by-sa" matches
     # nothing while looking like it works, and a credit reading "by-sa"
-    # satisfies nobody. Two readers, two fields — thorwhalen/illustration#24.
+    # satisfies nobody. Two readers, two fields — reeleehq/illustration#24.
     license_label: Optional[str] = Field(
         None,
         description=(
@@ -275,7 +275,7 @@ class VideoPanelBodyV1(BaseModel):
             "how two plans over one episode stay apart."
         ),
     )
-    # --- the placement decision (thorwhalen/braidio#85) ---------------------
+    # --- the placement decision (reeleehq/braidio#85) ---------------------
     # All additive (default None/False): a panel written before them loads and
     # reads as "unexplained, unscored" — which is exactly what it was.
     anchor_text: Optional[str] = Field(
@@ -312,7 +312,7 @@ class VideoPanelBodyV1(BaseModel):
             "any card in its slot at the panel's first appearance."
         ),
     )
-    # Additive (thorwhalen/braidio footage panels): None is every panel before
+    # Additive (reeleehq/braidio footage panels): None is every panel before
     # it — a still under a move.
     footage: Optional[FootageRefV1] = Field(
         None,

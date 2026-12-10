@@ -12,10 +12,10 @@ conditioned across turns — the whole point of the register.
 
 It derives from ``[dialogue-beat, dialogue-cast]`` and nothing else. The
 cast is the production's singleton ``dialogue-cast/v1`` node (upserted by
-identity at ingest, thorwhalen/braidio#51), so recasting rewrites that node
+identity at ingest, reeleehq/braidio#51), so recasting rewrites that node
 under its id and every dialogue render reads ``upstream-changed`` — while
 the narration renders, extractions and the voice assignments, which do not
-derive from it, stay fresh (thorwhalen/braidio#46). The weave-config is
+derive from it, stay fresh (reeleehq/braidio#46). The weave-config is
 deliberately *not* a parent: nothing in it reaches a dialogue take.
 
 Text-to-Dialogue is billed per character like any other synthesis, so cost
@@ -26,7 +26,7 @@ the rate is unpriced — never a fake zero.
 
 A caller's ElevenLabs key reaches the synthesis exactly as it does in
 :mod:`braidio.transforms._narration`: through ``execute(secrets=)`` as
-``secrets["elevenlabs"]``, never through the graph (thorwhalen/braidio#58).
+``secrets["elevenlabs"]``, never through the graph (reeleehq/braidio#58).
 """
 
 from __future__ import annotations
@@ -203,7 +203,7 @@ class DialogueRenderTTS(BaseTransform):
             turns,
             cast,
             # The caller's key, if the driver handed one in (nw's `secrets=`
-            # seam; thorwhalen/braidio#58) — else None, the process env.
+            # seam; reeleehq/braidio#58) — else None, the process env.
             # Never persisted: not in the node, not in the cache_key.
             api_key=elevenlabs_key(secrets),
             out_path=out_path,

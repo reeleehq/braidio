@@ -63,7 +63,7 @@ points, no manifest (nw has none). On `import braidio.project`:
 Explicitly **does not** use `nw.workflow`/`nw.renderers.Strategy` (both are
 shot/mp4-hardcoded); braidio lives on the Transform + body-schema + provenance
 seams, exactly as reelee does. Generalizing nw's shot-specific render-provenance
-is tracked in [nw#9](https://github.com/thorwhalen/nw/issues/9).
+is tracked in [nw#9](https://github.com/reeleehq/nw/issues/9).
 
 ## Key abstractions (to introduce)
 

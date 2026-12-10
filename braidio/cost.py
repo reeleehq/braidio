@@ -15,7 +15,7 @@ This module turns text into a USD figure so renders can attribute a cost onto
 synthesis at that rate — not the provider's exact invoice. braidio does not yet
 see the lower-level ``mixing`` on-disk cache, so a render served from that cache
 still reports its rate estimate rather than ``$0`` (a safe over-estimate for a
-spend ledger; see thorwhalen/braidio#8 to make it exact).
+spend ledger; see reeleehq/braidio#8 to make it exact).
 
 This differs from ``falaw`` (which has no default rate and returns ``None``
 whenever a real price is unknown): braidio deliberately supplies a *default* so a

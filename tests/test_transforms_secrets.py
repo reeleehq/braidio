@@ -1,6 +1,6 @@
 """The graph path threads a caller's ElevenLabs key to synthesis — and nowhere else.
 
-thorwhalen/braidio#58: ``weave_project(api_key=)`` reaches ``narrate`` /
+reeleehq/braidio#58: ``weave_project(api_key=)`` reaches ``narrate`` /
 ``render_dialogue`` with that key through nw's ``execute(secrets=)`` seam;
 without one both are called with ``api_key=None`` (the documented
 environment fallback). The key is never persisted: these tests grep every

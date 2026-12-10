@@ -673,7 +673,7 @@ def _check_source(scr, source) -> None:
 
     A segment source references a **server-accessible** ``asset_path``; a remote
     caller can only weave clips whose media already lives on the server (retrieval /
-    upload of media is a connector concern — thorwhalen/braidio#10).
+    upload of media is a connector concern — reeleehq/braidio#10).
     """
     from braidio import SegmentBeat
 

@@ -31,7 +31,7 @@ it carries the four rules this importer enforces rather than documents, each
 of which was a measured defect in one of the three productions — most sharply
 that **every imported panel is ``push_in``**, because the source's push/drift
 alternation was a no-op and writing ``auto`` today would invent a drift the
-films never had (thorwhalen/braidio#72).
+films never had (reeleehq/braidio#72).
 """
 
 from braidio.importing._manifest import (

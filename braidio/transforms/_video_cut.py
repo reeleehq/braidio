@@ -48,7 +48,7 @@ blurred fill). Each keyframe is first mapped old canvas -> still -> new canvas
 burns' refit. The conversion needs the still's size, so a cross-aspect path
 over a still that records none is still **refused at plan time**
 (:func:`_check_stored_paths`). burns shipped the resolver in
-0.0.15 (thorwhalen/burns#20), which is braidio's declared minimum, so
+0.0.15 (reeleehq/burns#20), which is braidio's declared minimum, so
 :func:`resolve_move` is a thin pass-through rather than a shim with a second
 implementation to drift from burns'. *Which behavioural version of burns
 resolved it* is still part of the motion cache key
@@ -122,7 +122,7 @@ DEFAULT_CREDITS_S = 8.0
 DEFAULT_CAPTION_CHARS = 42
 #: The frame a label's default line budget is sized for: tituli's 3 lines
 #: fit a 16:9 frame. A narrower frame has the height for more lines, just not
-#: the width, so its budget grows in proportion (thorwhalen/braidio#77).
+#: the width, so its budget grows in proportion (reeleehq/braidio#77).
 _LABEL_REFERENCE_ASPECT = 16 / 9
 #: The most lines a still's caption may wrap to on a narrow frame. Past this
 #: the caption is a paragraph, not a label, and the author should shorten it.
@@ -161,7 +161,7 @@ _STAGING_DIR = "_staging"
 
 
 #: burns' resolver version that takes ``content_box`` and honours the zoom on a
-#: detailed photograph (thorwhalen/burns#21).
+#: detailed photograph (reeleehq/burns#21).
 _MIN_RESOLVER_IMPL = 2
 #: braidio's own share of the framing: saliency confined to the still's box on
 #: its prepared canvas. Part of the motion key, since it moves pixels.
@@ -229,7 +229,7 @@ def resolve_move(
 
     ``content_box`` is the still's box on the canvas: burns runs saliency only
     inside it, so the blurred fill around a letterboxed still (and the hard
-    seam between them) is never read as subject (thorwhalen/burns#21).
+    seam between them) is never read as subject (reeleehq/burns#21).
     """
     import burns
 
@@ -835,7 +835,7 @@ def _check_stored_paths(panels, settings: dict, stills) -> None:
     another aspect. Without the conversion, burns' canvas-relative refit
     frames a different part of the still (measured: a 3x push on a landscape
     subject re-cut vertical ends ~60% blurred fill; post-hoc review of
-    thorwhalen/braidio#81), so a still that records no size refuses instead.
+    reeleehq/braidio#81), so a still that records no size refuses instead.
     """
     w, h = settings["size"]
     aspect = w / h
@@ -1263,7 +1263,7 @@ def _overlays(panels, stills_by_id: dict, label_tracks):
     equal-weight overlays contending for one slot (an authoring error), and
     that must fail the plan, not the render after it.
 
-    **A disclaimer outranks a card** (thorwhalen/braidio#85). A ``disclaimed``
+    **A disclaimer outranks a card** (reeleehq/braidio#85). A ``disclaimed``
     panel shows a picture that is honest only while its label says what it is
     ("The Beach Boys in Central Park, 1971 — not this concert"), so its label
     is held for the whole panel, at every appearance, and any heavier card in
@@ -1406,7 +1406,7 @@ def _label_lines_for(size, default: int) -> int:
 
 def _wrap_labels_for_frame(overlays, *, size, delivery):
     """``overlays`` with each still caption tituli cannot set in its default
-    line budget given a taller budget instead (thorwhalen/braidio#77).
+    line budget given a taller budget instead (reeleehq/braidio#77).
 
     A still's ``subject`` is one string shared by every cut of a production,
     but legibility is per-delivery: type is sized as a fraction of frame
@@ -1456,7 +1456,7 @@ def _wrap_labels_for_frame(overlays, *, size, delivery):
 
 def _caption_overflow_error(exc, overlays, *, size, delivery: str):
     """Re-raise a ``tituli.compose.TextDoesNotFit`` naming the still and the
-    delivery it happened on (thorwhalen/braidio#77 item 4).
+    delivery it happened on (reeleehq/braidio#77 item 4).
 
     tituli's own message names the truncated text but not *which* still or
     *which* cut's aspect made it refuse — a caption that fits the same still's

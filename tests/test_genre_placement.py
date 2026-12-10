@@ -1,11 +1,11 @@
 """The ``commentary_weave`` project factory places a project where its CALLER asks.
 
-nw's placement contract (thorwhalen/nw#84) exists because a *host* that will
+nw's placement contract (reeleehq/nw#84) exists because a *host* that will
 **serve** a guest genre's project has to put it where its own resolver and lister
 look. Under braidio's own data home a commentary project is addressable by
 braidio's tools and by nothing of the host's — two surfaces showing different
 projects under the same name, which is the shape users read as data loss. The
-decision is recorded on thorwhalen/reelee#227: one data root; a guest genre's
+decision is recorded on reeleehq/reelee#227: one data root; a guest genre's
 project is created where the host says, not where the guest app would put it.
 """
 

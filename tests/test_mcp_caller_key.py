@@ -1,6 +1,6 @@
 """The MCP boundary resolves the caller's ElevenLabs key from the request, once.
 
-thorwhalen/braidio#58: every costed tool threads ``api_key=`` from
+reeleehq/braidio#58: every costed tool threads ``api_key=`` from
 :func:`braidio.mcp.credentials.caller_elevenlabs_key` — the ``X-Elevenlabs-Key``
 header — so the one-shot renders and ``weave_project`` bill the same key, and
 a request without the header bills the server's (``api_key=None``). The key

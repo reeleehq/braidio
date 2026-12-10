@@ -1,4 +1,4 @@
-"""Dialogue beats through the **graph** path (thorwhalen/braidio#46).
+"""Dialogue beats through the **graph** path (reeleehq/braidio#46).
 
 ``Dialogue`` was the last beat type ``ingest_script`` refused. These tests
 drive the ``commentary_weave`` chain over a script that carries one, with the

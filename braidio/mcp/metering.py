@@ -74,7 +74,7 @@ def current_email() -> str:
     Resolves from braidio's own ``MeteringMiddleware`` context var when present (stdio
     dev), else **directly from the verified OAuth token** — so tools work under ANY host
     middleware, including the shared ``enlace_metering.MeteringMiddleware`` the hosted
-    connector now installs (thorwhalen/reelee#232), which keys its own context var. No
+    connector now installs (reeleehq/reelee#232), which keys its own context var. No
     fallback beyond the token: an unauthenticated call is failed closed.
     """
     email = _CURRENT_EMAIL.get() or token_email()

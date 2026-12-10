@@ -1,7 +1,7 @@
 """How well a still relates to the words spoken over it — the scorer seam.
 
 A picture track used to be placed with no recorded reason and no check, so an
-off-topic still could not be explained, caught or tuned (thorwhalen/braidio#85:
+off-topic still could not be explained, caught or tuned (reeleehq/braidio#85:
 a Dylan portrait over a sentence that no longer mentioned Dylan, a Beach Boys
 frame under a tag naming a different concert). ``video_panels.plan`` now scores
 every placement against its ``anchor_text`` through a **scorer**, and this

@@ -57,7 +57,7 @@ _RATE = 1000
 
 
 #: The provider name braidio's two paid Transforms read from
-#: ``execute(secrets=)`` (nw's per-caller credential seam, thorwhalen/braidio#58).
+#: ``execute(secrets=)`` (nw's per-caller credential seam, reeleehq/braidio#58).
 #: braidio owns this name the way nw owns ``nw.FAL_SECRET``.
 ELEVENLABS_SECRET = "elevenlabs"
 
@@ -85,7 +85,7 @@ def elevenlabs_key(secrets) -> str | None:
 #: value digest against the one its dependents recorded, so a config or profile
 #: rewritten in place reads ``upstream-changed`` downstream, while a second node
 #: added beside the first would leave the old renders looking fresh (the
-#: failure thorwhalen/braidio#51 exists to prevent). This is nw's own
+#: failure reeleehq/braidio#51 exists to prevent). This is nw's own
 #: convention for its entity upserts (``identity_key=None``: the tier is the
 #: identity). :func:`singleton` / :func:`optional_singleton` read under it and
 #: :func:`node_identity` is how the ingest applies it.
@@ -206,7 +206,7 @@ def fresh_equivalent(project, skeleton: Annotation) -> Annotation | None:
     :func:`planned_value` (the body minus what execution fills in), and
     **verified fresh** by nw's freshness walk, so a parent rewritten in place
     (same id, new value) never lets an old render be reused
-    (thorwhalen/braidio#51). This is what makes re-running the weave
+    (reeleehq/braidio#51). This is what makes re-running the weave
     idempotent: a no-op re-run adds no voice-assignment, no render, no
     episode.
 
@@ -358,7 +358,7 @@ def media_path(project_root, body: dict, *, what: str) -> Path:
        (``.reelee/artifacts/blobs/<sha256>``). The id *is* the content hash, so
        the blob is exactly these bytes wherever the project now lives. This is
        what an imported project carries to the server: its recorded urls are
-       the importing machine's paths (thorwhalen/braidio#89).
+       the importing machine's paths (reeleehq/braidio#89).
     2. the recorded ``url``, for media never registered in a catalog (a
        project braidio wove itself, a motion pass).
 
@@ -435,7 +435,7 @@ def singleton(project, tier: str) -> Annotation:
     """The one annotation at ``tier`` (raises if there isn't exactly one).
 
     Reads under :data:`SINGLETON_TIERS`: the tier is the identity, so more
-    than one node here is a half-written ingest (thorwhalen/braidio#49), and
+    than one node here is a half-written ingest (reeleehq/braidio#49), and
     the error says how to repair it rather than only that it is wrong.
     """
     import nw
@@ -542,7 +542,7 @@ def media_artifact(
 
     ``cost_usd`` is the cost to produce this file (``None`` = unpriced, never a
     fake ``0.0``); for TTS it is a rate ESTIMATE from
-    :func:`braidio.cost.tts_cost_usd` (see that module + thorwhalen/braidio#8).
+    :func:`braidio.cost.tts_cost_usd` (see that module + reeleehq/braidio#8).
     """
     return Artifact.from_path(
         Path(path),

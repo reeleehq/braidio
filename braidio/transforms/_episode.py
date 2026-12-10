@@ -8,7 +8,7 @@ and emits one ``episode-render/v1`` referencing the assembled audio. It
 derives from ``[*members, weave-config]``, so any member re-render (or a
 config change) re-stales the episode — the top of the partial-re-render DAG.
 
-**Structural music** (thorwhalen/braidio#39) rides the same list: a
+**Structural music** (reeleehq/braidio#39) rides the same list: a
 ``scene-break/v1`` node is a member with no render node of its own, and the
 weave turns it into a sting or a pause via ``braidio.structure`` — the same
 primitives the no-graph path uses, never a forked DSP. When the project carries
@@ -16,7 +16,7 @@ a ``production-structure/v1`` node the episode also derives from it, so
 swapping the sting asset or flipping fade-to-spotlight re-stales exactly the
 episode; when it does not, nothing about the plan or the render changes.
 
-The **rights profile** rides the same seam (thorwhalen/braidio#47), with one
+The **rights profile** rides the same seam (reeleehq/braidio#47), with one
 difference that matters. The episode's ``profile`` used to be the literal
 ``"personal"``, so a graph render claimed a personal cut whatever was actually
 asked for. It is now read from the ``render-profile/v1`` node the ingest wrote,
@@ -524,7 +524,7 @@ def _profile_value(node: Annotation | None) -> str:
     ``None`` (the production declared none) resolves to
     :data:`braidio.rights.DEFAULT_PROFILE` — the same default the no-graph fast
     path applies — rather than to a literal, so the episode can never claim a
-    projection the ingest did not actually render (thorwhalen/braidio#47).
+    projection the ingest did not actually render (reeleehq/braidio#47).
     """
     return DEFAULT_PROFILE.value if node is None else str(node.body["profile"])
 
@@ -543,10 +543,10 @@ def _verify_members_against_profile(members, index, node: Annotation | None) -> 
     :func:`~braidio.rights.plan_production` applied, asked again, not
     reimplemented — against the profile now declared. A mismatch means the
     graph must be rebuilt from the script, so it raises rather than quietly
-    producing a mislabelled cut (thorwhalen/braidio#47).
+    producing a mislabelled cut (reeleehq/braidio#47).
 
     The real fix is a re-run of ``weave_project`` on the same project: ingest
-    reconciles the graph by identity (thorwhalen/braidio#51), so the refused
+    reconciles the graph by identity (reeleehq/braidio#51), so the refused
     clip is removed and the profile node rewritten in place, and this
     transform then sees members the new profile actually chose.
     """

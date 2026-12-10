@@ -18,7 +18,7 @@ The chain (``sources → segments → weave``):
   person's recording instead — no synthesis (braidio#86).
 - ``dialogue_render.tts`` — dialogue beat (+ the singleton dialogue-cast) →
   ``dialogue-render/v1`` (ElevenLabs Text-to-Dialogue, one pass per exchange;
-  cached by an explicit ``cache_key``; thorwhalen/braidio#46).
+  cached by an explicit ``cache_key``; reeleehq/braidio#46).
 - ``segment_extraction.ffmpeg`` — audio clip (+ source-media + config) →
   ``segment-extraction/v1`` (ffmpeg cut+pad; cached).
 - ``weave_to_episode.default`` — all member renders, plus any scene-break
@@ -395,7 +395,7 @@ def weave_project(
     by surprise, and ``config=`` is how to change them (:func:`resolve_config`,
     braidio#120). ``bed`` is the app-supplied music bed
     (:class:`~braidio.music.MusicBed`). With no format, no structure and no
-    bed, this is the plain weave it always was (thorwhalen/braidio#39).
+    bed, this is the plain weave it always was (reeleehq/braidio#39).
 
     ``cast`` (a :class:`~braidio.conversation.ConversationCast`) is what the
     script's :class:`~braidio.script.Dialogue` beats are voiced with, resolved
@@ -403,13 +403,13 @@ def weave_project(
     resolve it: explicit, else the format's, else
     :data:`~braidio.conversation.DEFAULT_CAST`. It is recorded as the singleton
     ``dialogue-cast/v1`` node only when the script has a dialogue beat, and
-    each ``dialogue-render/v1`` derives from it (thorwhalen/braidio#46).
+    each ``dialogue-render/v1`` derives from it (reeleehq/braidio#46).
 
     ``voice_id`` is the narration voice, resolved as on the fast path: the
     beat's own voice, else ``voice_id``, else the format's ``narration_voice``,
     else the config's pool. It is recorded in the weave-config, so changing it
     re-stales (and re-bills) every narration render that did not name its own
-    voice. Left unset it writes nothing (thorwhalen/braidio#115).
+    voice. Left unset it writes nothing (reeleehq/braidio#115).
 
     ``delivery`` (a :class:`~braidio.delivery.Delivery` or its name) is what
     the narrator speaks with when the caller names one without a format: it
@@ -428,7 +428,7 @@ def weave_project(
     ingest, so a segment the profile refuses is never extracted and never
     reaches the mix. ``None`` leaves the profile undeclared, which resolves to
     :data:`~braidio.rights.DEFAULT_PROFILE` — the fast path's default, and the
-    behaviour every project had before (thorwhalen/braidio#47).
+    behaviour every project had before (reeleehq/braidio#47).
 
     **Re-running on the same project is the way to change any of this.**
     :func:`ingest_script` reconciles the graph by identity (the singleton
@@ -440,7 +440,7 @@ def weave_project(
     fresh is reused rather than duplicated, and a re-run with nothing changed
     returns the episode already there and writes nothing. After a real change
     the previous episode stays in the graph as history, stale; the returned
-    one is current (thorwhalen/braidio#51).
+    one is current (reeleehq/braidio#51).
 
     ``sound_design`` (a :class:`~braidio.sound_design.SoundDesign`) asks foley
     to design sound effects over the finished episode (braidio#161), through
@@ -458,7 +458,7 @@ def weave_project(
     Transforms through nw's ``execute(secrets=)`` seam — as
     ``{"elevenlabs": api_key}``, to those two and no other — and nothing in
     the graph: not a node, not provenance, not a ``cache_key``
-    (thorwhalen/braidio#58).
+    (reeleehq/braidio#58).
 
     ``return_receipt=True`` returns a :class:`WeaveReceipt` instead: the same
     episode plus what this run spent, summed over every stage it ran. A run

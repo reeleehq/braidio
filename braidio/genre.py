@@ -11,7 +11,7 @@ presets become the genre's :class:`nw.Template`\\ s (each carrying an opaque
 alongside its ``intake_kinds`` and a ``cost_profile`` routing tag. So any host —
 braidio's own MCP connector today, the unified reelee AV connector tomorrow — can
 expose the full genre (identity + templates + intake + cost) straight from
-``nw.genres``, with no app-layer profile needed (thorwhalen/braidio#6).
+``nw.genres``, with no app-layer profile needed (reeleehq/braidio#6).
 """
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ COMMENTARY_WEAVE: Genre = register_genre(
         projection_entrypoint=EPISODE_TRANSFORM,
         # Early / API-unstable (braidio 0.0.x). Audio was v1; the video delivery
         # (still/video-panel/video-cut/label-track + the three video_* transforms)
-        # landed with the commentary-studio plan. See thorwhalen/reelee#227, braidio#6.
+        # landed with the commentary-studio plan. See reeleehq/reelee#227, braidio#6.
         status="experimental",
         # Intake answers this genre covers — audio, and the video delivery of it
         # — and the cost-gate discriminator: braidio's only *spend* is
@@ -138,7 +138,7 @@ def _commentary_weave_project_factory(
 ):
     """Create a ``commentary_weave`` project where the CALLER asks, else in braidio's.
 
-    The nw project-factory (thorwhalen/braidio#18) a host calls via
+    The nw project-factory (reeleehq/braidio#18) a host calls via
     ``nw.create_genre_project`` so a host can create commentary projects it doesn't
     natively host. braidio's Format is applied at render time, so there is no
     initializer — the ``format_id`` rides in the returned info + ``create``'s envelope.

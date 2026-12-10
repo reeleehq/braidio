@@ -208,7 +208,7 @@ def create_project_at(
     directory from its caller, because a host that will **serve** the project
     (reelee, over HTTP) has to put it where its own resolver and lister look — under
     braidio's data home it would be a sibling of nothing the host can address. See
-    nw's ``projects_dir`` placement contract (thorwhalen/nw#84).
+    nw's ``projects_dir`` placement contract (reeleehq/nw#84).
 
     Deliberately here and not in ``braidio.mcp.workspace``: importing that module
     runs ``braidio/mcp/__init__.py`` and pulls **fastmcp**, and the host-placed path

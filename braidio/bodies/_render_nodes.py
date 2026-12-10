@@ -105,7 +105,7 @@ class RenderProfileBodyV1(BaseModel):
 
     Written only when a production actually declares a profile, so one that
     declares none keeps exactly the graph (and the episode's provenance) it had
-    before this layer existed. See thorwhalen/braidio#47.
+    before this layer existed. See reeleehq/braidio#47.
     """
 
     model_config = {"frozen": True, "extra": "forbid"}
@@ -141,7 +141,7 @@ class DialogueCastBodyV1(BaseModel):
     to decide), so a project without dialogue keeps exactly the graph it had
     before this node existed. A dialogue script that declared no cast records
     the default cast rather than omitting the node: the render must derive
-    from the voices it actually used (thorwhalen/braidio#46).
+    from the voices it actually used (reeleehq/braidio#46).
     """
 
     model_config = {"frozen": True, "extra": "forbid"}

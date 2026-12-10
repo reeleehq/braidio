@@ -45,7 +45,7 @@ writes a new track even when the value is the same. After a re-weave the new
 episode has no track yet, so the planner plans anew; carry choices forward
 with :func:`picks_from_panels` over the old track.
 
-**Every placement says why, and how well it fits** (thorwhalen/braidio#85).
+**Every placement says why, and how well it fits** (reeleehq/braidio#85).
 Each panel records the words spoken under it (``anchor_text``), the author's
 reason (``rationale``, from a ``{still_key, reason}`` pick), a ``relevance``
 score from a pluggable scorer (``params["relevance"]``, see

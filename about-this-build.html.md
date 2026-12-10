@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-08 11:57 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/554ef3ca98415f22dbaf283c6f4c8be4d0e3016b"><code>554ef3c</code></a> on branch <code>main</code>, for **braidio 0.0.160** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:18 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/1379ba92d51de1f2e9c3896a4ac00d995da572f2"><code>1379ba9</code></a> on branch <code>main</code>, for **braidio 0.0.161** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,9 +11,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/braidio/commit/554ef3ca98415f22dbaf283c6f4c8be4d0e3016b"><code>554ef3ca98415f22dbaf283c6f4c8be4d0e3016b</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/braidio/commit/1379ba92d51de1f2e9c3896a4ac00d995da572f2"><code>1379ba92d51de1f2e9c3896a4ac00d995da572f2</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
-| Tags at this commit | <code>0.0.160</code>                                                                                                                                    |
+| Tags at this commit | <code>0.0.161</code>                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
 | Remote              | <code>https://github.com/reeleehq/braidio</code>                                                                                                        |
 
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/braidio</code>                                                              |
-| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/48053591981">48053591981</a>     |
+| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/48612318289">48612318289</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>72c19428d77a625800805e1cf1af7eb1d4887090</code> (in the history of the built commit) |
+| Event commit | <code>90d51c728617d01adb3586a5af432d23395dc9d2</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/braidio/0.0.160/">0.0.160</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/braidio/0.0.161/">0.0.161</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 554ef3ca98415f22dbaf283c6f4c8be4d0e3016b
+git checkout 1379ba92d51de1f2e9c3896a4ac00d995da572f2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

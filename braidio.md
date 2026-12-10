@@ -1,4 +1,4 @@
-> built 2026-12-08 11:57 UTC from 554ef3c (main) · braidio 0.0.160. Details: build_info.json
+> built 2026-12-10 18:18 UTC from 1379ba9 (main) · braidio 0.0.161. Details: build_info.json
 
 # index.html.md
 
@@ -15,7 +15,7 @@ Two things braidio gives you:
 1. **Ready-made format templates** under the standard, industry names people already recognize — *Deep Dive*, *Song Exploder-style*, *Panel*, *Debate*, *Documentary VO* — each a high-quality bundle of defaults you can render in one call.
 2. **Full parametrization** underneath, so any style is expressible: a `Script` of beats, cast via a `ConversationCast`, tuned by `WeaveConfig` + `Delivery`, with per-beat voice/delivery overrides.
 
-> `braidio` was extracted from the [Hamilton lyrics-podcast](https://github.com/thorwhalen/Hamilton) (its first application) into a reusable engine. It is now live infrastructure: released on PyPI, served as a multi-tool MCP connector, and imported in production by [`reelee`](https://github.com/thorwhalen/reelee). Treat a signature change here as having downstream blast radius.
+> `braidio` was extracted from the [Hamilton lyrics-podcast](https://github.com/thorwhalen/Hamilton) (its first application) into a reusable engine. It is now live infrastructure: released on PyPI, served as a multi-tool MCP connector, and imported in production by [`reelee`](https://github.com/reeleehq/reelee). Treat a signature change here as having downstream blast radius.
 
 ## Install
 
@@ -60,7 +60,7 @@ render_format(DEEP_DIVE, script, source=my_source, out_path="episode.mp3")
 
 **Narration bridges** and **source clips** are optional *illustration layers* usable with any format. The taxonomy, weaving grammar, exemplar recipes and the full template specs are in [`misc/docs/research/commentary-formats-and-styles.md`]().
 
-*Render support note:* the cast, per-role voices, narration deliveries, loudness master, **per-clip placement** — `SegmentBeat(placement="before" | "under" | "after")`, where `under` lays the clip concurrently beneath the talk, ducked — a **music bed** (`MusicBed`, an app-supplied instrumental laid under the whole production) and the **structural music** are all applied. Structure is a `SceneBreak` beat in the Script — “a new section starts here” — which renders as a short **sting** when you pass `render_format(..., sting_asset=…)` (or a beat of silence when you don’t), and `SegmentBeat(spotlight=True)` for **fade-to-spotlight**: the bed drops out before that exhibit and resumes after it. Each format’s `structure` (`MusicStructure`) sets the defaults — whether a break stings, whether every clip is spotlit — and a beat overrides them. As with the bed, braidio ships no music: the sting is your asset. Both render paths carry this: the graph path takes the same `structure=` / `bed=` (or a `fmt=`, whose declared structure it uses) on `weave_project`, records the decision as a `production-structure/v1` node, and re-renders only the episode when you swap the sting. Calling `weave_project` again on the same project **re-ingests**: beats are matched by position, unchanged ones reuse their renders, and a changed config, structure, rights profile or dialogue cast is rewritten under its existing node so everything derived from it reads stale through provenance — the only correct way to change a profile after the first weave. Every beat type takes the graph path, `Dialogue` included: an exchange is one `dialogue-beat/v1` rendered in one Text-to-Dialogue pass, and the cast (`cast=`, else the format’s, else the default) is one `dialogue-cast/v1` node every dialogue render derives from — so recasting re-renders the exchanges and nothing else. Design history in [braidio#25](https://github.com/thorwhalen/braidio/issues/25), [braidio#39](https://github.com/thorwhalen/braidio/issues/39), [braidio#46](https://github.com/thorwhalen/braidio/issues/46) and [braidio#51](https://github.com/thorwhalen/braidio/issues/51).
+*Render support note:* the cast, per-role voices, narration deliveries, loudness master, **per-clip placement** — `SegmentBeat(placement="before" | "under" | "after")`, where `under` lays the clip concurrently beneath the talk, ducked — a **music bed** (`MusicBed`, an app-supplied instrumental laid under the whole production) and the **structural music** are all applied. Structure is a `SceneBreak` beat in the Script — “a new section starts here” — which renders as a short **sting** when you pass `render_format(..., sting_asset=…)` (or a beat of silence when you don’t), and `SegmentBeat(spotlight=True)` for **fade-to-spotlight**: the bed drops out before that exhibit and resumes after it. Each format’s `structure` (`MusicStructure`) sets the defaults — whether a break stings, whether every clip is spotlit — and a beat overrides them. As with the bed, braidio ships no music: the sting is your asset. Both render paths carry this: the graph path takes the same `structure=` / `bed=` (or a `fmt=`, whose declared structure it uses) on `weave_project`, records the decision as a `production-structure/v1` node, and re-renders only the episode when you swap the sting. Calling `weave_project` again on the same project **re-ingests**: beats are matched by position, unchanged ones reuse their renders, and a changed config, structure, rights profile or dialogue cast is rewritten under its existing node so everything derived from it reads stale through provenance — the only correct way to change a profile after the first weave. Every beat type takes the graph path, `Dialogue` included: an exchange is one `dialogue-beat/v1` rendered in one Text-to-Dialogue pass, and the cast (`cast=`, else the format’s, else the default) is one `dialogue-cast/v1` node every dialogue render derives from — so recasting re-renders the exchanges and nothing else. Design history in [braidio#25](https://github.com/reeleehq/braidio/issues/25), [braidio#39](https://github.com/reeleehq/braidio/issues/39), [braidio#46](https://github.com/reeleehq/braidio/issues/46) and [braidio#51](https://github.com/reeleehq/braidio/issues/51).
 
 ## Parametrize anything
 
@@ -111,7 +111,7 @@ ElevenLabs TTS is braidio’s only spend (everything else is local ffmpeg). `bra
 
 `braidio.render_dialogue_lines(turns, cast, out_path=...)` voices a multi-speaker exchange in one Text-to-Dialogue pass (so the cross-turn prosody is kept) and returns a `DialogueTake`: the deliverable, a lossless FLAC master, and one timed `DialogueLine` per turn. `braidio.rerender_line(take, index, text=...)` re-voices one turn alone and splices it into the master (`mixing.splice`), so only that line’s characters are billed and the other lines do not degrade; `braidio.line_cost(take, index)` quotes it first. A take round-trips through `to_dict` / `from_dict`. Edits of one take must be serialized by the caller (last writer wins). The voicing is a seam: `synthesize=` takes any `LineSynthesizer`.
 
-Every render entry point — `narrate`, `render_dialogue`, `render_production`, `render_format` and the graph driver `weave_project` — takes an explicit `api_key=` for a caller’s own ElevenLabs key; `None` (the default) resolves from the environment. On the graph path the key reaches the two synthesis transforms through nw’s `execute(secrets=)` seam and is never persisted: not in a node, provenance, a cache key or a usage ledger (thorwhalen/braidio#58). The MCP server reads it from the `X-Elevenlabs-Key` request header, never from a tool argument.
+Every render entry point — `narrate`, `render_dialogue`, `render_production`, `render_format` and the graph driver `weave_project` — takes an explicit `api_key=` for a caller’s own ElevenLabs key; `None` (the default) resolves from the environment. On the graph path the key reaches the two synthesis transforms through nw’s `execute(secrets=)` seam and is never persisted: not in a node, provenance, a cache key or a usage ledger (reeleehq/braidio#58). The MCP server reads it from the `X-Elevenlabs-Key` request header, never from a tool argument.
 
 ### Any voice backend (`speak=`)
 
@@ -138,14 +138,14 @@ The name is recorded in the weave-config and the dialogue cast and folded into t
 
 braidio is a thin orchestration layer. It **delegates**:
 
-| Concern                                                       | Owner                                                                           |
-|---------------------------------------------------------------|---------------------------------------------------------------------------------|
-| Content acquisition (Genius, audiobooks, news…)               | the consuming app, via `SegmentSource` adapters                                 |
-| Linked-artifact graph / content-addressed media               | [`lacing`](https://github.com/thorwhalen/lacing)                                |
-| Project workflow, provenance, plan/execute, partial re-render | [`nw`](https://github.com/thorwhalen/nw)                                        |
-| Video render + visual support                                 | [`reelee`](https://github.com/thorwhalen/reelee) — except the stills case below |
-| Pan/zoom motion over a still                                  | [`burns`](https://github.com/thorwhalen/burns)                                  |
-| Raw audio DSP + TTS (crop, concat, duck, loudnorm, synth)     | [`mixing`](https://github.com/thorwhalen/mixing) / `falaw`                      |
+| Concern                                                       | Owner                                                                         |
+|---------------------------------------------------------------|-------------------------------------------------------------------------------|
+| Content acquisition (Genius, audiobooks, news…)               | the consuming app, via `SegmentSource` adapters                               |
+| Linked-artifact graph / content-addressed media               | [`lacing`](https://github.com/reeleehq/lacing)                                |
+| Project workflow, provenance, plan/execute, partial re-render | [`nw`](https://github.com/reeleehq/nw)                                        |
+| Video render + visual support                                 | [`reelee`](https://github.com/reeleehq/reelee) — except the stills case below |
+| Pan/zoom motion over a still                                  | [`burns`](https://github.com/reeleehq/burns)                                  |
+| Raw audio DSP + TTS (crop, concat, duck, loudnorm, synth)     | [`mixing`](https://github.com/reeleehq/mixing) / `falaw`                      |
 
 braidio orchestrates these; it never reimplements the DSP or the graph.
 
@@ -767,7 +767,7 @@ This module turns text into a USD figure so renders can attribute a cost onto
 synthesis at that rate — not the provider’s exact invoice. braidio does not yet
 see the lower-level `mixing` on-disk cache, so a render served from that cache
 still reports its rate estimate rather than `$0` (a safe over-estimate for a
-spend ledger; see thorwhalen/braidio#8 to make it exact).
+spend ledger; see reeleehq/braidio#8 to make it exact).
 
 This differs from `falaw` (which has no default rate and returns `None`
 whenever a real price is unknown): braidio deliberately supplies a *default* so a
@@ -3977,7 +3977,7 @@ pause in the beat). `unit="beat"` returns one paragraph of one unit.
 How well a still relates to the words spoken over it — the scorer seam.
 
 A picture track used to be placed with no recorded reason and no check, so an
-off-topic still could not be explained, caught or tuned (thorwhalen/braidio#85:
+off-topic still could not be explained, caught or tuned (reeleehq/braidio#85:
 a Dylan portrait over a sentence that no longer mentioned Dylan, a Beach Boys
 frame under a tag naming a different concert). `video_panels.plan` now scores
 every placement against its `anchor_text` through a **scorer**, and this
@@ -6940,7 +6940,7 @@ The most one `design_sound` call may be allowed to spend, whatever the caller as
 
 # About this build
 
-This documentation was built on **2026-12-08 11:57 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/554ef3ca98415f22dbaf283c6f4c8be4d0e3016b"><code>554ef3c</code></a> on branch <code>main</code>, for **braidio 0.0.160** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:18 UTC** from commit <a href="https://github.com/reeleehq/braidio/commit/1379ba92d51de1f2e9c3896a4ac00d995da572f2"><code>1379ba9</code></a> on branch <code>main</code>, for **braidio 0.0.161** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -6949,9 +6949,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/braidio/commit/554ef3ca98415f22dbaf283c6f4c8be4d0e3016b"><code>554ef3ca98415f22dbaf283c6f4c8be4d0e3016b</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/braidio/commit/1379ba92d51de1f2e9c3896a4ac00d995da572f2"><code>1379ba92d51de1f2e9c3896a4ac00d995da572f2</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
-| Tags at this commit | <code>0.0.160</code>                                                                                                                                    |
+| Tags at this commit | <code>0.0.161</code>                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
 | Remote              | <code>https://github.com/reeleehq/braidio</code>                                                                                                        |
 
@@ -6960,9 +6960,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/braidio</code>                                                              |
-| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/48053591981">48053591981</a>     |
+| Run          | <a href="https://github.com/reeleehq/braidio/actions/runs/48612318289">48612318289</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>72c19428d77a625800805e1cf1af7eb1d4887090</code> (in the history of the built commit) |
+| Event commit | <code>90d51c728617d01adb3586a5af432d23395dc9d2</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -6987,13 +6987,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/braidio/0.0.160/">0.0.160</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/braidio/0.0.161/">0.0.161</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 554ef3ca98415f22dbaf283c6f4c8be4d0e3016b
+git checkout 1379ba92d51de1f2e9c3896a4ac00d995da572f2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
@@ -7020,20 +7020,20 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 Use `braidio` to produce narrated commentary audio — a podcast-style episode that talks *about* something (a song, a book, a film, a paper, an event) and weaves in clips of the source. Trigger on requests like “make a podcast-style commentary”, “turn this document/article/paper into an episode”, “narrate over these clips”, “two hosts discussing this”, “duo commentary track”, “panel discussion audio”, “roundtable about this”, “debate two sides of this”, “audio essay”, “documentary voice-over”, “Song Exploder style breakdown”, “interview-style audio”, “deep dive on this track”, “add a narrator over this song”, “voice this script with two speakers”, “commentary with clips of the original”. Covers: authoring the Script of beats, picking a ready-made format template (solo / deep-dive / interview / panel / debate / documentary VO), estimating the ElevenLabs cost before paying, pulling source audio into an asset library, and rendering the mixed episode. For plain audio/video editing (trim, fade, concat, transcribe, dub) use `mixing` instead; braidio is the layer that *composes a production*.
 
 ```bash
-gh skill install thorwhalen/braidio braidio --agent claude-code
+gh skill install reeleehq/braidio braidio --agent claude-code
 ```
 
-Source: [`braidio/data/skills/braidio`](https://github.com/thorwhalen/braidio/tree/HEAD/braidio/data/skills/braidio) (bundled with the pip package).
+Source: [`braidio/data/skills/braidio`](https://github.com/reeleehq/braidio/tree/HEAD/braidio/data/skills/braidio) (bundled with the pip package).
 
 ### `braidio-commentary-video`
 
 Turn a braidio commentary episode into a watchable video — a Ken Burns pan/zoom film over still images, cut to the narration, optionally captioned and published. Use when someone wants a commentary/analysis *video* rather than audio: “make a video essay about this song”, “turn this episode into a video”, “Ken Burns video over these images”, “video version of the podcast”, “publish this commentary to YouTube”, “add visuals to the narration”, “slideshow video with narration”, “music video essay”. Covers picking the format and fixing the robotic-TTS defaults, planning panels from the render’s own timeline, sourcing freely-licensed stills, rendering with `burns`, building captions without ASR, and publishing privately with `yb`. For audio only, use the `braidio` skill; for generated footage, characters or shots, use `reelee`.
 
 ```bash
-gh skill install thorwhalen/braidio braidio-commentary-video --agent claude-code
+gh skill install reeleehq/braidio braidio-commentary-video --agent claude-code
 ```
 
-Source: [`braidio/data/skills/braidio-commentary-video`](https://github.com/thorwhalen/braidio/tree/HEAD/braidio/data/skills/braidio-commentary-video) (bundled with the pip package).
+Source: [`braidio/data/skills/braidio-commentary-video`](https://github.com/reeleehq/braidio/tree/HEAD/braidio/data/skills/braidio-commentary-video) (bundled with the pip package).
 
 The bundled skills are also on disk after `pip install braidio`, under the package’s `data/skills/` directory; link them into an agent without network access with `skill link-skills <that directory>`.
 
@@ -7045,22 +7045,22 @@ Subagents are Markdown files with a frontmatter (`name`, `description`, `tools`)
 
 Build a commentary video end to end from a subject — research it, author the script, render the audio with braidio, source freely-licensed stills, cut them into a Ken Burns film, caption it, and hand back a file (publishing only if asked). Use when someone names a target and wants the finished thing: “make a video essay about <song/book/film/paper>”, “do the Actually Romantic treatment for <X>”, “commentary video on <topic>”, “video readout of my article”, an explainer resting on sources (historical, technical, educational) where the cited pages and papers should appear on screen with the quoted passage highlighted as it is read. Returns the artifact paths, the sources it used, and anything it could not source. Does not publish without an explicit instruction to.
 
-Source: [`.claude/agents/commentary-video.md`](https://github.com/thorwhalen/braidio/tree/HEAD/.claude/agents/commentary-video.md); tools: `Bash, Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill`.
+Source: [`.claude/agents/commentary-video.md`](https://github.com/reeleehq/braidio/tree/HEAD/.claude/agents/commentary-video.md); tools: `Bash, Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill`.
 
 ## Instruction files
 
 Files agents read before working in this repository.
 
-- [`.claude/CLAUDE.md`](https://github.com/thorwhalen/braidio/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
+- [`.claude/CLAUDE.md`](https://github.com/reeleehq/braidio/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/braidio/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`braidio.md`](https://thorwhalen.github.io/braidio/braidio.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/braidio/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`braidio.md`](https://reeleehq.github.io/braidio/braidio.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/braidio/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/braidio/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md

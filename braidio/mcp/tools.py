@@ -1131,9 +1131,8 @@ def _weave_result(
         "sting_ignored_reason": sting_ignored_reason,
         **(
             {
-                "delivery_ignored_reason": (
-                    f"this project was already voiced with {config.model_id}; "
-                    f"delivery {delivery!r} was not applied"
+                "delivery_ignored_reason": rules.delivery_ignored_reason(
+                    config.model_id, delivery
                 )
             }
             if delivery_ignored

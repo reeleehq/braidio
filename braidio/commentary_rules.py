@@ -102,6 +102,36 @@ def graph_config(project, fmt, *, delivery: Optional[str] = None):
     )
 
 
+def delivery_ignored_reason(model_id: str, delivery: str) -> str:
+    """Why a later ``delivery`` was not applied to an already voiced project: said by
+    the weave result and by the quote, one wording."""
+    return (
+        f"this project was already voiced with {model_id}; "
+        f"delivery {delivery!r} was not applied"
+    )
+
+
+def voiced_estimate_models(project, fmt, delivery: Optional[str]):
+    """``(narration model_id, delivery_ignored_reason or None)`` for a project already
+    voiced, or ``None`` for one that is not (the one-shot models apply, braidio#276).
+
+    A weave of a voiced project keeps the model it was first voiced with
+    (:func:`graph_config`), so a quote at the later delivery's model would differ
+    from what the weave bills.
+    """
+    import nw
+
+    if not nw.annotations_at_tier(project.root, "narration-renders"):
+        return None
+    import warnings
+
+    with warnings.catch_warnings():  # resolve_config's warning is said in the quote
+        warnings.simplefilter("ignore", UserWarning)
+        model_id = graph_config(project, fmt, delivery=delivery).model_id
+    ignored = delivery is not None and model_id != delivery_for(delivery).model_id
+    return model_id, delivery_ignored_reason(model_id, delivery) if ignored else None
+
+
 def graph_models(project, fmt) -> tuple:
     """The models the GRAPH voices with: the project's weave config, the format's cast."""
     from braidio.conversation import DEFAULT_CAST

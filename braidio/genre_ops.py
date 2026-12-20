@@ -121,7 +121,14 @@ def estimate_cost(
     """
     import braidio
 
-    model_id, dialogue_model_id = _render_models(_format(format_id), delivery)
+    fmt = _format(format_id)
+    model_id, dialogue_model_id = _render_models(fmt, delivery)
+    ignored = None
+    if project is not None:
+        # an already voiced project keeps its first model: quote what the weave bills
+        voiced = rules.voiced_estimate_models(project, fmt, delivery)
+        if voiced is not None:
+            model_id, ignored = voiced
     roll = braidio.estimate_cost(
         _script(script),
         model_id=model_id,
@@ -130,6 +137,8 @@ def estimate_cost(
     )
     out = to_json(roll)
     out["summary"] = roll.summary
+    if ignored is not None:
+        out["delivery_ignored_reason"] = ignored
     return out
 
 

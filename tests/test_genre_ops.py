@@ -214,3 +214,40 @@ def test_importing_the_ops_pulls_no_mcp_layer():
     )
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def test_estimate_on_a_voiced_project_quotes_the_model_the_weave_keeps(
+    project, monkeypatch
+):
+    """braidio#276: a re-weave keeps the first model and ignores a later delivery, so
+    the quote is priced at the kept model and says the delivery was ignored."""
+    from types import SimpleNamespace
+
+    from braidio.cost import MODEL_USD_PER_1K_CHARS, estimate_cost
+
+    monkeypatch.setitem(MODEL_USD_PER_1K_CHARS, "eleven_multilingual_v2", 0.11)
+    monkeypatch.setitem(MODEL_USD_PER_1K_CHARS, "eleven_v3", 0.33)
+    monkeypatch.setitem(MODEL_USD_PER_1K_CHARS, "test-first-model", 0.99)
+    real = nw.annotations_at_tier
+
+    def tier(root, name):  # the project was first voiced at test-first-model
+        if name == "narration-renders":
+            return [SimpleNamespace(body={})]
+        if name == "weave-configs":
+            return [SimpleNamespace(body={"config": {"model_id": "test-first-model"}})]
+        return real(root, name)
+
+    monkeypatch.setattr(nw, "annotations_at_tier", tier)
+    args = {"script": SCRIPT, "delivery": "v3-presenter"}
+    voiced = _op("estimate_cost").run(project, args)
+    fresh = _op("estimate_cost").run(None, args)
+    assert voiced["usd"] != fresh["usd"]
+
+    expected = estimate_cost(genre_ops._script(SCRIPT), model_id="test-first-model").usd
+    assert voiced["usd"] == pytest.approx(expected)
+    assert "test-first-model" in voiced["delivery_ignored_reason"]
+    assert "delivery_ignored_reason" not in fresh
+    # no delivery asked, nothing to say was ignored
+    assert "delivery_ignored_reason" not in _op("estimate_cost").run(
+        project, {"script": SCRIPT}
+    )

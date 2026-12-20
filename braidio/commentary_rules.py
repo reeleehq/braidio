@@ -84,9 +84,7 @@ def render_models(fmt, delivery: Optional[str] = None) -> tuple:
     return narration.model_id, cast.model_id
 
 
-def graph_config(
-    project, fmt, *, delivery: Optional[str] = None, warn: bool = True
-):
+def graph_config(project, fmt, *, delivery: Optional[str] = None, warn: bool = True):
     """The weave config the GRAPH voices ``project`` with (a bare one when it has none).
 
     A project already voiced keeps its narration model and ignores a later ``delivery``.

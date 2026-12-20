@@ -219,7 +219,7 @@ def estimate_cost(
     fmt = _format(format_id)
     model_id, dialogue_model_id = _render_models(fmt, delivery)
     ignored = None
-    if project_id is not None:
+    if project_id:  # "" is what some clients send for "none"
         _require_nw("estimate_cost")
         with _refused("estimate_cost: "):
             model_id, ignored = rules.weave_estimate_model(

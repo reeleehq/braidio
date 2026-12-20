@@ -105,9 +105,16 @@ def graph_config(
     )
 
 
-def delivery_ignored_reason(model_id: str, delivery: str) -> str:
-    """Why a later ``delivery`` was not applied to an already voiced project: said by
-    the weave result and by the quote, one wording."""
+def delivery_ignored_reason(
+    model_id: str, delivery: str, *, delivery_applies: bool = True
+) -> str:
+    """Why a ``delivery`` was not applied: said by the weave result and by the quote,
+    one wording. A weave that takes no delivery says that, not "already voiced"."""
+    if not delivery_applies:
+        return (
+            f"this weave takes no delivery, so {delivery!r} was not applied; "
+            f"the project is priced at {model_id}"
+        )
     return (
         f"this project was already voiced with {model_id}; "
         f"delivery {delivery!r} was not applied"
@@ -131,8 +138,16 @@ def weave_estimate_model(
         delivery=delivery if delivery_applies else None,
         warn=False,  # the quote says it, in ``delivery_ignored_reason``
     ).model_id
-    ignored = delivery is not None and model_id != delivery_for(delivery).model_id
-    return model_id, delivery_ignored_reason(model_id, delivery) if ignored else None
+    # a weave that takes no delivery drops every one it is given (its voice settings
+    # too), so it is reported even when the model happens to match
+    ignored = delivery is not None and (
+        not delivery_applies or model_id != delivery_for(delivery).model_id
+    )
+    return model_id, (
+        delivery_ignored_reason(model_id, delivery, delivery_applies=delivery_applies)
+        if ignored
+        else None
+    )
 
 
 def graph_models(project, fmt) -> tuple:

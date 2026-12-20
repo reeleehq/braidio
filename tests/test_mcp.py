@@ -2766,3 +2766,31 @@ def test_estimate_cost_with_a_project_id_prices_what_that_weave_bills(distinct_r
             "estimate_cost",
             {"script": _THOUSAND, "project_id": "no-such-project"},
         )
+
+
+def test_estimate_cost_for_a_voiced_project_keeps_its_first_model(
+    monkeypatch, distinct_rates
+):
+    """braidio#276 on the MCP surface: a project first voiced at v3 is quoted at v3
+    for a later delivery=narration (v2), as its weave result says."""
+    server = _local_server(ledger={})
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    import nw
+
+    real = nw.annotations_at_tier
+
+    def tier(root, name):  # the project reads as first voiced at the v3 model
+        if name == "narration-renders":
+            return [object()]
+        if name == "weave-configs":
+            return [type("N", (), {"body": {"config": {"model_id": _V3}}})()]
+        return real(root, name)
+
+    monkeypatch.setattr(nw, "annotations_at_tier", tier)
+    out = _call(
+        server,
+        "estimate_cost",
+        {"script": _THOUSAND, "delivery": "narration", "project_id": "demo"},
+    ).structured_content
+    assert out["usd"] == pytest.approx(_usd(server, _THOUSAND, delivery="v3-presenter"))
+    assert _V3 in out["delivery_ignored_reason"]

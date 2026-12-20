@@ -116,8 +116,11 @@ def estimate_cost(
 ) -> dict:
     """Estimate the ElevenLabs cost of a script BEFORE paying for synthesis.
 
-    Pass the ``format_id`` and/or ``delivery`` (a delivery overrides the format's;
-    default narration) and ``profile`` you will render with. Characters are exact; dollars are a rate estimate.
+    Priced at what this project's weave bills: the model the project is voiced with
+    (a voiced project keeps its first), and the ``format_id``'s cast. This weave
+    takes no ``delivery``: one passed is reported in ``delivery_ignored_reason``,
+    never priced. ``profile`` is the rights profile you will render with. Characters
+    are exact; dollars are a rate estimate.
     """
     import braidio
 

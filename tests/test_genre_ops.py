@@ -217,7 +217,7 @@ def test_importing_the_ops_pulls_no_mcp_layer():
     assert r.returncode == 0, r.stderr
 
 
-def _real_weave_setup(monkeypatch, tmp_path):
+def _real_weave_setup(monkeypatch):
     """Distinct per-model rates and a fake synth, so a real weave bills a known amount."""
     from braidio.cost import MODEL_USD_PER_1K_CHARS
 
@@ -245,10 +245,10 @@ _THOUSAND_CHARS = {
 }
 
 
-def test_estimate_on_a_voiced_project_equals_the_weaves_quote(project, monkeypatch, tmp_path):
+def test_estimate_on_a_voiced_project_equals_the_weaves_quote(project, monkeypatch):
     """braidio#276: a project first voiced at one model keeps it; the estimate is priced
     there and names the ignored delivery, as the weave op's own quote does."""
-    _real_weave_setup(monkeypatch, tmp_path)
+    _real_weave_setup(monkeypatch)
     from braidio.jsonio import script_from_json
 
     braidio.weave_project(
@@ -262,20 +262,22 @@ def test_estimate_on_a_voiced_project_equals_the_weaves_quote(project, monkeypat
     )
     assert est["usd"] == pytest.approx(0.33)  # kept v3, not the delivery's v2
     assert "eleven_v3" in est["delivery_ignored_reason"]
-    assert est["usd"] == pytest.approx(
-        genre_ops._quote_weave(project, script=_THOUSAND_CHARS)
-    )
+    # the re-weave reuses every take (so bills 0); its quote prices the whole script
+    billed = genre_ops.weave_project(project, script=_THOUSAND_CHARS, api_key=None)
+    assert est["usd"] == pytest.approx(billed["cost_usd"])
     # no delivery asked: nothing was ignored, same price
     plain = genre_ops.estimate_cost(project, script=_THOUSAND_CHARS)
     assert plain["usd"] == pytest.approx(0.33) and "delivery_ignored_reason" not in plain
 
 
-def test_estimate_on_an_unvoiced_project_matches_the_genre_weave(project, monkeypatch, tmp_path):
+def test_estimate_on_an_unvoiced_project_matches_the_genre_weave(project, monkeypatch):
     """The genre weave takes no delivery, so a delivery is reported, never priced."""
-    _real_weave_setup(monkeypatch, tmp_path)
+    _real_weave_setup(monkeypatch)
     est = genre_ops.estimate_cost(
         project, script=_THOUSAND_CHARS, format_id="solo_explainer", delivery="narration"
     )
-    quote = genre_ops._quote_weave(project, script=_THOUSAND_CHARS, format_id="solo_explainer")
-    assert est["usd"] == pytest.approx(quote)
-    assert "delivery_ignored_reason" in est
+    billed = genre_ops.weave_project(
+        project, script=_THOUSAND_CHARS, format_id="solo_explainer", api_key=None
+    )
+    assert est["usd"] == pytest.approx(billed["cost_usd_actual"])
+    assert "takes no delivery" in est["delivery_ignored_reason"]

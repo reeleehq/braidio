@@ -290,6 +290,7 @@ def resolve_config(
     voice_id=None,
     delivery=None,
     fallback_delivery=_default_delivery,
+    warn=True,
 ):
     """The weave-config to ingest into ``project``: :func:`format_config`, minus
     any change to what its narration was already synthesized with.
@@ -311,6 +312,8 @@ def resolve_config(
     zero-argument callable, or a :class:`~braidio.delivery.Delivery` / its name,
     read when called (not at import, so patch the env, not the function). Pass
     ``None`` to keep the bare :class:`~braidio.weave_config.WeaveConfig`.
+    ``warn=False`` silences the warning for a delivery that was not applied
+    (a quote that reports it itself).
     """
     import nw
 
@@ -331,7 +334,7 @@ def resolve_config(
     recorded = dict(nodes[0].body.get("config", {})) if nodes else {}
     kept = {key: recorded[key] for key in VOICE_KEYS if key in recorded}
     final = (resolved or WeaveConfig()).with_(**kept)
-    if delivery is not None and _voice_of(final) != _voice_of(resolved):
+    if warn and delivery is not None and _voice_of(final) != _voice_of(resolved):
         import warnings
 
         warnings.warn(

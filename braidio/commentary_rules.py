@@ -84,7 +84,9 @@ def render_models(fmt, delivery: Optional[str] = None) -> tuple:
     return narration.model_id, cast.model_id
 
 
-def graph_config(project, fmt, *, delivery: Optional[str] = None):
+def graph_config(
+    project, fmt, *, delivery: Optional[str] = None, warn: bool = True
+):
     """The weave config the GRAPH voices ``project`` with (a bare one when it has none).
 
     A project already voiced keeps its narration model and ignores a later ``delivery``.
@@ -97,6 +99,7 @@ def graph_config(project, fmt, *, delivery: Optional[str] = None):
             fmt,
             delivery=None if delivery is None else delivery_for(delivery),
             fallback_delivery=None,
+            warn=warn,
         )
         or braidio.WeaveConfig()
     )
@@ -111,23 +114,23 @@ def delivery_ignored_reason(model_id: str, delivery: str) -> str:
     )
 
 
-def voiced_estimate_models(project, fmt, delivery: Optional[str]):
-    """``(narration model_id, delivery_ignored_reason or None)`` for a project already
-    voiced, or ``None`` for one that is not (the one-shot models apply, braidio#276).
+def weave_estimate_model(
+    project, fmt, delivery: Optional[str], *, delivery_applies: bool = True
+) -> tuple:
+    """``(narration model_id, delivery_ignored_reason or None)`` a weave of ``project``
+    bills at, so a quote prices what the weave will (braidio#276).
 
-    A weave of a voiced project keeps the model it was first voiced with
-    (:func:`graph_config`), so a quote at the later delivery's model would differ
-    from what the weave bills.
+    A project already voiced keeps the model it was first voiced with
+    (:func:`graph_config`), and a weave that takes no ``delivery`` never applies one
+    (``delivery_applies=False``): either way a ``delivery`` that names another model
+    is reported as ignored, not priced.
     """
-    import nw
-
-    if not nw.annotations_at_tier(project.root, "narration-renders"):
-        return None
-    import warnings
-
-    with warnings.catch_warnings():  # resolve_config's warning is said in the quote
-        warnings.simplefilter("ignore", UserWarning)
-        model_id = graph_config(project, fmt, delivery=delivery).model_id
+    model_id = graph_config(
+        project,
+        fmt,
+        delivery=delivery if delivery_applies else None,
+        warn=False,  # the quote says it, in ``delivery_ignored_reason``
+    ).model_id
     ignored = delivery is not None and model_id != delivery_for(delivery).model_id
     return model_id, delivery_ignored_reason(model_id, delivery) if ignored else None
 

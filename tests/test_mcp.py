@@ -2742,3 +2742,27 @@ def test_design_sound_refusals_keep_their_wire_text(args, message):
     _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
     with pytest.raises(Exception, match=message):
         _call(server, "design_sound", {"project_id": "demo", **args})
+
+
+def test_estimate_cost_with_a_project_id_prices_what_that_weave_bills(distinct_rates):
+    """braidio#276: ``project_id`` makes the quote resolve the model as the weave will.
+    A fresh project takes the delivery (so the price is the delivery's, nothing
+    ignored); an unknown project is a clean refusal."""
+    from fastmcp.exceptions import ToolError
+
+    server = _local_server(ledger={})
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    free = _usd(server, _THOUSAND, delivery="v3-presenter")
+    out = _call(
+        server,
+        "estimate_cost",
+        {"script": _THOUSAND, "delivery": "v3-presenter", "project_id": "demo"},
+    ).structured_content
+    assert out["usd"] == pytest.approx(free)
+    assert "delivery_ignored_reason" not in out
+    with pytest.raises(ToolError):
+        _call(
+            server,
+            "estimate_cost",
+            {"script": _THOUSAND, "project_id": "no-such-project"},
+        )

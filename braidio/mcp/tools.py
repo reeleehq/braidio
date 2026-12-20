@@ -204,16 +204,29 @@ def estimate_cost(
     format_id: str | None = None,
     delivery: str | None = None,
     profile: str = DEFAULT_PROFILE.value,
+    project_id: str | None = None,
 ) -> dict:
     """Estimate the ElevenLabs cost of a production BEFORE paying for synthesis.
 
     ``script`` is a JSON script envelope (shape: see :func:`weave_project`). Only
     narration + dialogue text is billed. Pass the ``format_id`` and/or ``delivery``
     (it overrides the format's; default narration) and ``profile`` you will render
-    with. A re-weave keeps the model a project was first voiced with. Returns exact
-    character counts and an honest dollar estimate.
+    with. A re-weave keeps the model a project was first voiced with: pass the
+    ``project_id`` you will weave into to price at that model (a later ``delivery``
+    that names another is then reported in ``delivery_ignored_reason``, not priced).
+    Returns exact character counts and an honest dollar estimate.
     """
-    model_id, dialogue_model_id = _render_models(_format(format_id), delivery)
+    fmt = _format(format_id)
+    model_id, dialogue_model_id = _render_models(fmt, delivery)
+    ignored = None
+    if project_id is not None:
+        _require_nw("estimate_cost")
+        with _refused("estimate_cost: "):
+            model_id, ignored = rules.weave_estimate_model(
+                _workspace().open_project(project_id),
+                fmt,
+                delivery,
+            )
     roll = braidio.estimate_cost(
         script_from_json(script),
         model_id=model_id,
@@ -222,6 +235,8 @@ def estimate_cost(
     )
     out = to_json(roll)
     out["summary"] = roll.summary
+    if ignored is not None:
+        out["delivery_ignored_reason"] = ignored
     return out
 
 

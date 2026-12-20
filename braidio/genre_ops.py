@@ -125,10 +125,11 @@ def estimate_cost(
     model_id, dialogue_model_id = _render_models(fmt, delivery)
     ignored = None
     if project is not None:
-        # an already voiced project keeps its first model: quote what the weave bills
-        voiced = rules.voiced_estimate_models(project, fmt, delivery)
-        if voiced is not None:
-            model_id, ignored = voiced
+        # price what this project's weave bills: its graph model (a voiced project
+        # keeps its first), and the genre weave takes no delivery (braidio#276)
+        model_id, ignored = rules.weave_estimate_model(
+            project, fmt, delivery, delivery_applies=False
+        )
     roll = braidio.estimate_cost(
         _script(script),
         model_id=model_id,

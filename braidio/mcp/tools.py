@@ -208,13 +208,10 @@ def estimate_cost(
 ) -> dict:
     """Estimate the ElevenLabs cost of a production BEFORE paying for synthesis.
 
-    ``script`` is a JSON script envelope (shape: see :func:`weave_project`). Only
-    narration + dialogue text is billed. Pass the ``format_id`` and/or ``delivery``
-    (it overrides the format's; default narration) and ``profile`` you will render
-    with. A re-weave keeps the model a project was first voiced with: pass the
-    ``project_id`` you will weave into to price at that model (a later ``delivery``
-    that names another is then reported in ``delivery_ignored_reason``, not priced).
-    Returns exact character counts and an honest dollar estimate.
+    ``script`` is a JSON script envelope (see :func:`weave_project`). Only narration +
+    dialogue text is billed. Pass the ``format_id`` and/or ``delivery`` and ``profile``
+    you will render with. Pass ``project_id`` before a re-weave: a voiced project keeps
+    its first model, and a later ``delivery`` is reported in ``delivery_ignored_reason``.
     """
     fmt = _format(format_id)
     model_id, dialogue_model_id = _render_models(fmt, delivery)

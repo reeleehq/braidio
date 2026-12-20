@@ -84,7 +84,9 @@ def render_models(fmt, delivery: Optional[str] = None) -> tuple:
     return narration.model_id, cast.model_id
 
 
-def graph_config(project, fmt, *, delivery: Optional[str] = None):
+def graph_config(
+    project, fmt, *, delivery: Optional[str] = None, warn: bool = True
+):
     """The weave config the GRAPH voices ``project`` with (a bare one when it has none).
 
     A project already voiced keeps its narration model and ignores a later ``delivery``.
@@ -97,8 +99,54 @@ def graph_config(project, fmt, *, delivery: Optional[str] = None):
             fmt,
             delivery=None if delivery is None else delivery_for(delivery),
             fallback_delivery=None,
+            warn=warn,
         )
         or braidio.WeaveConfig()
+    )
+
+
+def delivery_ignored_reason(
+    model_id: str, delivery: str, *, delivery_applies: bool = True
+) -> str:
+    """Why a ``delivery`` was not applied: said by the weave result and by the quote,
+    one wording. A weave that takes no delivery says that, not "already voiced"."""
+    if not delivery_applies:
+        return (
+            f"this weave takes no delivery, so {delivery!r} was not applied; "
+            f"the project is priced at {model_id}"
+        )
+    return (
+        f"this project was already voiced with {model_id}; "
+        f"delivery {delivery!r} was not applied"
+    )
+
+
+def weave_estimate_model(
+    project, fmt, delivery: Optional[str], *, delivery_applies: bool = True
+) -> tuple:
+    """``(narration model_id, delivery_ignored_reason or None)`` a weave of ``project``
+    bills at, so a quote prices what the weave will (braidio#276).
+
+    A project already voiced keeps the model it was first voiced with
+    (:func:`graph_config`), and a weave that takes no ``delivery`` never applies one
+    (``delivery_applies=False``): either way a ``delivery`` that names another model
+    is reported as ignored, not priced.
+    """
+    model_id = graph_config(
+        project,
+        fmt,
+        delivery=delivery if delivery_applies else None,
+        warn=False,  # the quote says it, in ``delivery_ignored_reason``
+    ).model_id
+    # a weave that takes no delivery drops every one it is given (its voice settings
+    # too), so it is reported even when the model happens to match
+    ignored = delivery is not None and (
+        not delivery_applies or model_id != delivery_for(delivery).model_id
+    )
+    return model_id, (
+        delivery_ignored_reason(model_id, delivery, delivery_applies=delivery_applies)
+        if ignored
+        else None
     )
 
 

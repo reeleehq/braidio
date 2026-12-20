@@ -2742,3 +2742,55 @@ def test_design_sound_refusals_keep_their_wire_text(args, message):
     _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
     with pytest.raises(Exception, match=message):
         _call(server, "design_sound", {"project_id": "demo", **args})
+
+
+def test_estimate_cost_with_a_project_id_prices_what_that_weave_bills(distinct_rates):
+    """braidio#276: ``project_id`` makes the quote resolve the model as the weave will.
+    A fresh project takes the delivery (so the price is the delivery's, nothing
+    ignored); an unknown project is a clean refusal."""
+    from fastmcp.exceptions import ToolError
+
+    server = _local_server(ledger={})
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    free = _usd(server, _THOUSAND, delivery="v3-presenter")
+    out = _call(
+        server,
+        "estimate_cost",
+        {"script": _THOUSAND, "delivery": "v3-presenter", "project_id": "demo"},
+    ).structured_content
+    assert out["usd"] == pytest.approx(free)
+    assert "delivery_ignored_reason" not in out
+    with pytest.raises(ToolError):
+        _call(
+            server,
+            "estimate_cost",
+            {"script": _THOUSAND, "project_id": "no-such-project"},
+        )
+
+
+def test_estimate_cost_for_a_voiced_project_keeps_its_first_model(
+    monkeypatch, distinct_rates
+):
+    """braidio#276 on the MCP surface: a project first voiced at v3 is quoted at v3
+    for a later delivery=narration (v2), as its weave result says."""
+    server = _local_server(ledger={})
+    _call(server, "create_project", {"project_id": "demo", "title": "Demo"})
+    import nw
+
+    real = nw.annotations_at_tier
+
+    def tier(root, name):  # the project reads as first voiced at the v3 model
+        if name == "narration-renders":
+            return [object()]
+        if name == "weave-configs":
+            return [type("N", (), {"body": {"config": {"model_id": _V3}}})()]
+        return real(root, name)
+
+    monkeypatch.setattr(nw, "annotations_at_tier", tier)
+    out = _call(
+        server,
+        "estimate_cost",
+        {"script": _THOUSAND, "delivery": "narration", "project_id": "demo"},
+    ).structured_content
+    assert out["usd"] == pytest.approx(_usd(server, _THOUSAND, delivery="v3-presenter"))
+    assert _V3 in out["delivery_ignored_reason"]

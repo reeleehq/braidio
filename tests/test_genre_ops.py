@@ -10,6 +10,7 @@ from __future__ import annotations
 import subprocess
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -214,3 +215,69 @@ def test_importing_the_ops_pulls_no_mcp_layer():
     )
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def _real_weave_setup(monkeypatch):
+    """Distinct per-model rates and a fake synth, so a real weave bills a known amount."""
+    from braidio.cost import MODEL_USD_PER_1K_CHARS
+
+    monkeypatch.setitem(MODEL_USD_PER_1K_CHARS, "eleven_multilingual_v2", 0.11)
+    monkeypatch.setitem(MODEL_USD_PER_1K_CHARS, "eleven_v3", 0.33)
+
+    def _write(out):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"x")
+        return out
+
+    def narrate(text, out, *, return_cache_status=False, **kw):
+        out = _write(Path(out))
+        return (out, False) if return_cache_status else out
+
+    monkeypatch.setattr(braidio, "narrate", narrate)
+    monkeypatch.setattr(braidio, "weave_timeline", lambda items, out, **kw: _write(Path(out)))
+    monkeypatch.setattr(braidio, "duration_s", lambda path: 3.0)
+
+
+_THOUSAND_CHARS = {
+    "title": "t",
+    "id_slug": "01",
+    "beats": [{"type": "narration", "text": "a" * 1000}],
+}
+
+
+def test_estimate_on_a_voiced_project_equals_the_weaves_quote(project, monkeypatch):
+    """braidio#276: a project first voiced at one model keeps it; the estimate is priced
+    there and names the ignored delivery, as the weave op's own quote does."""
+    _real_weave_setup(monkeypatch)
+    from braidio.jsonio import script_from_json
+
+    braidio.weave_project(
+        project,
+        script_from_json(_THOUSAND_CHARS),
+        delivery=braidio.DELIVERIES["v3-presenter"],
+        fallback_delivery=None,
+    )
+    est = genre_ops.estimate_cost(
+        project, script=_THOUSAND_CHARS, delivery="narration"
+    )
+    assert est["usd"] == pytest.approx(0.33)  # kept v3, not the delivery's v2
+    assert "eleven_v3" in est["delivery_ignored_reason"]
+    # the re-weave reuses every take (so bills 0); its quote prices the whole script
+    billed = genre_ops.weave_project(project, script=_THOUSAND_CHARS, api_key=None)
+    assert est["usd"] == pytest.approx(billed["cost_usd"])
+    # no delivery asked: nothing was ignored, same price
+    plain = genre_ops.estimate_cost(project, script=_THOUSAND_CHARS)
+    assert plain["usd"] == pytest.approx(0.33) and "delivery_ignored_reason" not in plain
+
+
+def test_estimate_on_an_unvoiced_project_matches_the_genre_weave(project, monkeypatch):
+    """The genre weave takes no delivery, so a delivery is reported, never priced."""
+    _real_weave_setup(monkeypatch)
+    est = genre_ops.estimate_cost(
+        project, script=_THOUSAND_CHARS, format_id="solo_explainer", delivery="narration"
+    )
+    billed = genre_ops.weave_project(
+        project, script=_THOUSAND_CHARS, format_id="solo_explainer", api_key=None
+    )
+    assert est["usd"] == pytest.approx(billed["cost_usd_actual"])
+    assert "takes no delivery" in est["delivery_ignored_reason"]

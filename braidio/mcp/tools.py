@@ -204,16 +204,26 @@ def estimate_cost(
     format_id: str | None = None,
     delivery: str | None = None,
     profile: str = DEFAULT_PROFILE.value,
+    project_id: str | None = None,
 ) -> dict:
     """Estimate the ElevenLabs cost of a production BEFORE paying for synthesis.
 
-    ``script`` is a JSON script envelope (shape: see :func:`weave_project`). Only
-    narration + dialogue text is billed. Pass the ``format_id`` and/or ``delivery``
-    (it overrides the format's; default narration) and ``profile`` you will render
-    with. A re-weave keeps the model a project was first voiced with. Returns exact
-    character counts and an honest dollar estimate.
+    ``script`` is a JSON script envelope (see :func:`weave_project`). Only narration +
+    dialogue text is billed. Pass the ``format_id`` and/or ``delivery`` and ``profile``
+    you will render with. Pass ``project_id`` before a re-weave: a voiced project keeps
+    its first model, and a later ``delivery`` is reported in ``delivery_ignored_reason``.
     """
-    model_id, dialogue_model_id = _render_models(_format(format_id), delivery)
+    fmt = _format(format_id)
+    model_id, dialogue_model_id = _render_models(fmt, delivery)
+    ignored = None
+    if project_id:  # "" is what some clients send for "none"
+        _require_nw("estimate_cost")
+        with _refused("estimate_cost: "):
+            model_id, ignored = rules.weave_estimate_model(
+                _workspace().open_project(project_id),
+                fmt,
+                delivery,
+            )
     roll = braidio.estimate_cost(
         script_from_json(script),
         model_id=model_id,
@@ -222,6 +232,8 @@ def estimate_cost(
     )
     out = to_json(roll)
     out["summary"] = roll.summary
+    if ignored is not None:
+        out["delivery_ignored_reason"] = ignored
     return out
 
 
@@ -1131,9 +1143,8 @@ def _weave_result(
         "sting_ignored_reason": sting_ignored_reason,
         **(
             {
-                "delivery_ignored_reason": (
-                    f"this project was already voiced with {config.model_id}; "
-                    f"delivery {delivery!r} was not applied"
+                "delivery_ignored_reason": rules.delivery_ignored_reason(
+                    config.model_id, delivery
                 )
             }
             if delivery_ignored

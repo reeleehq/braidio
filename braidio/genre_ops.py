@@ -116,12 +116,23 @@ def estimate_cost(
 ) -> dict:
     """Estimate the ElevenLabs cost of a script BEFORE paying for synthesis.
 
-    Pass the ``format_id`` and/or ``delivery`` (a delivery overrides the format's;
-    default narration) and ``profile`` you will render with. Characters are exact; dollars are a rate estimate.
+    Priced at what this project's weave bills: the model the project is voiced with
+    (a voiced project keeps its first), and the ``format_id``'s cast. This weave
+    takes no ``delivery``: one passed is reported in ``delivery_ignored_reason``,
+    never priced. ``profile`` is the rights profile you will render with. Characters
+    are exact; dollars are a rate estimate.
     """
     import braidio
 
-    model_id, dialogue_model_id = _render_models(_format(format_id), delivery)
+    fmt = _format(format_id)
+    model_id, dialogue_model_id = _render_models(fmt, delivery)
+    ignored = None
+    if project is not None:
+        # price what this project's weave bills: its graph model (a voiced project
+        # keeps its first), and the genre weave takes no delivery (braidio#276)
+        model_id, ignored = rules.weave_estimate_model(
+            project, fmt, delivery, delivery_applies=False
+        )
     roll = braidio.estimate_cost(
         _script(script),
         model_id=model_id,
@@ -130,6 +141,8 @@ def estimate_cost(
     )
     out = to_json(roll)
     out["summary"] = roll.summary
+    if ignored is not None:
+        out["delivery_ignored_reason"] = ignored
     return out
 
 

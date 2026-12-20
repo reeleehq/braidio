@@ -2,7 +2,6 @@
 
 > Weave narration with extracted media segments into audiovisual productions
 
-
 ## Pages in this subsection
 
 - [braidio](braidio.html.md): braidio — weave narration with extracted media segments into productions.
@@ -10,25 +9,25 @@
 - [braidio.captions](braidio.captions.html.md): Subtitles for a rendered production, built from the script it was rendered from.
 - [braidio.commentary_rules](braidio.commentary_rules.html.md): The rules a commentary production’s spend runs by: one copy, two surfaces.
 - [braidio.compose](braidio.compose.html.md): Config-driven narration composition (#20) — the reusable entrypoint.
-- [braidio.conversation](braidio.conversation.html.md): Conversational register: render an exchange as people &#42;talking to each other&#42;.
+- [braidio.conversation](braidio.conversation.html.md): Conversational register: render an exchange as people talking to each other.
 - [braidio.cost](braidio.cost.html.md): Cost model for braidio’s paid operations (ElevenLabs TTS).
 - [braidio.defaults](braidio.defaults.html.md): User-overridable, persisted defaults for how braidio renders a voice.
-- [braidio.delivery](braidio.delivery.html.md): Narration &#42;delivery&#42; presets — model + voice settings (issue #10, expressiveness).
+- [braidio.delivery](braidio.delivery.html.md): Narration delivery presets — model + voice settings (issue #10, expressiveness).
 - [braidio.dialogue_lines](braidio.dialogue_lines.html.md): Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.
-- [braidio.formats](braidio.formats.html.md): Ready-made &#42;&#42;format templates&#42;&#42; — high-quality presets under standard names.
+- [braidio.formats](braidio.formats.html.md): Ready-made format templates — high-quality presets under standard names.
 - [braidio.jsonio](braidio.jsonio.html.md): JSON (de)serialization helpers for braidio’s wire surfaces (MCP tools, genre ops).
 - [braidio.kinds](braidio.kinds.html.md): Production kinds braidio defines. Pure (no optional deps).
 - [braidio.leveling](braidio.leveling.html.md): Level one spoken part to a loudness target with a single measured gain.
 - [braidio.markdown_script](braidio.markdown_script.html.md): Markdown → narration beats, for reading a written document aloud.
 - [braidio.multivoice](braidio.multivoice.html.md): Multi-voice narration: cycle a pool of voices across segments (issue #10).
 - [braidio.music](braidio.music.html.md): Music bed — an instrumental underscore laid under the whole production, ducked.
-- [braidio.pacing](braidio.pacing.html.md): Intra-beat narration pacing — how one narration beat becomes spoken &#42;turns&#42;.
+- [braidio.pacing](braidio.pacing.html.md): Intra-beat narration pacing — how one narration beat becomes spoken turns.
 - [braidio.relevance](braidio.relevance.html.md): How well a still relates to the words spoken over it — the scorer seam.
-- [braidio.render](braidio.render.html.md): Render a &#96;Script&#96; into an audio file.
+- [braidio.render](braidio.render.html.md): Render a Script into an audio file.
 - [braidio.rights](braidio.rights.html.md): Render profiles: enforce personal-vs-published rights as data.
 - [braidio.script](braidio.script.html.md): Composition model — the ordered beats a render walks.
 - [braidio.sound_design](braidio.sound_design.html.md): Sound design for a rendered production: foley chooses and places the effects (braidio#161).
-- [braidio.sources](braidio.sources.html.md): Segment sources: resolve a &#42;reference&#42; to a cuttable &#96;&#91;start, end&#93;&#96; window.
+- [braidio.sources](braidio.sources.html.md): Segment sources: resolve a reference to a cuttable &#91;start, end&#93; window.
 - [braidio.structure](braidio.structure.html.md): Structural music — stings at scene breaks, fade-to-spotlight on exhibits.
 - [braidio.style](braidio.style.html.md): Style audit — flag the recycled rhetorical tics in commentary text.
 - [braidio.testing](braidio.testing.html.md): Test helpers for hosts that build on braidio, importable without pytest (braidio#229).

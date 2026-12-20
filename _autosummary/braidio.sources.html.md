@@ -42,7 +42,7 @@ Hamilton pilot; new code should prefer the [`SegmentSource`](#braidio.sources.Se
 | [`TimedLine`](#braidio.sources.TimedLine)(index, start_s, end_s, text)             | A source line with a `[start_s, end_s)` window (end may be None = tail).                                           |
 | [`TimedLineSegmentSource`](#braidio.sources.TimedLineSegmentSource)(\*, lines, asset_path)      | A [`SegmentSource`](#braidio.sources.SegmentSource) over time-aligned lines + one source asset.       |
 
-### *class* braidio.sources.NamespacedSegmentSource(sources, , sep=':', default=None)
+### *class* braidio.sources.NamespacedSegmentSource(sources, `*`, sep=':', default=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -168,7 +168,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A source line with a `[start_s, end_s)` window (end may be None = tail).
 
-### *class* braidio.sources.TimedLineSegmentSource(, lines, asset_path, song_end_s=None, min_score=0.5)
+### *class* braidio.sources.TimedLineSegmentSource(`*`, lines, asset_path, song_end_s=None, min_score=0.5)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -184,7 +184,7 @@ Resolve `reference` to a segment, or `None` when it names nothing known.
 * **Return type:**
   [`ResolvedSegment`](#braidio.sources.ResolvedSegment) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### braidio.sources.cut_quote(audio_path, lines, quote, out_path, , pad_pre_s=0.15, pad_post_s=0.35, fade_s=0.04, min_score=0.5, song_end_s=None)
+### braidio.sources.cut_quote(audio_path, lines, quote, out_path, `*`, pad_pre_s=0.15, pad_post_s=0.35, fade_s=0.04, min_score=0.5, song_end_s=None)
 
 Resolve `quote` → segment and cut it from `audio_path` (pad + fades).
 
@@ -195,7 +195,7 @@ should prefer a [`SegmentSource`](#braidio.sources.SegmentSource) + [`braidio.we
 * **Return type:**
   [`Segment`](#braidio.sources.Segment)
 
-### braidio.sources.find_segment(lines, quote, , max_span=12, min_score=0.5, song_end_s=None)
+### braidio.sources.find_segment(lines, quote, `*`, max_span=12, min_score=0.5, song_end_s=None)
 
 Best contiguous run of timed lines matching `quote`, or `None`.
 

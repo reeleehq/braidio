@@ -37,14 +37,14 @@ down-to-earth, M) — snappier than the “relaxed” voices. `stability=0.45`
 is the research sweet spot for a lively but coherent read (never 1.0/Robust,
 which mutes v3 tags; ~0.1 is too unstable). See braidio#1 + the pacing doc.
 
-### braidio.conversation.concat_with_gaps(parts, out, , gap_s, sample_rate=44100)
+### braidio.conversation.concat_with_gaps(parts, out, `*`, gap_s, sample_rate=44100)
 
 Concatenate audio parts with `gap_s` seconds of silence between them.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.conversation.render_dialogue(turns, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), , api_key=None, out_path, output_format='mp3_44100_128', seed=None, cache=True, refresh=False, tighten_gaps_s=0.6, return_cache_status=False)
+### braidio.conversation.render_dialogue(turns, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), `*`, api_key=None, out_path, output_format='mp3_44100_128', seed=None, cache=True, refresh=False, tighten_gaps_s=0.6, return_cache_status=False)
 
 One-pass render of `turns` (`[(role, text), …]`) via Text-to-Dialogue.
 
@@ -67,7 +67,7 @@ cost (braidio#8). Default `False` keeps the `Path` return.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
-### braidio.conversation.render_turns_sequential(turns, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), , api_key=None, out_path, work_dir='data/tts/conversation', voice_settings=None, gap_s=0.25, narrate_fn=None)
+### braidio.conversation.render_turns_sequential(turns, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), `*`, api_key=None, out_path, work_dir='data/tts/conversation', voice_settings=None, gap_s=0.25, narrate_fn=None)
 
 Per-line baseline: synthesize each turn alone (its role’s voice) and
 concatenate with `gap_s` gaps. Prosody is NOT shared across turns — this is

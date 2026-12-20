@@ -33,7 +33,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 All editing choices for a narration+segment weave. Frozen + serializable.
 
-#### cast_voice(ordinal, , override=None)
+#### cast_voice(ordinal, `*`, override=None)
 
 The voice beat `ordinal` speaks with: `override`, else the
 production’s `narration_voice`, else the pool pick.
@@ -104,7 +104,7 @@ Return a copy with fields overridden (e.g. `cfg.with_(min_turn=1)`).
 * **Return type:**
   [`WeaveConfig`](#braidio.weave_config.WeaveConfig)
 
-### braidio.weave_config.pick_voice(voices, , seed, ordinal)
+### braidio.weave_config.pick_voice(voices, `*`, seed, ordinal)
 
 Deterministic pool pick for beat `ordinal` (`seed` rotates the pool).
 

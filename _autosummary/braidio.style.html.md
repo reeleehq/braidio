@@ -51,7 +51,7 @@ Tags per 100 words. Below the floor a v3 read goes flat; above the ceiling it
 starts performing every clause and reads as camp. Derived from the measured
 table above plus the “kitsch” complaint on a real episode.
 
-### braidio.style.audio_tag_rate(text, , per=100)
+### braidio.style.audio_tag_rate(text, `*`, per=100)
 
 Inline audio tags per `per` words — the expressiveness dial.
 
@@ -87,7 +87,7 @@ Return every [`Finding`](#braidio.style.Finding) in `text`, in document order.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](#braidio.style.Finding)]
 
-### braidio.style.platitude_rate(text, , per=1000)
+### braidio.style.platitude_rate(text, `*`, per=1000)
 
 Flagged hits per `per` words (default 1000). 0.0 for empty text.
 

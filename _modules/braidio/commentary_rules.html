@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=8584dea9"></script>
+    <script src="../../_static/documentation_options.js?v=b27c54c3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.161" />
+  <meta name="docsearch:version" content="0.0.162" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -818,7 +818,7 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="graph_config">
 <a class="viewcode-back" href="../../_autosummary/braidio.commentary_rules.html#braidio.commentary_rules.graph_config">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">graph_config</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">delivery</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">graph_config</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">delivery</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">warn</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The weave config the GRAPH voices ``project`` with (a bare one when it has none).</span>
 
 <span class="sd">    A project already voiced keeps its narration model and ignores a later ``delivery``.</span>
@@ -831,8 +831,60 @@ window.runMermaid = runMermaid;</script>
             <span class="n">fmt</span><span class="p">,</span>
             <span class="n">delivery</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">delivery</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">delivery_for</span><span class="p">(</span><span class="n">delivery</span><span class="p">),</span>
             <span class="n">fallback_delivery</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">warn</span><span class="o">=</span><span class="n">warn</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="ow">or</span> <span class="n">braidio</span><span class="o">.</span><span class="n">WeaveConfig</span><span class="p">()</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="delivery_ignored_reason">
+<a class="viewcode-back" href="../../_autosummary/braidio.commentary_rules.html#braidio.commentary_rules.delivery_ignored_reason">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">delivery_ignored_reason</span><span class="p">(</span>
+    <span class="n">model_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">delivery</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">delivery_applies</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Why a ``delivery`` was not applied: said by the weave result and by the quote,</span>
+<span class="sd">    one wording. A weave that takes no delivery says that, not "already voiced"."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">delivery_applies</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"this weave takes no delivery, so </span><span class="si">{</span><span class="n">delivery</span><span class="si">!r}</span><span class="s2"> was not applied; "</span>
+            <span class="sa">f</span><span class="s2">"the project is priced at </span><span class="si">{</span><span class="n">model_id</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"this project was already voiced with </span><span class="si">{</span><span class="n">model_id</span><span class="si">}</span><span class="s2">; "</span>
+        <span class="sa">f</span><span class="s2">"delivery </span><span class="si">{</span><span class="n">delivery</span><span class="si">!r}</span><span class="s2"> was not applied"</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="weave_estimate_model">
+<a class="viewcode-back" href="../../_autosummary/braidio.commentary_rules.html#braidio.commentary_rules.weave_estimate_model">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">weave_estimate_model</span><span class="p">(</span>
+    <span class="n">project</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">delivery</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">delivery_applies</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``(narration model_id, delivery_ignored_reason or None)`` a weave of ``project``</span>
+<span class="sd">    bills at, so a quote prices what the weave will (braidio#276).</span>
+
+<span class="sd">    A project already voiced keeps the model it was first voiced with</span>
+<span class="sd">    (:func:`graph_config`), and a weave that takes no ``delivery`` never applies one</span>
+<span class="sd">    (``delivery_applies=False``): either way a ``delivery`` that names another model</span>
+<span class="sd">    is reported as ignored, not priced.</span>
+<span class="sd">    """</span>
+    <span class="n">model_id</span> <span class="o">=</span> <span class="n">graph_config</span><span class="p">(</span>
+        <span class="n">project</span><span class="p">,</span>
+        <span class="n">fmt</span><span class="p">,</span>
+        <span class="n">delivery</span><span class="o">=</span><span class="n">delivery</span> <span class="k">if</span> <span class="n">delivery_applies</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">warn</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># the quote says it, in ``delivery_ignored_reason``</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">model_id</span>
+    <span class="c1"># a weave that takes no delivery drops every one it is given (its voice settings</span>
+    <span class="c1"># too), so it is reported even when the model happens to match</span>
+    <span class="n">ignored</span> <span class="o">=</span> <span class="n">delivery</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">delivery_applies</span> <span class="ow">or</span> <span class="n">model_id</span> <span class="o">!=</span> <span class="n">delivery_for</span><span class="p">(</span><span class="n">delivery</span><span class="p">)</span><span class="o">.</span><span class="n">model_id</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">model_id</span><span class="p">,</span> <span class="p">(</span>
+        <span class="n">delivery_ignored_reason</span><span class="p">(</span><span class="n">model_id</span><span class="p">,</span> <span class="n">delivery</span><span class="p">,</span> <span class="n">delivery_applies</span><span class="o">=</span><span class="n">delivery_applies</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ignored</span>
+        <span class="k">else</span> <span class="kc">None</span>
     <span class="p">)</span></div>
 
 

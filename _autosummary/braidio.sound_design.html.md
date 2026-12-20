@@ -137,7 +137,7 @@ only commercially-licensed sounds; a personal one also non-commercial.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### missing_dependencies(, writes_mix=True)
+#### missing_dependencies(`*`, writes_mix=True)
 
 What this design needs and this environment lacks, by import name:
 `foley` unless a `designer` replaces it, and, when braidio writes
@@ -148,7 +148,7 @@ missing extra fails at the door rather than after every voice is billed.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### require(, writes_mix=True)
+#### require(`*`, writes_mix=True)
 
 Raise `ModuleNotFoundError` naming the extra when
 [`missing_dependencies()`](#braidio.sound_design.SoundDesign.missing_dependencies) is not empty.
@@ -196,7 +196,7 @@ stem laid back under the design needs to keep the episode’s balance
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### braidio.sound_design.master_levels(master, , default_lufs=-16.0, default_peak=-1.0)
+### braidio.sound_design.master_levels(master, `*`, default_lufs=-16.0, default_peak=-1.0)
 
 `(target LUFS, true-peak ceiling dBTP)` of a designer’s delivery profile
 (`"podcast"`, `"streaming"`… or a foley `MasterProfile`), for a mix
@@ -208,7 +208,7 @@ the defaults (the render’s own level).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### braidio.sound_design.score_mix(audio, spans, , design, profile, out_path)
+### braidio.sound_design.score_mix(audio, spans, `*`, design, profile, out_path)
 
 Sound-design the mix at `audio` and write the result to `out_path`.
 

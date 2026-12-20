@@ -15,6 +15,7 @@ braidio.commentary\_rules
    .. autosummary::
    
       delivery_for
+      delivery_ignored_reason
       format_for
       graph_config
       graph_models
@@ -25,6 +26,7 @@ braidio.commentary\_rules
       sound_design_for
       sound_design_result
       spend_cap
+      weave_estimate_model
       weave_spend
    
    .. rubric:: Exceptions

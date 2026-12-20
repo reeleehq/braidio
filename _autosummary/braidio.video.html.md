@@ -99,7 +99,7 @@ caller assigning pictures can see what is being said over each span.
 
 Length in seconds (`end - start`).
 
-### braidio.video.assign_stills(spans, stills, , zoom=1.18)
+### braidio.video.assign_stills(spans, stills, `*`, zoom=1.18)
 
 Attach stills to `spans`, cycling so none repeats back-to-back.
 
@@ -122,7 +122,7 @@ are interchangeable texture.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Panel`](#braidio.video.Panel)]
 
-### braidio.video.concat_argv(listing, , audio_path, out_path, total_frames, fps=30, ffmpeg='ffmpeg', crf=18)
+### braidio.video.concat_argv(listing, `*`, audio_path, out_path, total_frames, fps=30, ffmpeg='ffmpeg', crf=18)
 
 Join the pieces a concat `listing` names, under `audio_path`, as the delivered mp4.
 
@@ -149,7 +149,7 @@ Returns `prepare(src, dst_ignored, *, size=size) -> Path`: `dst_ignored` is
 there only to fit `render_video`’s `prepare` signature; a caller of its own
 passes `None`. The bytes are hashed once, here, and the digest handed on.
 
-### braidio.video.credits_card(lines, dst, , heading='Credits', footer='', size=(1920, 1080))
+### braidio.video.credits_card(lines, dst, `*`, heading='Credits', footer='', size=(1920, 1080))
 
 Render an end card listing `lines`, **fitted** so none is lost.
 
@@ -171,7 +171,7 @@ fix it. Pass a bigger `size` or split across two cards.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.video.frame_counts(panels, , fps)
+### braidio.video.frame_counts(panels, `*`, fps)
 
 Frames per panel, rounded on the ABSOLUTE timeline so they never drift.
 
@@ -195,7 +195,7 @@ Which `braidio[video]` dependencies are absent (empty when ready).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.video.plan_spans(timeline, , min_panel_s=5.0, max_panel_s=9.0)
+### braidio.video.plan_spans(timeline, `*`, min_panel_s=5.0, max_panel_s=9.0)
 
 Cut `timeline` into contiguous spans of roughly one still each.
 
@@ -234,7 +234,7 @@ A short beat does not become its own panel:
 1
 ```
 
-### braidio.video.prepare_still(src, dst, , size=(1920, 1080), refresh=False, key=None)
+### braidio.video.prepare_still(src, dst, `*`, size=(1920, 1080), refresh=False, key=None)
 
 Composite `src` onto a blurred fill of itself at exactly `size`.
 
@@ -268,7 +268,7 @@ False
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.video.render_video(panels, , audio_path, out_path, size=(1920, 1080), fps=30, workdir=None, prepare=None, path_for=None, runner=None, footage_duration=None, \*\*write_kwargs)
+### braidio.video.render_video(panels, `*`, audio_path, out_path, size=(1920, 1080), fps=30, workdir=None, prepare=None, path_for=None, runner=None, footage_duration=None, \*\*write_kwargs)
 
 Render `panels` as one film and mux `audio_path` under it.
 
@@ -331,7 +331,7 @@ otherwise cache the truncation under its content key for good.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.video.segment_argv(source, in_s, frames, , out_path, size=(1920, 1080), fps=30, ffmpeg='ffmpeg')
+### braidio.video.segment_argv(source, in_s, frames, `*`, out_path, size=(1920, 1080), fps=30, ffmpeg='ffmpeg')
 
 One cut: exactly `frames` frames of `source` from `in_s`, as a piece.
 

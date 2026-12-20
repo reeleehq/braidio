@@ -115,7 +115,7 @@ Name the boundary implied by `text`’s trailing punctuation.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.pacing.plan_turns(text, , unit='sentence', min_turn=1, max_turn=3, seed=7, gap_s=0.0, speed_base=1.0, speed_jitter=0.0, gap_scale_cap_s=3.0)
+### braidio.pacing.plan_turns(text, `*`, unit='sentence', min_turn=1, max_turn=3, seed=7, gap_s=0.0, speed_base=1.0, speed_jitter=0.0, gap_scale_cap_s=3.0)
 
 Plan how to speak one narration beat. Pure and deterministic in `seed`.
 
@@ -164,7 +164,7 @@ Split `text` on blank lines, collapsing runs of spaces within each.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.pacing.split_units(text, , unit='sentence')
+### braidio.pacing.split_units(text, `*`, unit='sentence')
 
 Cut `text` into `unit`-sized pieces, grouped by paragraph.
 

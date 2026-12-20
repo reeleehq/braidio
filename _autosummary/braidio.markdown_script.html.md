@@ -65,7 +65,7 @@ A beat whose text changed by more than audio tags.
 beats (segments, dialogue, scene breaks) differ, with their counts as
 `before`/`after`.
 
-### braidio.markdown_script.script_from_markdown(md, , voice=None, title=None, id_slug=None, gaps=mappingproxy({'title': 0.0, 'heading': 1.3, 'para': 0.35, 'list_item': 0.2, 'quote': 0.5, 'footnote': 1.0}), respell=None, footnotes='end', footnote_lead_in='A footnote.', images='drop')
+### braidio.markdown_script.script_from_markdown(md, `*`, voice=None, title=None, id_slug=None, gaps=mappingproxy({'title': 0.0, 'heading': 1.3, 'para': 0.35, 'list_item': 0.2, 'quote': 0.5, 'footnote': 1.0}), respell=None, footnotes='end', footnote_lead_in='A footnote.', images='drop')
 
 Turn a markdown document into a `Script` of narration beats.
 

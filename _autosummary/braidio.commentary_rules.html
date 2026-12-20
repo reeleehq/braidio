@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=8584dea9"></script>
+    <script src="../_static/documentation_options.js?v=b27c54c3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.161" />
+  <meta name="docsearch:version" content="0.0.162" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -446,35 +446,41 @@ A refusal’s text is what both surfaces show a caller, so a tool pins it in its
 <tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.delivery_for" title="braidio.commentary_rules.delivery_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delivery_for</span></code></a>(name)</p></td>
 <td><p>The <a class="reference internal" href="braidio.html#braidio.Delivery" title="braidio.Delivery"><code class="xref py py-class docutils literal notranslate"><span class="pre">braidio.Delivery</span></code></a> a delivery/register preset <code class="docutils literal notranslate"><span class="pre">name</span></code> resolves to.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.format_for" title="braidio.commentary_rules.format_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_for</span></code></a>(format_id)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.delivery_ignored_reason" title="braidio.commentary_rules.delivery_ignored_reason"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delivery_ignored_reason</span></code></a>(model_id, delivery, *)</p></td>
+<td><p>Why a <code class="docutils literal notranslate"><span class="pre">delivery</span></code> was not applied: said by the weave result and by the quote, one wording.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.format_for" title="braidio.commentary_rules.format_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_for</span></code></a>(format_id)</p></td>
 <td><p>The <a class="reference internal" href="braidio.formats.html#braidio.formats.Format" title="braidio.formats.Format"><code class="xref py py-class docutils literal notranslate"><span class="pre">Format</span></code></a> for <code class="docutils literal notranslate"><span class="pre">format_id</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> = none).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.graph_config" title="braidio.commentary_rules.graph_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_config</span></code></a>(project, fmt, *[, delivery])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.graph_config" title="braidio.commentary_rules.graph_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_config</span></code></a>(project, fmt, *[, delivery, warn])</p></td>
 <td><p>The weave config the GRAPH voices <code class="docutils literal notranslate"><span class="pre">project</span></code> with (a bare one when it has none).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.graph_models" title="braidio.commentary_rules.graph_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_models</span></code></a>(project, fmt)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.graph_models" title="braidio.commentary_rules.graph_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_models</span></code></a>(project, fmt)</p></td>
 <td><p>The models the GRAPH voices with: the project's weave config, the format's cast.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.price_beats" title="braidio.commentary_rules.price_beats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">price_beats</span></code></a>(scr, profile, *, model_id, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.price_beats" title="braidio.commentary_rules.price_beats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">price_beats</span></code></a>(scr, profile, *, model_id, ...)</p></td>
 <td><p>The estimate of the beats that WILL render under <code class="docutils literal notranslate"><span class="pre">profile</span></code> (a rate estimate).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.profile_for" title="braidio.commentary_rules.profile_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">profile_for</span></code></a>(profile)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.profile_for" title="braidio.commentary_rules.profile_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">profile_for</span></code></a>(profile)</p></td>
 <td><p>The <a class="reference internal" href="braidio.rights.html#braidio.rights.Profile" title="braidio.rights.Profile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Profile</span></code></a> for <code class="docutils literal notranslate"><span class="pre">profile</span></code>, or a refusal naming the choices.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.render_models" title="braidio.commentary_rules.render_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render_models</span></code></a>(fmt[, delivery])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.render_models" title="braidio.commentary_rules.render_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render_models</span></code></a>(fmt[, delivery])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(narration</span> <span class="pre">model_id,</span> <span class="pre">dialogue</span> <span class="pre">model_id)</span></code> a one-shot render voices with.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.run_sound_design" title="braidio.commentary_rules.run_sound_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_sound_design</span></code></a>(project, design, *, cap)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.run_sound_design" title="braidio.commentary_rules.run_sound_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_sound_design</span></code></a>(project, design, *, cap)</p></td>
 <td><p>Design the project's sound; a failure carries the spend bound for the ledger.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.sound_design_for" title="braidio.commentary_rules.sound_design_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_design_for</span></code></a>(*, cap, allow_generate, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.sound_design_for" title="braidio.commentary_rules.sound_design_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_design_for</span></code></a>(*, cap, allow_generate, ...)</p></td>
 <td><p>The <a class="reference internal" href="braidio.sound_design.html#braidio.sound_design.SoundDesign" title="braidio.sound_design.SoundDesign"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundDesign</span></code></a> a capped call asks for.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.sound_design_result" title="braidio.commentary_rules.sound_design_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_design_result</span></code></a>(receipt, design, *, cap)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.sound_design_result" title="braidio.commentary_rules.sound_design_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sound_design_result</span></code></a>(receipt, design, *, cap)</p></td>
 <td><p>The surface-independent result of a sound design.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.spend_cap" title="braidio.commentary_rules.spend_cap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spend_cap</span></code></a>(max_usd)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.spend_cap" title="braidio.commentary_rules.spend_cap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spend_cap</span></code></a>(max_usd)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">max_usd</span></code> as a finite positive float within <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_DESIGN_USD</span></code> (mandatory).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.commentary_rules.weave_estimate_model" title="braidio.commentary_rules.weave_estimate_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weave_estimate_model</span></code></a>(project, fmt, delivery, *)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(narration</span> <span class="pre">model_id,</span> <span class="pre">delivery_ignored_reason</span> <span class="pre">or</span> <span class="pre">None)</span></code> a weave of <code class="docutils literal notranslate"><span class="pre">project</span></code> bills at, so a quote prices what the weave will (braidio#276).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#braidio.commentary_rules.weave_spend" title="braidio.commentary_rules.weave_spend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weave_spend</span></code></a>(receipt)</p></td>
 <td><p>What a weave actually synthesized, for the spend ledger (braidio#159).</p></td>
@@ -513,6 +519,18 @@ A refusal’s text is what both surfaces show a caller, so a tool pins it in its
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.delivery_ignored_reason">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">delivery_ignored_reason</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery_applies</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#delivery_ignored_reason"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.delivery_ignored_reason" title="Link to this definition">#</a></dt>
+<dd><p>Why a <code class="docutils literal notranslate"><span class="pre">delivery</span></code> was not applied: said by the weave result and by the quote,
+one wording. A weave that takes no delivery says that, not “already voiced”.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidio.commentary_rules.format_for">
 <span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">format_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">format_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#format_for"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.format_for" title="Link to this definition">#</a></dt>
 <dd><p>The <a class="reference internal" href="braidio.formats.html#braidio.formats.Format" title="braidio.formats.Format"><code class="xref py py-class docutils literal notranslate"><span class="pre">Format</span></code></a> for <code class="docutils literal notranslate"><span class="pre">format_id</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> = none).</p>
@@ -522,7 +540,7 @@ A refusal’s text is what both surfaces show a caller, so a tool pins it in its
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidio.commentary_rules.graph_config">
-<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">graph_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#graph_config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.graph_config" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">graph_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#graph_config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.graph_config" title="Link to this definition">#</a></dt>
 <dd><p>The weave config the GRAPH voices <code class="docutils literal notranslate"><span class="pre">project</span></code> with (a bare one when it has none).</p>
 <p>A project already voiced keeps its narration model and ignores a later <code class="docutils literal notranslate"><span class="pre">delivery</span></code>.</p>
 <dl class="field-list simple">
@@ -622,6 +640,22 @@ reports <code class="docutils literal notranslate"><span class="pre">cost_usd_ac
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidio.commentary_rules.weave_estimate_model">
+<span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">weave_estimate_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">delivery_applies</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#weave_estimate_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.weave_estimate_model" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(narration</span> <span class="pre">model_id,</span> <span class="pre">delivery_ignored_reason</span> <span class="pre">or</span> <span class="pre">None)</span></code> a weave of <code class="docutils literal notranslate"><span class="pre">project</span></code>
+bills at, so a quote prices what the weave will (braidio#276).</p>
+<p>A project already voiced keeps the model it was first voiced with
+(<a class="reference internal" href="#braidio.commentary_rules.graph_config" title="braidio.commentary_rules.graph_config"><code class="xref py py-func docutils literal notranslate"><span class="pre">graph_config()</span></code></a>), and a weave that takes no <code class="docutils literal notranslate"><span class="pre">delivery</span></code> never applies one
+(<code class="docutils literal notranslate"><span class="pre">delivery_applies=False</span></code>): either way a <code class="docutils literal notranslate"><span class="pre">delivery</span></code> that names another model
+is reported as ignored, not priced.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidio.commentary_rules.weave_spend">
 <span class="sig-prename descclassname"><span class="pre">braidio.commentary_rules.</span></span><span class="sig-name descname"><span class="pre">weave_spend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">receipt</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/commentary_rules.html#weave_spend"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.commentary_rules.weave_spend" title="Link to this definition">#</a></dt>
 <dd><p>What a weave actually synthesized, for the spend ledger (braidio#159).</p>
@@ -689,6 +723,7 @@ part-way reports nothing here: its partial spend is on the exception
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.COST_NOTE"><code class="docutils literal notranslate"><span class="pre">COST_NOTE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.Refused"><code class="docutils literal notranslate"><span class="pre">Refused</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.delivery_for"><code class="docutils literal notranslate"><span class="pre">delivery_for()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.delivery_ignored_reason"><code class="docutils literal notranslate"><span class="pre">delivery_ignored_reason()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.format_for"><code class="docutils literal notranslate"><span class="pre">format_for()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.graph_config"><code class="docutils literal notranslate"><span class="pre">graph_config()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.graph_models"><code class="docutils literal notranslate"><span class="pre">graph_models()</span></code></a></li>
@@ -699,6 +734,7 @@ part-way reports nothing here: its partial spend is on the exception
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.sound_design_for"><code class="docutils literal notranslate"><span class="pre">sound_design_for()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.sound_design_result"><code class="docutils literal notranslate"><span class="pre">sound_design_result()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.spend_cap"><code class="docutils literal notranslate"><span class="pre">spend_cap()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.weave_estimate_model"><code class="docutils literal notranslate"><span class="pre">weave_estimate_model()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.commentary_rules.weave_spend"><code class="docutils literal notranslate"><span class="pre">weave_spend()</span></code></a></li>
 </ul>
   </nav></div>

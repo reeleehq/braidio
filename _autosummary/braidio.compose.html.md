@@ -15,7 +15,7 @@ module renders the narration track.
 | [`compose_narration`](#braidio.compose.compose_narration)(segments, config, \*, out_path)   | Render `segments` under `config` → `out_path`.   |
 |------------------------------------------------------------------------------------------------------|--------------------------------------------------|
 
-### braidio.compose.compose_narration(segments, config, , out_path, api_key=None, work_dir='data/tts/compose')
+### braidio.compose.compose_narration(segments, config, `*`, out_path, api_key=None, work_dir='data/tts/compose')
 
 Render `segments` under `config` → `out_path`.
 

@@ -117,7 +117,7 @@ the production now declares — one rule, asked twice, never copied.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### braidio.rights.content_violations(plan, forbidden, , min_words=5)
+### braidio.rights.content_violations(plan, forbidden, `*`, min_words=5)
 
 Rights violations in a *published* plan (empty list = clean).
 
@@ -127,7 +127,7 @@ narration beat contains forbidden verbatim text.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.rights.find_verbatim_text(text, forbidden, , min_words=5)
+### braidio.rights.find_verbatim_text(text, forbidden, `*`, min_words=5)
 
 Forbidden lines that appear (near-)verbatim in `text`.
 
@@ -138,7 +138,7 @@ phrases don’t trip it — only substantial verbatim quoting.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.rights.plan_production(script, profile, , publishable_clip_rights=frozenset({'public-domain'}))
+### braidio.rights.plan_production(script, profile, `*`, publishable_clip_rights=frozenset({'public-domain'}))
 
 Filter `script` into the beats renderable under `profile`.
 

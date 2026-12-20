@@ -86,7 +86,7 @@ dropped. With no spotlights the result is the single whole-span region.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`BedRegion`](#braidio.music.BedRegion)]
 
-### braidio.music.prepare_bed(bed, target_s, out_path, , sample_rate=44100)
+### braidio.music.prepare_bed(bed, target_s, out_path, `*`, sample_rate=44100)
 
 Render `bed` to a ready-to-mix underscore of length `target_s - lead_in_s`.
 
@@ -97,7 +97,7 @@ bakes in fades + `gain_db` + stereo. The caller mixes the result delayed by
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.music.prepare_bed_regions(bed, regions, out_dir, , stem, sample_rate=44100)
+### braidio.music.prepare_bed_regions(bed, regions, out_dir, `*`, stem, sample_rate=44100)
 
 Render each [`BedRegion`](#braidio.music.BedRegion) to `out_dir/<stem>-<k>.mp3`.
 

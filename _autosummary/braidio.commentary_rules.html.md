@@ -20,19 +20,21 @@ A refusal’s text is what both surfaces show a caller, so a tool pins it in its
 
 ### Functions
 
-| [`delivery_for`](#braidio.commentary_rules.delivery_for)(name)                             | The [`braidio.Delivery`](braidio.html.md#braidio.Delivery) a delivery/register preset `name` resolves to.   |
-|-------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| [`format_for`](#braidio.commentary_rules.format_for)(format_id)                          | The [`Format`](braidio.formats.html.md#braidio.formats.Format) for `format_id` (`None` = none).                     |
-| [`graph_config`](#braidio.commentary_rules.graph_config)(project, fmt, \*[, delivery])     | The weave config the GRAPH voices `project` with (a bare one when it has none).                                                         |
-| [`graph_models`](#braidio.commentary_rules.graph_models)(project, fmt)                     | The models the GRAPH voices with: the project's weave config, the format's cast.                                                        |
-| [`price_beats`](#braidio.commentary_rules.price_beats)(scr, profile, \*, model_id, ...)   | The estimate of the beats that WILL render under `profile` (a rate estimate).                                                           |
-| [`profile_for`](#braidio.commentary_rules.profile_for)(profile)                           | The [`Profile`](braidio.rights.html.md#braidio.rights.Profile) for `profile`, or a refusal naming the choices.     |
-| [`render_models`](#braidio.commentary_rules.render_models)(fmt[, delivery])                 | `(narration model_id, dialogue model_id)` a one-shot render voices with.                                                                |
-| [`run_sound_design`](#braidio.commentary_rules.run_sound_design)(project, design, \*, cap)     | Design the project's sound; a failure carries the spend bound for the ledger.                                                           |
-| [`sound_design_for`](#braidio.commentary_rules.sound_design_for)(\*, cap, allow_generate, ...) | The [`SoundDesign`](braidio.sound_design.html.md#braidio.sound_design.SoundDesign) a capped call asks for.               |
-| [`sound_design_result`](#braidio.commentary_rules.sound_design_result)(receipt, design, \*, cap)  | The surface-independent result of a sound design.                                                                                       |
-| [`spend_cap`](#braidio.commentary_rules.spend_cap)(max_usd)                             | `max_usd` as a finite positive float within `MAX_DESIGN_USD` (mandatory).                                                               |
-| [`weave_spend`](#braidio.commentary_rules.weave_spend)(receipt)                           | What a weave actually synthesized, for the spend ledger (braidio#159).                                                                  |
+| [`delivery_for`](#braidio.commentary_rules.delivery_for)(name)                               | The [`braidio.Delivery`](braidio.html.md#braidio.Delivery) a delivery/register preset `name` resolves to.       |
+|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| [`delivery_ignored_reason`](#braidio.commentary_rules.delivery_ignored_reason)(model_id, delivery, \*)  | Why a `delivery` was not applied: said by the weave result and by the quote, one wording.                                                   |
+| [`format_for`](#braidio.commentary_rules.format_for)(format_id)                            | The [`Format`](braidio.formats.html.md#braidio.formats.Format) for `format_id` (`None` = none).                         |
+| [`graph_config`](#braidio.commentary_rules.graph_config)(project, fmt, \*[, delivery, warn]) | The weave config the GRAPH voices `project` with (a bare one when it has none).                                                             |
+| [`graph_models`](#braidio.commentary_rules.graph_models)(project, fmt)                       | The models the GRAPH voices with: the project's weave config, the format's cast.                                                            |
+| [`price_beats`](#braidio.commentary_rules.price_beats)(scr, profile, \*, model_id, ...)     | The estimate of the beats that WILL render under `profile` (a rate estimate).                                                               |
+| [`profile_for`](#braidio.commentary_rules.profile_for)(profile)                             | The [`Profile`](braidio.rights.html.md#braidio.rights.Profile) for `profile`, or a refusal naming the choices.         |
+| [`render_models`](#braidio.commentary_rules.render_models)(fmt[, delivery])                   | `(narration model_id, dialogue model_id)` a one-shot render voices with.                                                                    |
+| [`run_sound_design`](#braidio.commentary_rules.run_sound_design)(project, design, \*, cap)       | Design the project's sound; a failure carries the spend bound for the ledger.                                                               |
+| [`sound_design_for`](#braidio.commentary_rules.sound_design_for)(\*, cap, allow_generate, ...)   | The [`SoundDesign`](braidio.sound_design.html.md#braidio.sound_design.SoundDesign) a capped call asks for.                   |
+| [`sound_design_result`](#braidio.commentary_rules.sound_design_result)(receipt, design, \*, cap)    | The surface-independent result of a sound design.                                                                                           |
+| [`spend_cap`](#braidio.commentary_rules.spend_cap)(max_usd)                               | `max_usd` as a finite positive float within `MAX_DESIGN_USD` (mandatory).                                                                   |
+| [`weave_estimate_model`](#braidio.commentary_rules.weave_estimate_model)(project, fmt, delivery, \*) | `(narration model_id, delivery_ignored_reason or None)` a weave of `project` bills at, so a quote prices what the weave will (braidio#276). |
+| [`weave_spend`](#braidio.commentary_rules.weave_spend)(receipt)                             | What a weave actually synthesized, for the spend ledger (braidio#159).                                                                      |
 
 ### Exceptions
 
@@ -53,11 +55,19 @@ A rule declined an argument; the message names the choices.
 
 The [`braidio.Delivery`](braidio.html.md#braidio.Delivery) a delivery/register preset `name` resolves to.
 
+### braidio.commentary_rules.delivery_ignored_reason(model_id, delivery, `*`, delivery_applies=True)
+
+Why a `delivery` was not applied: said by the weave result and by the quote,
+one wording. A weave that takes no delivery says that, not “already voiced”.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### braidio.commentary_rules.format_for(format_id)
 
 The [`Format`](braidio.formats.html.md#braidio.formats.Format) for `format_id` (`None` = none).
 
-### braidio.commentary_rules.graph_config(project, fmt, , delivery=None)
+### braidio.commentary_rules.graph_config(project, fmt, `*`, delivery=None, warn=True)
 
 The weave config the GRAPH voices `project` with (a bare one when it has none).
 
@@ -70,7 +80,7 @@ The models the GRAPH voices with: the project’s weave config, the format’s c
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
 
-### braidio.commentary_rules.price_beats(scr, profile, , model_id, dialogue_model_id)
+### braidio.commentary_rules.price_beats(scr, profile, `*`, model_id, dialogue_model_id)
 
 The estimate of the beats that WILL render under `profile` (a rate estimate).
 
@@ -97,7 +107,7 @@ cast, else `DEFAULT_CAST`. Stated once, so `estimate_cost` prices exactly what
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
 
-### braidio.commentary_rules.run_sound_design(project, design, , cap)
+### braidio.commentary_rules.run_sound_design(project, design, `*`, cap)
 
 Design the project’s sound; a failure carries the spend bound for the ledger.
 
@@ -105,11 +115,11 @@ Design the project’s sound; a failure carries the spend bound for the ledger.
 (before any spend). Any other failure is re-raised with its receipt’s unknown spend
 raised to `cap`: foley may have spent, and the cap is the bound to record.
 
-### braidio.commentary_rules.sound_design_for(, cap, allow_generate, max_events)
+### braidio.commentary_rules.sound_design_for(`*`, cap, allow_generate, max_events)
 
 The [`SoundDesign`](braidio.sound_design.html.md#braidio.sound_design.SoundDesign) a capped call asks for.
 
-### braidio.commentary_rules.sound_design_result(receipt, design, , cap)
+### braidio.commentary_rules.sound_design_result(receipt, design, `*`, cap)
 
 The surface-independent result of a sound design.
 
@@ -126,6 +136,19 @@ reports `cost_usd_actual` too. Any failure building it carries the bound.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
+### braidio.commentary_rules.weave_estimate_model(project, fmt, delivery, `*`, delivery_applies=True)
+
+`(narration model_id, delivery_ignored_reason or None)` a weave of `project`
+bills at, so a quote prices what the weave will (braidio#276).
+
+A project already voiced keeps the model it was first voiced with
+([`graph_config()`](#braidio.commentary_rules.graph_config)), and a weave that takes no `delivery` never applies one
+(`delivery_applies=False`): either way a `delivery` that names another model
+is reported as ignored, not priced.
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
 
 ### braidio.commentary_rules.weave_spend(receipt)
 

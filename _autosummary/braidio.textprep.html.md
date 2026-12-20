@@ -28,7 +28,7 @@ consumer (Hamilton and the next app) shares one implementation.
 
 Latin ligatures that OCR emits as single code points.
 
-### braidio.textprep.clean_ocr(text, , collapse_whitespace=True)
+### braidio.textprep.clean_ocr(text, `*`, collapse_whitespace=True)
 
 Normalize OCR/PDF-extracted text for clean narration.
 

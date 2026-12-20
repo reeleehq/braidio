@@ -36,7 +36,7 @@ True-peak ceiling of a levelled part, in dBTP.
 Sample rate every levelled part is written at, so the weave concatenates
 parts of one rate whatever each source was.
 
-### braidio.leveling.level_part(src, dst, , target_lufs=-16.0, true_peak_db=-1.5, sample_rate=44100)
+### braidio.leveling.level_part(src, dst, `*`, target_lufs=-16.0, true_peak_db=-1.5, sample_rate=44100)
 
 Write `src` to `dst` at `target_lufs` with one gain, true-peak limited.
 

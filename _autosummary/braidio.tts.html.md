@@ -85,11 +85,11 @@ replaces the ElevenLabs synthesis. `return_cache_status` is forwarded
 only when asked for, so the plain `narrate` shape still works as the
 replacement.
 
-#### narrate(text, out_path, , return_cache_status=False, \*\*kw)
+#### narrate(text, out_path, `*`, return_cache_status=False, \*\*kw)
 
 Narrate `text` to `out_path`; with `return_cache_status` also say whether the cache served it.
 
-#### render_dialogue(turns, cast, , out_path, return_cache_status=False, \*\*kw)
+#### render_dialogue(turns, cast, `*`, out_path, return_cache_status=False, \*\*kw)
 
 Render the dialogue `turns` with the `cast` to `out_path`.
 
@@ -113,11 +113,11 @@ model, a test). Never cached, and with no one-pass dialogue, so a dialogue
 is spoken turn by turn ([`braidio.conversation.render_turns_sequential()`](braidio.conversation.html.md#braidio.conversation.render_turns_sequential)),
 its per-turn parts removed once the exchange is assembled.
 
-#### narrate(text, out_path, , return_cache_status=False, \*\*kw)
+#### narrate(text, out_path, `*`, return_cache_status=False, \*\*kw)
 
 Narrate `text` to `out_path`; with `return_cache_status` also say whether the cache served it.
 
-#### render_dialogue(turns, cast, , out_path, return_cache_status=False, \*\*kw)
+#### render_dialogue(turns, cast, `*`, out_path, return_cache_status=False, \*\*kw)
 
 Render the dialogue `turns` with the `cast` to `out_path`.
 
@@ -163,11 +163,11 @@ one-pass dialogue renders it turn by turn through its own `narrate`
 (Not [`braidio.multivoice.Voice`](braidio.multivoice.html.md#braidio.multivoice.Voice), `braidio.Voice`: that is one
 voice of a narration pool, an ElevenLabs id and name.)
 
-#### narrate(text, out_path, , return_cache_status=False, \*\*kw)
+#### narrate(text, out_path, `*`, return_cache_status=False, \*\*kw)
 
 Narrate `text` to `out_path`; with `return_cache_status` also say whether the cache served it.
 
-#### render_dialogue(turns, cast, , out_path, return_cache_status=False, \*\*kw)
+#### render_dialogue(turns, cast, `*`, out_path, return_cache_status=False, \*\*kw)
 
 Render the dialogue `turns` with the `cast` to `out_path`.
 
@@ -206,11 +206,11 @@ register_voxy_voice("seed-tim", backend="fal", voice="tim_en",
 render_format(fmt, script, source=None, config=fmt.weave.with_(tts="seed-tim"))
 ```
 
-#### narrate(text, out_path, , voice_id=None, return_cache_status=False, \*\*\_)
+#### narrate(text, out_path, `*`, voice_id=None, return_cache_status=False, \*\*\_)
 
 Narrate `text` to `out_path`; with `return_cache_status` also say whether the cache served it.
 
-#### render_dialogue(turns, cast, , out_path, return_cache_status=False, \*\*kw)
+#### render_dialogue(turns, cast, `*`, out_path, return_cache_status=False, \*\*kw)
 
 Render the dialogue `turns` with the `cast` to `out_path`.
 
@@ -220,7 +220,7 @@ run on every new take before it is cached; `"rate"` (default) is
 `voxy.speaking_rate_check` (a hosted engine once returned 29 s of breath
 for a sentence), `None` disables, a callable `(speech, text) -> problem | None`
 
-### braidio.tts.narrate(text, out_path, , api_key=None, voice_id=None, model_id='eleven_v3', voice_settings=None, output_format='mp3_44100_128', refresh=False, return_cache_status=False, language_code=None)
+### braidio.tts.narrate(text, out_path, `*`, api_key=None, voice_id=None, model_id='eleven_v3', voice_settings=None, output_format='mp3_44100_128', refresh=False, return_cache_status=False, language_code=None)
 
 Synthesize `text` to `out_path` (mp3). Returns the path.
 
@@ -244,7 +244,7 @@ thread a per-user BYO key without touching the process environment.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
-### braidio.tts.narrator_from_speak(speak, , strip_tags=True)
+### braidio.tts.narrator_from_speak(speak, `*`, strip_tags=True)
 
 A [`narrate()`](#braidio.tts.narrate)-shaped synthesizer that speaks through `speak`.
 
@@ -271,7 +271,7 @@ written at `out_path` with the suffix `speak` reported.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### braidio.tts.register_tts(name, speak=None, , voice=None, usd_per_1k_chars=None)
+### braidio.tts.register_tts(name, speak=None, `*`, voice=None, usd_per_1k_chars=None)
 
 Register `speak` as the voice backend `name` (replacing any before).
 
@@ -293,7 +293,7 @@ True
 * **Return type:**
   [`TTSBackend`](#braidio.tts.TTSBackend)
 
-### braidio.tts.register_voxy_voice(name, , usd_per_1k_chars=None, \*\*voice_kwargs)
+### braidio.tts.register_voxy_voice(name, `*`, usd_per_1k_chars=None, \*\*voice_kwargs)
 
 Register a [`VoxyVoice`](#braidio.tts.VoxyVoice) as the voice backend `name`.
 
@@ -310,7 +310,7 @@ Voice id from arg → `VOICE_ENV_VAR` env → default.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.tts.text_to_dialogue(turns, , model_id='eleven_v3', output_format='mp3_44100_128', settings=None, seed=None, api_key=None, cache=True, refresh=False, return_cache_status=False)
+### braidio.tts.text_to_dialogue(turns, `*`, model_id='eleven_v3', output_format='mp3_44100_128', settings=None, seed=None, api_key=None, cache=True, refresh=False, return_cache_status=False)
 
 Synthesize a multi-speaker exchange in ONE pass (ElevenLabs Text-to-Dialogue).
 
@@ -343,7 +343,7 @@ seedless call freezes one random take — pass a `seed` for reproducibility.
 * **Returns:**
   raw audio bytes in `output_format`.
 
-### braidio.tts.text_to_dialogue_with_timestamps(turns, , model_id='eleven_v3', output_format='mp3_44100_128', settings=None, seed=None, api_key=None, cache=True, refresh=False, return_cache_status=False)
+### braidio.tts.text_to_dialogue_with_timestamps(turns, `*`, model_id='eleven_v3', output_format='mp3_44100_128', settings=None, seed=None, api_key=None, cache=True, refresh=False, return_cache_status=False)
 
 [`text_to_dialogue()`](#braidio.tts.text_to_dialogue), plus *when* each input is spoken in the take.
 
@@ -393,7 +393,7 @@ Remove the backend registered as `name`; returns it, or `None`.
 * **Return type:**
   [`TTSBackend`](#braidio.tts.TTSBackend) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### braidio.tts.voice_for(tts=None, , speak=None, voice=None)
+### braidio.tts.voice_for(tts=None, `*`, speak=None, voice=None)
 
 The voice a render speaks with: a ready `voice` wins, then an explicit
 `speak`, then the registered backend `tts` names, then ElevenLabs. The

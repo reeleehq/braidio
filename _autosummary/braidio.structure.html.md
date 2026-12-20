@@ -106,14 +106,14 @@ theme). It is trimmed to `max_len_s` with a `fade_out_s` tail, levelled
 to the production’s loudness target, sat `gain_db` under the voice, and
 followed by `gap_after_s` of breathing room before the talk resumes.
 
-### braidio.structure.prepare_pause(seconds, out_path, , sample_rate=44100)
+### braidio.structure.prepare_pause(seconds, out_path, `*`, sample_rate=44100)
 
 Render `seconds` of stereo silence — a scene break with no sting to play.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.structure.prepare_sting(sting, out_path, , target_lufs, sample_rate=44100)
+### braidio.structure.prepare_sting(sting, out_path, `*`, target_lufs, sample_rate=44100)
 
 Render `sting` to a ready-to-place part: trimmed, faded, levelled, padded.
 

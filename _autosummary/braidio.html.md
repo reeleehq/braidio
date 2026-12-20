@@ -247,7 +247,7 @@ Authoring fields document how to write a `Script` for this format;
 `clip_placement` is the recommended per-beat default and `music_bed` the
 bed intensity applied when a `bed_asset` is supplied.
 
-#### render(script, , source, out_path=None, profile=Profile.PERSONAL, \*\*overrides)
+#### render(script, `*`, source, out_path=None, profile=Profile.PERSONAL, \*\*overrides)
 
 Render `script` with this format’s defaults (see [`render_format()`](#braidio.render_format)).
 
@@ -326,7 +326,7 @@ Whether this per-beat override is spotlit (`None` = the format default).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### *class* braidio.NamespacedSegmentSource(sources, , sep=':', default=None)
+### *class* braidio.NamespacedSegmentSource(sources, `*`, sep=':', default=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -576,7 +576,7 @@ only commercially-licensed sounds; a personal one also non-commercial.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### missing_dependencies(, writes_mix=True)
+#### missing_dependencies(`*`, writes_mix=True)
 
 What this design needs and this environment lacks, by import name:
 `foley` unless a `designer` replaces it, and, when braidio writes
@@ -587,7 +587,7 @@ missing extra fails at the door rather than after every voice is billed.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### require(, writes_mix=True)
+#### require(`*`, writes_mix=True)
 
 Raise `ModuleNotFoundError` naming the extra when
 [`missing_dependencies()`](#braidio.SoundDesign.missing_dependencies) is not empty.
@@ -673,7 +673,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A source line with a `[start_s, end_s)` window (end may be None = tail).
 
-### *class* braidio.TimedLineSegmentSource(, lines, asset_path, song_end_s=None, min_score=0.5)
+### *class* braidio.TimedLineSegmentSource(`*`, lines, asset_path, song_end_s=None, min_score=0.5)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -786,7 +786,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 All editing choices for a narration+segment weave. Frozen + serializable.
 
-#### cast_voice(ordinal, , override=None)
+#### cast_voice(ordinal, `*`, override=None)
 
 The voice beat `ordinal` speaks with: `override`, else the
 production’s `narration_voice`, else the pool pick.
@@ -894,7 +894,7 @@ Align the authored `script_or_text` to the measured `words` of its audio.
       authored word matched a heard one (wrong audio, or `normalize`
       drops everything).
 
-### braidio.assign_voices(n, pool, , seed=0, avoid_repeats=True)
+### braidio.assign_voices(n, pool, `*`, seed=0, avoid_repeats=True)
 
 Assign a voice to each of `n` turns — random, seeded, no immediate
 repeats (so it isn’t a rigid round-robin).
@@ -902,7 +902,7 @@ repeats (so it isn’t a rigid round-robin).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Voice`](braidio.multivoice.html.md#braidio.multivoice.Voice)]
 
-### braidio.audio_tag_rate(text, , per=100)
+### braidio.audio_tag_rate(text, `*`, per=100)
 
 Inline audio tags per `per` words — the expressiveness dial.
 
@@ -966,7 +966,7 @@ billing definition in one place if it ever needs to change.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### braidio.build_timeline(, kinds, durations, placements=None, labels=None, source_spans=None, clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, title='', settings=None, speakers=None, overlap=None, turns=None)
+### braidio.build_timeline(`*`, kinds, durations, placements=None, labels=None, source_spans=None, clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, title='', settings=None, speakers=None, overlap=None, turns=None)
 
 Assemble a [`TimelineBreakdown`](#braidio.TimelineBreakdown) from per-beat render data (pure).
 
@@ -994,14 +994,14 @@ extra; a real render always passes one.
 * **Return type:**
   [`TimelineBreakdown`](braidio.timeline.html.md#braidio.timeline.TimelineBreakdown)
 
-### braidio.captions_for(script, timeline, , max_chars=0)
+### braidio.captions_for(script, timeline, `*`, max_chars=0)
 
 The SRT document for `script` as laid out by `timeline`.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.captions_from_cues(cues, , max_chars=42, hold_s=0.6, gap_s=0.05)
+### braidio.captions_from_cues(cues, `*`, max_chars=42, hold_s=0.6, gap_s=0.05)
 
 An SRT document for cues timed from *measured* words (braidio#212).
 
@@ -1026,7 +1026,7 @@ Bye.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.clean_ocr(text, , collapse_whitespace=True)
+### braidio.clean_ocr(text, `*`, collapse_whitespace=True)
 
 Normalize OCR/PDF-extracted text for clean narration.
 
@@ -1050,7 +1050,7 @@ the production now declares — one rule, asked twice, never copied.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### braidio.compose_narration(segments, config, , out_path, api_key=None, work_dir='data/tts/compose')
+### braidio.compose_narration(segments, config, `*`, out_path, api_key=None, work_dir='data/tts/compose')
 
 Render `segments` under `config` → `out_path`.
 
@@ -1079,7 +1079,7 @@ Where the user’s persisted defaults live (the file need not exist).
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.content_violations(plan, forbidden, , min_words=5)
+### braidio.content_violations(plan, forbidden, `*`, min_words=5)
 
 Rights violations in a *published* plan (empty list = clean).
 
@@ -1089,7 +1089,7 @@ narration beat contains forbidden verbatim text.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.cues_for(script, timeline, , max_chars=0)
+### braidio.cues_for(script, timeline, `*`, max_chars=0)
 
 Subtitle cues for `script` as laid out by `timeline`.
 
@@ -1113,7 +1113,7 @@ to begin where the previous one finished.
 * **Returns:**
   Cues in playback order.
 
-### braidio.cut_quote(audio_path, lines, quote, out_path, , pad_pre_s=0.15, pad_post_s=0.35, fade_s=0.04, min_score=0.5, song_end_s=None)
+### braidio.cut_quote(audio_path, lines, quote, out_path, `*`, pad_pre_s=0.15, pad_post_s=0.35, fade_s=0.04, min_score=0.5, song_end_s=None)
 
 Resolve `quote` → segment and cut it from `audio_path` (pad + fades).
 
@@ -1157,7 +1157,7 @@ The resolved delivery’s voice settings, as a fresh dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### braidio.describe_asset_application(fmt, script, , bed_asset=None, sting_asset=None)
+### braidio.describe_asset_application(fmt, script, `*`, bed_asset=None, sting_asset=None)
 
 Which of the supplied `bed_asset` / `sting_asset` this format will
 actually render, and why not otherwise (braidio#43).
@@ -1193,7 +1193,7 @@ The media duration in seconds, read with `ffprobe`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### braidio.estimate_cost(source, , model_id=None, dialogue_model_id=None, profile=None)
+### braidio.estimate_cost(source, `*`, model_id=None, dialogue_model_id=None, profile=None)
 
 Estimate ElevenLabs spend for a [`braidio.Script`](#braidio.Script) or a raw string.
 
@@ -1226,7 +1226,7 @@ rather than being skipped, so an estimate is never silently short.
 * **Return type:**
   [`CostRollup`](braidio.cost.html.md#braidio.cost.CostRollup)
 
-### braidio.extract_padded(asset_path, start_s, end_s, out_path, , pre_roll_s=0.4, post_roll_s=0.3, fade_in_s=0.5, fade_out_s=0.8, min_len_s=2.2)
+### braidio.extract_padded(asset_path, start_s, end_s, out_path, `*`, pre_roll_s=0.4, post_roll_s=0.3, fade_in_s=0.5, fade_out_s=0.8, min_len_s=2.2)
 
 Extract `[start_s-pre_roll, end_s+post_roll]` with in/out fades.
 
@@ -1244,7 +1244,7 @@ out (no steady body):
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.find_segment(lines, quote, , max_span=12, min_score=0.5, song_end_s=None)
+### braidio.find_segment(lines, quote, `*`, max_span=12, min_score=0.5, song_end_s=None)
 
 Best contiguous run of timed lines matching `quote`, or `None`.
 
@@ -1255,7 +1255,7 @@ against the reference’s tokens and returns the highest-scoring run clearing
 * **Return type:**
   [`Segment`](braidio.sources.html.md#braidio.sources.Segment) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### braidio.find_verbatim_text(text, forbidden, , min_words=5)
+### braidio.find_verbatim_text(text, forbidden, `*`, min_words=5)
 
 Forbidden lines that appear (near-)verbatim in `text`.
 
@@ -1273,7 +1273,7 @@ Render `cues` as an SRT document.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.group_turns(segments, , min_turn=1, max_turn=1, seed=0)
+### braidio.group_turns(segments, `*`, min_turn=1, max_turn=1, seed=0)
 
 Group consecutive segments into *turns* of `min_turn..max_turn` segments.
 
@@ -1285,7 +1285,7 @@ seeded-random within the range.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.layout_starts(kinds, durs, , clip_edge_overlap_s, narration_crossfade_s)
+### braidio.layout_starts(kinds, durs, `*`, clip_edge_overlap_s, narration_crossfade_s)
 
 Start offset (s) of each part (all sequential). Thin wrapper over
 `layout_placed()` — kept for callers that don’t use placement.
@@ -1306,7 +1306,7 @@ TimedLine\`s.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`TimedLine`](braidio.sources.html.md#braidio.sources.TimedLine)]
 
-### braidio.narrate(text, out_path, , api_key=None, voice_id=None, model_id='eleven_v3', voice_settings=None, output_format='mp3_44100_128', refresh=False, return_cache_status=False, language_code=None)
+### braidio.narrate(text, out_path, `*`, api_key=None, voice_id=None, model_id='eleven_v3', voice_settings=None, output_format='mp3_44100_128', refresh=False, return_cache_status=False, language_code=None)
 
 Synthesize `text` to `out_path` (mp3). Returns the path.
 
@@ -1337,7 +1337,7 @@ All narration (default text) of a script, as sentence-level segments.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.plan_production(script, profile, , publishable_clip_rights=frozenset({'public-domain'}))
+### braidio.plan_production(script, profile, `*`, publishable_clip_rights=frozenset({'public-domain'}))
 
 Filter `script` into the beats renderable under `profile`.
 
@@ -1348,7 +1348,7 @@ compare by identity and a string would plan half a published cut.
 * **Return type:**
   [`RenderPlan`](braidio.rights.html.md#braidio.rights.RenderPlan)
 
-### braidio.platitude_rate(text, , per=1000)
+### braidio.platitude_rate(text, `*`, per=1000)
 
 Flagged hits per `per` words (default 1000). 0.0 for empty text.
 
@@ -1368,7 +1368,7 @@ times with `backoff_s * attempt` seconds between tries, then reported.
 * **Return type:**
   [`PrefetchReport`](#braidio.PrefetchReport)
 
-### braidio.render_format(fmt, script, , source, out_path=None, profile=Profile.PERSONAL, bed_asset=None, sting_asset=None, \*\*overrides)
+### braidio.render_format(fmt, script, `*`, source, out_path=None, profile=Profile.PERSONAL, bed_asset=None, sting_asset=None, \*\*overrides)
 
 Render `script` under `fmt`’s defaults; `overrides` win over them.
 
@@ -1396,7 +1396,7 @@ reported (see [`describe_asset_application()`](#braidio.describe_asset_applicati
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.render_multivoice(segments, pool, , out_path, api_key=None, work_dir='data/tts/multivoice', seed=7, min_turn=2, max_turn=4, avoid_immediate_repeat=True, model_id='eleven_multilingual_v2', base_settings=None, speed_base=1.0, speed_jitter=0.04, crossfade_s=0.1, gap_s=0.0, target_lufs=-16.0, narrate_fn=None)
+### braidio.render_multivoice(segments, pool, `*`, out_path, api_key=None, work_dir='data/tts/multivoice', seed=7, min_turn=2, max_turn=4, avoid_immediate_repeat=True, model_id='eleven_multilingual_v2', base_settings=None, speed_base=1.0, speed_jitter=0.04, crossfade_s=0.1, gap_s=0.0, target_lufs=-16.0, narrate_fn=None)
 
 Render `segments` cycling `pool` → `out_path`.
 
@@ -1418,7 +1418,7 @@ upcoming parameters (tracked as issues) — this renders turns sequentially.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Voice`](braidio.multivoice.html.md#braidio.multivoice.Voice), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### braidio.render_production(script, , source, api_key=None, speak=None, config=None, profile=Profile.PERSONAL, rights=None, delivery=None, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), out_path=None, voice_id=None, crossfade_s=0.12, normalize=True, music_bed=None, structure=None, end_fade_s=0.35, end_silence_s=0.7, return_timeline=False, sound_design=None, voice=None, tts_dir='data/tts', clips_dir='data/clips', episodes_dir='data/episodes')
+### braidio.render_production(script, `*`, source, api_key=None, speak=None, config=None, profile=Profile.PERSONAL, rights=None, delivery=None, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), out_path=None, voice_id=None, crossfade_s=0.12, normalize=True, music_bed=None, structure=None, end_fade_s=0.35, end_silence_s=0.7, return_timeline=False, sound_design=None, voice=None, tts_dir='data/tts', clips_dir='data/clips', episodes_dir='data/episodes')
 
 Render `script` under `profile` → a single audio file. Returns the path.
 
@@ -1478,7 +1478,7 @@ for a backend with its own cache or its own one-pass dialogue
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`object`](https://docs.python.org/3/builtins/functions.html#object)]
 
-### braidio.render_settings(, config, crossfade_s, clip_edge_overlap_s, target_lufs, duck_db, delivery=None, profile=None, normalize=True, tts='elevenlabs')
+### braidio.render_settings(`*`, config, crossfade_s, clip_edge_overlap_s, target_lufs, duck_db, delivery=None, profile=None, normalize=True, tts='elevenlabs')
 
 The record of *how* a production was rendered, as plain JSON types.
 
@@ -1535,7 +1535,7 @@ unwrapped, never a parallel rule.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### braidio.script_from_markdown(md, , voice=None, title=None, id_slug=None, gaps=mappingproxy({'title': 0.0, 'heading': 1.3, 'para': 0.35, 'list_item': 0.2, 'quote': 0.5, 'footnote': 1.0}), respell=None, footnotes='end', footnote_lead_in='A footnote.', images='drop')
+### braidio.script_from_markdown(md, `*`, voice=None, title=None, id_slug=None, gaps=mappingproxy({'title': 0.0, 'heading': 1.3, 'para': 0.35, 'list_item': 0.2, 'quote': 0.5, 'footnote': 1.0}), respell=None, footnotes='end', footnote_lead_in='A footnote.', images='drop')
 
 Turn a markdown document into a [`Script`](#braidio.Script) of narration beats.
 
@@ -1607,7 +1607,7 @@ read aloud; leaves colons that are part of the sentence untouched.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.tts_cost_usd(text, , model_id=None)
+### braidio.tts_cost_usd(text, `*`, model_id=None)
 
 Estimated USD to synthesize `text`; `0.0` for empty, `None` if unpriced.
 
@@ -1665,7 +1665,7 @@ treated as absent.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### braidio.weave_timeline(items, out_path, , clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, target_lufs=-16.0, true_peak=-1.0, sample_rate=44100, bed=None, overlap=None, voice_out_path=None, bed_out_path=None)
+### braidio.weave_timeline(items, out_path, `*`, clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, target_lufs=-16.0, true_peak=-1.0, sample_rate=44100, bed=None, overlap=None, voice_out_path=None, bed_out_path=None)
 
 Place items on a timeline and mix. Clips overlap neighbours by
 `clip_edge_overlap_s` (their faded edges tuck under narration); narration

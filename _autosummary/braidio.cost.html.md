@@ -111,7 +111,7 @@ Env var overriding the USD-per-1000-characters rate (global default for models
 not in [`MODEL_USD_PER_1K_CHARS`](#braidio.cost.MODEL_USD_PER_1K_CHARS)). Set it to your ElevenLabs plan’s real
 rate for exact ledgers; set it to `none` to mark spend as *unpriced*.
 
-### braidio.cost.backend_cost_usd(text, , tts, model_id=None)
+### braidio.cost.backend_cost_usd(text, `*`, tts, model_id=None)
 
 Estimated USD for `text` on the voice backend that speaks it.
 
@@ -148,7 +148,7 @@ billing definition in one place if it ever needs to change.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### braidio.cost.estimate_cost(source, , model_id=None, dialogue_model_id=None, profile=None)
+### braidio.cost.estimate_cost(source, `*`, model_id=None, dialogue_model_id=None, profile=None)
 
 Estimate ElevenLabs spend for a [`braidio.Script`](braidio.html.md#braidio.Script) or a raw string.
 
@@ -181,7 +181,7 @@ rather than being skipped, so an estimate is never silently short.
 * **Return type:**
   [`CostRollup`](#braidio.cost.CostRollup)
 
-### braidio.cost.price_plan(plan, , model_id=None, dialogue_model_id=None, script=None)
+### braidio.cost.price_plan(plan, `*`, model_id=None, dialogue_model_id=None, script=None)
 
 The estimated spend of a [`RenderPlan`](braidio.rights.html.md#braidio.rights.RenderPlan) — the one pricer.
 
@@ -198,7 +198,7 @@ planned) only lends a dialogue line its label.
 * **Return type:**
   [`CostRollup`](#braidio.cost.CostRollup)
 
-### braidio.cost.tts_cost_usd(text, , model_id=None)
+### braidio.cost.tts_cost_usd(text, `*`, model_id=None)
 
 Estimated USD to synthesize `text`; `0.0` for empty, `None` if unpriced.
 

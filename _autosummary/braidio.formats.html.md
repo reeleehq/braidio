@@ -55,14 +55,14 @@ Authoring fields document how to write a `Script` for this format;
 `clip_placement` is the recommended per-beat default and `music_bed` the
 bed intensity applied when a `bed_asset` is supplied.
 
-#### render(script, , source, out_path=None, profile=Profile.PERSONAL, \*\*overrides)
+#### render(script, `*`, source, out_path=None, profile=Profile.PERSONAL, \*\*overrides)
 
 Render `script` with this format’s defaults (see [`render_format()`](#braidio.formats.render_format)).
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.formats.describe_asset_application(fmt, script, , bed_asset=None, sting_asset=None)
+### braidio.formats.describe_asset_application(fmt, script, `*`, bed_asset=None, sting_asset=None)
 
 Which of the supplied `bed_asset` / `sting_asset` this format will
 actually render, and why not otherwise (braidio#43).
@@ -81,7 +81,7 @@ case is reported here, not refused.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bool`](https://docs.python.org/3/builtins/functions.html#bool) | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-### braidio.formats.render_format(fmt, script, , source, out_path=None, profile=Profile.PERSONAL, bed_asset=None, sting_asset=None, \*\*overrides)
+### braidio.formats.render_format(fmt, script, `*`, source, out_path=None, profile=Profile.PERSONAL, bed_asset=None, sting_asset=None, \*\*overrides)
 
 Render `script` under `fmt`’s defaults; `overrides` win over them.
 

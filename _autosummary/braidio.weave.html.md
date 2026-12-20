@@ -107,7 +107,7 @@ ValueError: TurnOverlap.max_s (WeaveConfig.overlap_turn_s) must be in [0, 0.4], 
 
 Whether a change of speaker is laid out as an interruption.
 
-### braidio.weave.bed_spans(bed, starts, durs, items, , work_dir, stem, sample_rate=44100)
+### braidio.weave.bed_spans(bed, starts, durs, items, `*`, work_dir, stem, sample_rate=44100)
 
 The bed’s files and their start times (seconds) under a laid-out timeline.
 
@@ -138,7 +138,7 @@ The media duration in seconds, read with `ffprobe`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### braidio.weave.extract_padded(asset_path, start_s, end_s, out_path, , pre_roll_s=0.4, post_roll_s=0.3, fade_in_s=0.5, fade_out_s=0.8, min_len_s=2.2)
+### braidio.weave.extract_padded(asset_path, start_s, end_s, out_path, `*`, pre_roll_s=0.4, post_roll_s=0.3, fade_in_s=0.5, fade_out_s=0.8, min_len_s=2.2)
 
 Extract `[start_s-pre_roll, end_s+post_roll]` with in/out fades.
 
@@ -175,7 +175,7 @@ speaker, and the speakers differ.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### braidio.weave.lay_bed(mix_path, bed_path, out_path, , bed_gain_db=0.0, target_lufs=-16.0, true_peak=-1.0, sample_rate=44100)
+### braidio.weave.lay_bed(mix_path, bed_path, out_path, `*`, bed_gain_db=0.0, target_lufs=-16.0, true_peak=-1.0, sample_rate=44100)
 
 Put a bed stem back under a mix, both from time 0, and master the sum.
 
@@ -190,7 +190,7 @@ masters. Returns `out_path`.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### braidio.weave.layout_placed(kinds, durs, placements, , clip_edge_overlap_s, narration_crossfade_s, speakers=None, overlap=None)
+### braidio.weave.layout_placed(kinds, durs, placements, `*`, clip_edge_overlap_s, narration_crossfade_s, speakers=None, overlap=None)
 
 Start offset (s) of each part, placement-aware. Pure function.
 
@@ -224,7 +224,7 @@ the default layout is unchanged.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### braidio.weave.layout_starts(kinds, durs, , clip_edge_overlap_s, narration_crossfade_s)
+### braidio.weave.layout_starts(kinds, durs, `*`, clip_edge_overlap_s, narration_crossfade_s)
 
 Start offset (s) of each part (all sequential). Thin wrapper over
 [`layout_placed()`](#braidio.weave.layout_placed) — kept for callers that don’t use placement.
@@ -232,7 +232,7 @@ Start offset (s) of each part (all sequential). Thin wrapper over
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### braidio.weave.weave_timeline(items, out_path, , clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, target_lufs=-16.0, true_peak=-1.0, sample_rate=44100, bed=None, overlap=None, voice_out_path=None, bed_out_path=None)
+### braidio.weave.weave_timeline(items, out_path, `*`, clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, target_lufs=-16.0, true_peak=-1.0, sample_rate=44100, bed=None, overlap=None, voice_out_path=None, bed_out_path=None)
 
 Place items on a timeline and mix. Clips overlap neighbours by
 `clip_edge_overlap_s` (their faded edges tuck under narration); narration

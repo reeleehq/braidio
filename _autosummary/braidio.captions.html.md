@@ -58,14 +58,14 @@ One subtitle: `[start_s, end_s)` and the text shown.
 
 Length in seconds (`end_s - start_s`).
 
-### braidio.captions.captions_for(script, timeline, , max_chars=0)
+### braidio.captions.captions_for(script, timeline, `*`, max_chars=0)
 
 The SRT document for `script` as laid out by `timeline`.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.captions.captions_from_cues(cues, , max_chars=42, hold_s=0.6, gap_s=0.05)
+### braidio.captions.captions_from_cues(cues, `*`, max_chars=42, hold_s=0.6, gap_s=0.05)
 
 An SRT document for cues timed from *measured* words (braidio#212).
 
@@ -90,7 +90,7 @@ Bye.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### braidio.captions.cues_for(script, timeline, , max_chars=0)
+### braidio.captions.cues_for(script, timeline, `*`, max_chars=0)
 
 Subtitle cues for `script` as laid out by `timeline`.
 

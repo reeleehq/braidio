@@ -35,7 +35,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A pooled narration voice.
 
-### braidio.multivoice.assign_voices(n, pool, , seed=0, avoid_repeats=True)
+### braidio.multivoice.assign_voices(n, pool, `*`, seed=0, avoid_repeats=True)
 
 Assign a voice to each of `n` turns — random, seeded, no immediate
 repeats (so it isn’t a rigid round-robin).
@@ -43,7 +43,7 @@ repeats (so it isn’t a rigid round-robin).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Voice`](#braidio.multivoice.Voice)]
 
-### braidio.multivoice.group_turns(segments, , min_turn=1, max_turn=1, seed=0)
+### braidio.multivoice.group_turns(segments, `*`, min_turn=1, max_turn=1, seed=0)
 
 Group consecutive segments into *turns* of `min_turn..max_turn` segments.
 
@@ -55,7 +55,7 @@ seeded-random within the range.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### braidio.multivoice.render_multivoice(segments, pool, , out_path, api_key=None, work_dir='data/tts/multivoice', seed=7, min_turn=2, max_turn=4, avoid_immediate_repeat=True, model_id='eleven_multilingual_v2', base_settings=None, speed_base=1.0, speed_jitter=0.04, crossfade_s=0.1, gap_s=0.0, target_lufs=-16.0, narrate_fn=None)
+### braidio.multivoice.render_multivoice(segments, pool, `*`, out_path, api_key=None, work_dir='data/tts/multivoice', seed=7, min_turn=2, max_turn=4, avoid_immediate_repeat=True, model_id='eleven_multilingual_v2', base_settings=None, speed_base=1.0, speed_jitter=0.04, crossfade_s=0.1, gap_s=0.0, target_lufs=-16.0, narrate_fn=None)
 
 Render `segments` cycling `pool` → `out_path`.
 

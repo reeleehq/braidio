@@ -125,7 +125,7 @@ Recorded by a render that synthesizes the beat turn by turn
 (`WeaveConfig.segmentation_unit != "beat"`), where the time is *measured*
 from each synthesized file rather than estimated (braidio#232).
 
-### braidio.timeline.build_timeline(, kinds, durations, placements=None, labels=None, source_spans=None, clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, title='', settings=None, speakers=None, overlap=None, turns=None)
+### braidio.timeline.build_timeline(`*`, kinds, durations, placements=None, labels=None, source_spans=None, clip_edge_overlap_s=0.5, narration_crossfade_s=0.12, title='', settings=None, speakers=None, overlap=None, turns=None)
 
 Assemble a [`TimelineBreakdown`](#braidio.timeline.TimelineBreakdown) from per-beat render data (pure).
 
@@ -153,7 +153,7 @@ extra; a real render always passes one.
 * **Return type:**
   [`TimelineBreakdown`](#braidio.timeline.TimelineBreakdown)
 
-### braidio.timeline.render_settings(, config, crossfade_s, clip_edge_overlap_s, target_lufs, duck_db, delivery=None, profile=None, normalize=True, tts='elevenlabs')
+### braidio.timeline.render_settings(`*`, config, crossfade_s, clip_edge_overlap_s, target_lufs, duck_db, delivery=None, profile=None, normalize=True, tts='elevenlabs')
 
 The record of *how* a production was rendered, as plain JSON types.
 

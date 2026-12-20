@@ -142,7 +142,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 A take’s master no longer holds the audio the take describes.
 
-### braidio.dialogue_lines.line_cost(take, index, , text=None)
+### braidio.dialogue_lines.line_cost(take, index, `*`, text=None)
 
 What re-rendering line `index` (as `text`, default its own) would cost.
 
@@ -153,7 +153,7 @@ nothing else, priced at the cast’s model like any other estimate
 * **Return type:**
   [`CostRollup`](braidio.cost.html.md#braidio.cost.CostRollup)
 
-### braidio.dialogue_lines.render_dialogue_lines(turns, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), , out_path, api_key=None, output_format='mp3_44100_128', seed=None, cache=True, refresh=False, return_cache_status=False)
+### braidio.dialogue_lines.render_dialogue_lines(turns, cast=ConversationCast(roles={'A': 'cgSgspJ2msm6clMCkdW9', 'B': 'iP95p4xoKVk53GoZ742B'}, model_id='eleven_v3', settings={'stability': 0.45}), `*`, out_path, api_key=None, output_format='mp3_44100_128', seed=None, cache=True, refresh=False, return_cache_status=False)
 
 [`render_dialogue()`](braidio.conversation.html.md#braidio.conversation.render_dialogue), as addressable lines.
 
@@ -218,7 +218,7 @@ is a value and is not changed, but after an in-place edit it is stale.
 * **Return type:**
   [`DialogueTake`](#braidio.dialogue_lines.DialogueTake) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`DialogueTake`](#braidio.dialogue_lines.DialogueTake), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
-### braidio.dialogue_lines.synthesize_line(voice_id, text, , model_id, settings, seed, output_format, api_key, cache, refresh)
+### braidio.dialogue_lines.synthesize_line(voice_id, text, `*`, model_id, settings, seed, output_format, api_key, cache, refresh)
 
 The default [`LineSynthesizer`](#braidio.dialogue_lines.LineSynthesizer): a single-input timed Text-to-Dialogue call.
 

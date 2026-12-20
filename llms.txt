@@ -2,35 +2,34 @@
 
 > Weave narration with extracted media segments into audiovisual productions
 
-
 ## Pages
 
-- [braidio](index.html.md): &#42;&#42;Weave &#42;commentary&#42; — solo, duo, panel, debate, interview, documentary — with source clips into a p...
-- [API reference](api.html.md): | &#96;braidio&#96;   | braidio — weave narration with extracted media segments into productions.   |
+- [braidio](index.html.md): Weave commentary — solo, duo, panel, debate, interview, documentary — with source clips into a produ...
+- [API reference](api.html.md): | braidio | braidio — weave narration with extracted media segments into productions. |
 - [braidio](_autosummary/braidio.html.md): braidio — weave narration with extracted media segments into productions.
 - [braidio.align](_autosummary/braidio.align.html.md): Time an authored script on narration braidio did not render (braidio#212).
 - [braidio.captions](_autosummary/braidio.captions.html.md): Subtitles for a rendered production, built from the script it was rendered from.
 - [braidio.commentary_rules](_autosummary/braidio.commentary_rules.html.md): The rules a commentary production’s spend runs by: one copy, two surfaces.
 - [braidio.compose](_autosummary/braidio.compose.html.md): Config-driven narration composition (#20) — the reusable entrypoint.
-- [braidio.conversation](_autosummary/braidio.conversation.html.md): Conversational register: render an exchange as people &#42;talking to each other&#42;.
+- [braidio.conversation](_autosummary/braidio.conversation.html.md): Conversational register: render an exchange as people talking to each other.
 - [braidio.cost](_autosummary/braidio.cost.html.md): Cost model for braidio’s paid operations (ElevenLabs TTS).
 - [braidio.defaults](_autosummary/braidio.defaults.html.md): User-overridable, persisted defaults for how braidio renders a voice.
-- [braidio.delivery](_autosummary/braidio.delivery.html.md): Narration &#42;delivery&#42; presets — model + voice settings (issue #10, expressiveness).
+- [braidio.delivery](_autosummary/braidio.delivery.html.md): Narration delivery presets — model + voice settings (issue #10, expressiveness).
 - [braidio.dialogue_lines](_autosummary/braidio.dialogue_lines.html.md): Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.
-- [braidio.formats](_autosummary/braidio.formats.html.md): Ready-made &#42;&#42;format templates&#42;&#42; — high-quality presets under standard names.
+- [braidio.formats](_autosummary/braidio.formats.html.md): Ready-made format templates — high-quality presets under standard names.
 - [braidio.jsonio](_autosummary/braidio.jsonio.html.md): JSON (de)serialization helpers for braidio’s wire surfaces (MCP tools, genre ops).
 - [braidio.kinds](_autosummary/braidio.kinds.html.md): Production kinds braidio defines. Pure (no optional deps).
 - [braidio.leveling](_autosummary/braidio.leveling.html.md): Level one spoken part to a loudness target with a single measured gain.
 - [braidio.markdown_script](_autosummary/braidio.markdown_script.html.md): Markdown → narration beats, for reading a written document aloud.
 - [braidio.multivoice](_autosummary/braidio.multivoice.html.md): Multi-voice narration: cycle a pool of voices across segments (issue #10).
 - [braidio.music](_autosummary/braidio.music.html.md): Music bed — an instrumental underscore laid under the whole production, ducked.
-- [braidio.pacing](_autosummary/braidio.pacing.html.md): Intra-beat narration pacing — how one narration beat becomes spoken &#42;turns&#42;.
+- [braidio.pacing](_autosummary/braidio.pacing.html.md): Intra-beat narration pacing — how one narration beat becomes spoken turns.
 - [braidio.relevance](_autosummary/braidio.relevance.html.md): How well a still relates to the words spoken over it — the scorer seam.
-- [braidio.render](_autosummary/braidio.render.html.md): Render a &#96;Script&#96; into an audio file.
+- [braidio.render](_autosummary/braidio.render.html.md): Render a Script into an audio file.
 - [braidio.rights](_autosummary/braidio.rights.html.md): Render profiles: enforce personal-vs-published rights as data.
 - [braidio.script](_autosummary/braidio.script.html.md): Composition model — the ordered beats a render walks.
 - [braidio.sound_design](_autosummary/braidio.sound_design.html.md): Sound design for a rendered production: foley chooses and places the effects (braidio#161).
-- [braidio.sources](_autosummary/braidio.sources.html.md): Segment sources: resolve a &#42;reference&#42; to a cuttable &#96;&#91;start, end&#93;&#96; window.
+- [braidio.sources](_autosummary/braidio.sources.html.md): Segment sources: resolve a reference to a cuttable &#91;start, end&#93; window.
 - [braidio.structure](_autosummary/braidio.structure.html.md): Structural music — stings at scene breaks, fade-to-spotlight on exhibits.
 - [braidio.style](_autosummary/braidio.style.html.md): Style audit — flag the recycled rhetorical tics in commentary text.
 - [braidio.testing](_autosummary/braidio.testing.html.md): Test helpers for hosts that build on braidio, importable without pytest (braidio#229).
@@ -42,8 +41,8 @@
 - [braidio.weave](_autosummary/braidio.weave.html.md): Weave narration + audio clips on a timeline (#21) — the reusable mix engine.
 - [braidio.weave_config](_autosummary/braidio.weave_config.html.md): WeaveConfig — every editing choice for weaving narration + segments (#20).
 - [braidio.wire_limits](_autosummary/braidio.wire_limits.html.md): Constants the MCP tools and the genre ops both enforce: one definition each.
-- [For AI agents](ai-agents.html.md): &#96;braidio&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-10 18:18 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [For AI agents](ai-agents.html.md): braidio ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-20 16:26 UTC from commit 4138a2b on branch main, for braidio...
 
 ## Optional
 

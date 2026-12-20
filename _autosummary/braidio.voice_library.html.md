@@ -54,7 +54,7 @@ As a [`Voice`](braidio.multivoice.html.md#braidio.multivoice.Voice) (gender `M`/
 * **Return type:**
   [`Voice`](braidio.multivoice.html.md#braidio.multivoice.Voice)
 
-### braidio.voice_library.curate(voices, , use_cases=('narrative_story', 'conversational', 'informative_educational'), languages=('en',), min_cloned_by=0, min_usage_1y=0, min_notice_days=None, free_users_only=False, deny_ids=(), allow_ids=None)
+### braidio.voice_library.curate(voices, `*`, use_cases=('narrative_story', 'conversational', 'informative_educational'), languages=('en',), min_cloned_by=0, min_usage_1y=0, min_notice_days=None, free_users_only=False, deny_ids=(), allow_ids=None)
 
 Voices fit for narration, most-used first. `None` disables a filter.
 
@@ -67,7 +67,7 @@ the code before any region (`"en-US"` is `"en"`).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SharedVoice`](#braidio.voice_library.SharedVoice)]
 
-### braidio.voice_library.dedup_voices(voices, , key=None)
+### braidio.voice_library.dedup_voices(voices, `*`, key=None)
 
 Drop near-identical voices, keeping the first of each group (order = rank).
 
@@ -78,7 +78,7 @@ loosen (e.g. an embedding-cluster id once a quality gate exists).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SharedVoice`](#braidio.voice_library.SharedVoice)]
 
-### braidio.voice_library.diverse_pool(voices, n, , spread=('gender', 'accent', 'age'), seed=0)
+### braidio.voice_library.diverse_pool(voices, n, `*`, spread=('gender', 'accent', 'age'), seed=0)
 
 `n` voices spread as evenly as possible over the `spread` attributes.
 
@@ -93,7 +93,7 @@ which group goes first.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Voice`](braidio.multivoice.html.md#braidio.multivoice.Voice)]
 
-### braidio.voice_library.fetch_shared_voices(, max_voices=500, page_size=100, get_page=None, \*\*filters)
+### braidio.voice_library.fetch_shared_voices(`*`, max_voices=500, page_size=100, get_page=None, \*\*filters)
 
 Yield shared voices, page by page, until `max_voices` or the end.
 
@@ -103,7 +103,7 @@ Yield shared voices, page by page, until `max_voices` or the end.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`SharedVoice`](#braidio.voice_library.SharedVoice)]
 
-### braidio.voice_library.http_get_page(params, , api_key=None, timeout=30)
+### braidio.voice_library.http_get_page(params, `*`, api_key=None, timeout=30)
 
 One page of `GET /v1/shared-voices` (the default `get_page`).
 

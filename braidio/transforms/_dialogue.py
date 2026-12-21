@@ -48,6 +48,7 @@ from braidio.bodies._render_nodes import (
 )
 from braidio.conversation import ConversationCast
 from braidio.cost import backend_cost_usd
+from braidio.transforms._quote import PlannedPrices
 from braidio.tts import voice_for
 from braidio.transforms._common import (
     settle_take,
@@ -125,6 +126,15 @@ class DialogueRenderTTS(BaseTransform):
     input_kinds = (DIALOGUE_BEAT_V1, DIALOGUE_CAST_V1)
     output_kind = DIALOGUE_RENDER_V1
 
+    def __init__(self):
+        self._prices = PlannedPrices()
+
+    def quote(self, skeletons, *, params=None):
+        """What ``execute`` pays the voice provider, outside the (empty) Plan: the
+        joined turn text's rate (unknown for a skeleton this instance did not plan,
+        or a backend with no rate)."""
+        return self._prices.total(s.id for s in skeletons)
+
     def plan(
         self, project, inputs: TransformInputs, *, params=None
     ) -> tuple[Plan, tuple[Annotation, ...]]:
@@ -144,6 +154,15 @@ class DialogueRenderTTS(BaseTransform):
             body=DialogueRenderBodyV1(cache_key=cache_key).model_dump(),
             body_schema_uri=DIALOGUE_RENDER_V1,
             provenance=derive_provenance(self, full, attributed_to="agent:braidio"),
+        )
+        cast = _cast(cast_node)
+        self._prices.remember(
+            skeleton.id,
+            backend_cost_usd(
+                _billable_text(_turns(beat)),
+                tts=cast_node.body.get("tts"),
+                model_id=cast.model_id,
+            ),
         )
         return Plan(calls=()), (skeleton,)
 

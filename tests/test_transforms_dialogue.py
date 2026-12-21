@@ -672,3 +672,21 @@ def test_the_weave_receipt_counts_dialogue_and_a_cache_hit_as_savings(
     cached = braidio.weave_project(other, script, source=source, return_receipt=True)
     assert cached.cost_usd_actual == pytest.approx(line)  # the narration was live
     assert cached.cache_hit_savings_usd == pytest.approx(talk)
+
+
+def test_a_dialogue_render_quotes_the_planned_text_and_an_unplanned_skeleton_is_unknown(
+    project, script, source, synthesis
+):
+    import nw
+    from nw import TransformInputs
+
+    braidio.transforms.ingest_script(project, script, source=source)
+    (beat,) = _tier(project, "dialogue-beats")
+    dialogue = nw.get_transform(braidio.transforms.DIALOGUE_RENDER_TRANSFORM)
+    plan, skeletons = dialogue.plan(project, TransformInputs(primary=(beat,)))
+    assert plan.calls == ()
+    price = dialogue.quote(skeletons)
+    assert price is not None and price > 0
+    # a skeleton this instance never planned: unknown, never free
+    other = type(dialogue)()
+    assert other.quote(skeletons) is None

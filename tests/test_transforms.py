@@ -307,6 +307,11 @@ def test_narration_render_reports_real_cost(
     assert result.cost_usd_actual == pytest.approx(expected)
     assert result.artifacts[0].cost_usd == pytest.approx(expected)
     assert result.has_unknown_costs is False  # priced: the number is the truth
+    # the pre-run quote is the same number, and a skeleton nobody planned is unknown
+    # (braidio#278): the empty Plan must not read as free
+    assert plan1.calls == ()
+    assert narration.quote(skel1) == pytest.approx(expected)
+    assert type(narration)().quote(skel1) is None
 
 
 def test_narration_render_cache_hit_reports_savings(

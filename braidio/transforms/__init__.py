@@ -306,13 +306,19 @@ def resolve_config(
         fallback = (
             fallback_delivery() if callable(fallback_delivery) else fallback_delivery
         )
-        return format_config(voice_id=voice_id, delivery=fallback)
+        return _with_env_voice(format_config(voice_id=voice_id, delivery=fallback))
     resolved = format_config(fmt, config=config, voice_id=voice_id, delivery=delivery)
+    if unvoiced and config is None:
+        return _with_env_voice(resolved)
     if config is not None or unvoiced:
         return resolved
     nodes = nw.annotations_at_tier(project.root, "weave-configs")
     recorded = dict(nodes[0].body.get("config", {})) if nodes else {}
     kept = {key: recorded[key] for key in VOICE_KEYS if key in recorded}
+    if recorded.get("narration_voice") and not (resolved and resolved.narration_voice):
+        # Nothing names a voice this time: the one recorded at the first weave (the
+        # environment's then) stays, so a later env flip rewrites nothing (braidio#172).
+        kept["narration_voice"] = recorded["narration_voice"]
     final = (resolved or WeaveConfig()).with_(**kept)
     if delivery is not None and _voice_of(final) != _voice_of(resolved):
         import warnings
@@ -326,6 +332,33 @@ def resolve_config(
             stacklevel=3,
         )
     return final
+
+
+def _with_env_voice(config):
+    """``config`` with the narration voice the environment names recorded in it,
+    when it names none (braidio#172).
+
+    Only a project's first weave reaches here (nothing is rendered yet, so nothing
+    re-bills): the voice then lives in the weave-config node, and flipping
+    ``BRAIDIO_TTS_VOICE`` later cannot leave two 'current' episodes. A project that
+    already has narration renders is never rewritten.
+
+    >>> import os
+    >>> os.environ["BRAIDIO_TTS_VOICE"] = "v1"
+    >>> _with_env_voice(None).narration_voice
+    'v1'
+    >>> del os.environ["BRAIDIO_TTS_VOICE"]
+    >>> _with_env_voice(None) is None
+    True
+    """
+    import os
+
+    from braidio.tts import VOICE_ENV_VAR
+
+    env_voice = os.environ.get(VOICE_ENV_VAR)
+    if not env_voice or (config is not None and config.narration_voice):
+        return config
+    return (config or WeaveConfig()).with_(narration_voice=env_voice)
 
 
 def _voice_of(config) -> dict:

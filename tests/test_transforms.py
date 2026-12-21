@@ -1810,7 +1810,17 @@ def test_a_revert_reuses_the_original_take_without_synthesis(
     assert reverted.body["ordered_member_ids"][0] == first.body["ordered_member_ids"][0]
 
 
+@pytest.fixture
+def legacy_env_voice(monkeypatch):
+    """A project from before braidio#172: its environment voice was never recorded
+    in the weave-config, so an env flip still flips its voice (braidio#169)."""
+    import braidio.transforms as _t
+
+    monkeypatch.setattr(_t, "_with_env_voice", lambda config: config)
+
+
 def test_a_voice_flip_and_back_weaves_in_the_voice_the_voice_stage_chose(
+    legacy_env_voice,
     project, script_and_source, patched_synthesis, monkeypatch
 ):
     """braidio#169: the default voice comes from the environment, which no
@@ -2349,6 +2359,7 @@ def test_a_noop_reweave_walks_freshness_once(
 
 
 def test_after_a_voice_flip_and_back_the_status_names_the_episode_the_weave_returned(
+    legacy_env_voice,
     project, script_and_source, patched_synthesis, monkeypatch
 ):
     """braidio#172: an environment voice is in no node, so after A→B→A both
@@ -2370,6 +2381,7 @@ def test_after_a_voice_flip_and_back_the_status_names_the_episode_the_weave_retu
 
 
 def test_the_status_after_a_voice_change_walks_freshness_once(
+    legacy_env_voice,
     project, script_and_source, patched_synthesis, monkeypatch
 ):
     """Two fresh mixes make current_episode plan the voice stage per beat; it

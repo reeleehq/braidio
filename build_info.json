@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-20T16:26:22Z",
+  "built_at": "2026-12-21T03:10:07Z",
   "package": {
     "name": "braidio",
-    "version": "0.0.162",
+    "version": "0.0.163",
     "display_name": "braidio",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4138a2b99c75f3f709a2902924f6fdf1dadfb82a",
-    "short_commit": "4138a2b",
+    "commit": "77582c108e7536643d38c9b58004cf8227e82aa1",
+    "short_commit": "77582c1",
     "branch": "main",
     "tags": [
-      "0.0.162"
+      "0.0.163"
     ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/braidio",
-    "commit_url": "https://github.com/reeleehq/braidio/commit/4138a2b99c75f3f709a2902924f6fdf1dadfb82a",
+    "commit_url": "https://github.com/reeleehq/braidio/commit/77582c108e7536643d38c9b58004cf8227e82aa1",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/braidio",
-    "sha": "68a0f91987b1f7ce728e2bf9895dd0c8657ea2c5",
+    "sha": "4e40e301126e98387de7b8dec3f3035970549430",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50649298332",
-    "run_url": "https://github.com/reeleehq/braidio/actions/runs/50649298332",
+    "run_id": "50717812335",
+    "run_url": "https://github.com/reeleehq/braidio/actions/runs/50717812335",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,11 +62,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.162",
+    "latest": "0.0.163",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout 4138a2b99c75f3f709a2902924f6fdf1dadfb82a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout 77582c108e7536643d38c9b58004cf8227e82aa1\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

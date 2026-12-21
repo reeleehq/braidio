@@ -35,7 +35,9 @@ class PlannedPrices:
         """Sum over ``skeleton_ids``; ``None`` as soon as one is unknown or unremembered."""
         total = 0.0
         for sid in skeleton_ids:
-            price = self._prices.get(sid)  # one read: another thread may evict between two
+            price = self._prices.get(
+                sid
+            )  # one read: another thread may evict between two
             if price is None:
                 return None
             total += price

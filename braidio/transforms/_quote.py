@@ -4,7 +4,7 @@ A Transform whose ``plan`` is an empty ``Plan`` and whose ``execute`` calls a
 provider itself would read as a known $0 to any host that prices a stage from its
 Plan (braidio#278). The hook receives only the skeletons, not the project, so the
 price (computed in ``plan``, where the project is at hand) is remembered per
-skeleton id. A skeleton this instance did not plan has no remembered price:
+skeleton id (an upper bound: a cache hit spends nothing). A skeleton this instance did not plan has no remembered price:
 ``None``, unknown, never free.
 """
 
@@ -35,7 +35,8 @@ class PlannedPrices:
         """Sum over ``skeleton_ids``; ``None`` as soon as one is unknown or unremembered."""
         total = 0.0
         for sid in skeleton_ids:
-            if self._prices.get(sid) is None:
+            price = self._prices.get(sid)  # one read: another thread may evict between two
+            if price is None:
                 return None
-            total += self._prices[sid]
+            total += price
         return total

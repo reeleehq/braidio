@@ -1,4 +1,4 @@
-> built 2026-12-22 05:44 UTC from b824fe9 (main) · braidio 0.0.166. Details: build_info.json
+> built 2026-12-22 21:24 UTC from 53055fd (main) · braidio 0.0.168. Details: build_info.json
 
 # index.html.md
 
@@ -7302,7 +7302,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 05:44 UTC** from commit b824fe9 on branch main, for **braidio 0.0.166** (from pyproject.toml).
+This documentation was built on **2026-12-22 21:24 UTC** from commit 53055fd on branch main, for **braidio 0.0.168** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7311,9 +7311,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | b824fe966afe217d66adc32dda86238e950f1eca |
+| Commit              | 53055fdef27d0fa477ab3b2a8195802ee3711f9d |
 | Branch              | main                                     |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.0.168                                  |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/braidio      |
 
@@ -7322,9 +7322,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/braidio                                                              |
-| Run          | 50982675487                                                                   |
+| Run          | 51172263843                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | b824fe966afe217d66adc32dda86238e950f1eca (in the history of the built commit) |
+| Event commit | 7c70a1efec77a712cce2395c249e29433ede86bd (in the history of the built commit) |
 
 ## Tools
 
@@ -7349,13 +7349,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.166, the same as the documented version.
+Latest release: 0.0.168, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout b824fe966afe217d66adc32dda86238e950f1eca
+git checkout 53055fdef27d0fa477ab3b2a8195802ee3711f9d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

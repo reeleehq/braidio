@@ -43,7 +43,7 @@
 - [braidio.weave_config](_autosummary/braidio.weave_config.html.md): WeaveConfig — every editing choice for weaving narration + segments (#20).
 - [braidio.wire_limits](_autosummary/braidio.wire_limits.html.md): Constants the MCP tools and the genre ops both enforce: one definition each.
 - [For AI agents](ai-agents.html.md): braidio ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 05:44 UTC from commit b824fe9 on branch main, for braidio...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 21:24 UTC from commit 53055fd on branch main, for braidio...
 
 ## Optional
 

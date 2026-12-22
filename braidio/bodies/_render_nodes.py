@@ -205,10 +205,27 @@ class VoiceAssignmentBodyV1(BaseModel):
     seed: int = Field(0, description="Assignment seed (for reproducibility).")
 
 
-class NarrationRenderBodyV1(BaseModel):
-    """The audio Artifact for one synthesized narration turn + its cache key."""
+class _QuotedRenderBody(BaseModel):
+    """What a paid voice render is priced from, recorded by its plan (braidio#281).
+
+    Additive (every default ``None``): a row written before them loads, and its price
+    reads as unknown. They price the render and never decide it, so the reuse
+    comparison ignores them (``braidio.transforms._common.QUOTE_KEYS``).
+    """
 
     model_config = {"frozen": True, "extra": "forbid"}
+
+    billable_chars: Optional[int] = Field(
+        None, ge=0, description="Characters the voice provider bills (None: unknown)."
+    )
+    tts: Optional[str] = Field(
+        None, description="Registered voice backend billed (None: ElevenLabs)."
+    )
+    model_id: Optional[str] = Field(None, description="Voice model billed.")
+
+
+class NarrationRenderBodyV1(_QuotedRenderBody):
+    """The audio Artifact for one synthesized narration turn + its cache key."""
 
     cache_key: str = Field(..., description="hash(text, voice, model, settings).")
     artifact_id: Optional[str] = Field(
@@ -228,7 +245,7 @@ class NarrationRenderBodyV1(BaseModel):
     )
 
 
-class DialogueRenderBodyV1(BaseModel):
+class DialogueRenderBodyV1(_QuotedRenderBody):
     """The audio Artifact for one synthesized dialogue exchange + its cache key.
 
     The dialogue counterpart of :class:`NarrationRenderBodyV1`: one node per
@@ -236,8 +253,6 @@ class DialogueRenderBodyV1(BaseModel):
     production's ``dialogue-cast/v1``. ``cache_key`` hashes the turns, the
     cast's roles, model and settings — everything that reaches the audio.
     """
-
-    model_config = {"frozen": True, "extra": "forbid"}
 
     cache_key: str = Field(..., description="hash(turns, roles, model, settings).")
     artifact_id: Optional[str] = Field(

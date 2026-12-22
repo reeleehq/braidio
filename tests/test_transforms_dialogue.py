@@ -674,19 +674,123 @@ def test_the_weave_receipt_counts_dialogue_and_a_cache_hit_as_savings(
     assert cached.cache_hit_savings_usd == pytest.approx(talk)
 
 
-def test_a_dialogue_render_quotes_the_planned_text_and_an_unplanned_skeleton_is_unknown(
-    project, script, source, synthesis
-):
+# --- the quote a skeleton carries (braidio#281) ---------------------------------
+
+
+def _paid_skeletons(project):
+    """``{transform name: skeletons}`` for the project's two paid renders, planned."""
     import nw
     from nw import TransformInputs
 
+    (line,) = _tier(project, "narrative-beats")
+    (talk,) = _tier(project, "dialogue-beats")
+    voice = nw.get_transform("beat_to_voice_assignment.default")
+    voice.execute(project, *voice.plan(project, TransformInputs(primary=(line,))))
+    out = {}
+    for name, beat in (
+        ("narration_render.tts", line),
+        (braidio.transforms.DIALOGUE_RENDER_TRANSFORM, talk),
+    ):
+        plan, skeletons = nw.get_transform(name).plan(
+            project, TransformInputs(primary=(beat,))
+        )
+        assert plan.calls == ()
+        out[name] = skeletons
+    return out
+
+
+def _saved_and_read_back(skeletons):
+    """The skeletons as another process reads them: through JSON."""
+    from lacing import Annotation
+
+    return tuple(Annotation.model_validate_json(s.model_dump_json()) for s in skeletons)
+
+
+def test_a_saved_skeleton_is_quoted_by_an_instance_that_never_planned_it(
+    project, script, source, synthesis, monkeypatch
+):
+    import nw
+    from braidio.cost import RATE_ENV_VAR
+
+    monkeypatch.setenv(RATE_ENV_VAR, "0.1")
     braidio.transforms.ingest_script(project, script, source=source)
-    (beat,) = _tier(project, "dialogue-beats")
-    dialogue = nw.get_transform(braidio.transforms.DIALOGUE_RENDER_TRANSFORM)
-    plan, skeletons = dialogue.plan(project, TransformInputs(primary=(beat,)))
-    assert plan.calls == ()
-    price = dialogue.quote(skeletons)
-    assert price is not None and price > 0
-    # a skeleton this instance never planned: unknown, never free
-    other = type(dialogue)()
-    assert other.quote(skeletons) is None
+    chars = {
+        "narration_render.tts": len("Opening line."),
+        braidio.transforms.DIALOGUE_RENDER_TRANSFORM: sum(len(t) for _r, t in TURNS),
+    }
+    for name, skeletons in _paid_skeletons(project).items():
+        elsewhere = type(nw.get_transform(name))()
+        saved = _saved_and_read_back(skeletons)
+        assert elsewhere.quote(saved) == pytest.approx(chars[name] / 1000 * 0.1)
+        assert elsewhere.quote(saved * 2) == pytest.approx(chars[name] / 1000 * 0.2)
+
+        # today's rate prices it, not the rate of the day it was planned
+        monkeypatch.setenv(RATE_ENV_VAR, "0.3")
+        assert elsewhere.quote(saved) == pytest.approx(chars[name] / 1000 * 0.3)
+        # no rate, or a body from before the fields: unknown, never free
+        monkeypatch.setenv(RATE_ENV_VAR, "none")
+        assert elsewhere.quote(saved) is None
+        monkeypatch.setenv(RATE_ENV_VAR, "0.1")
+        old = saved[0].model_copy(update={"body": {"cache_key": "k"}})
+        assert elsewhere.quote((old,)) is None
+        assert elsewhere.quote((*saved, old)) is None
+
+
+def test_a_skeleton_is_quoted_at_its_own_backend_s_rate(monkeypatch):
+    from types import SimpleNamespace
+
+    from braidio.transforms._quote import quote_fields, quote_skeletons
+    from braidio.tts import register_tts, unregister_tts
+
+    def skeleton(text, tts):
+        return SimpleNamespace(body=quote_fields(text, tts=tts))
+
+    register_tts(
+        "quoted", lambda text, voice=None: (b"", "mp3"), usd_per_1k_chars=2.0
+    )
+    try:
+        assert quote_skeletons([skeleton("x" * 500, "quoted")]) == pytest.approx(1.0)
+    finally:
+        unregister_tts("quoted")
+    assert quote_skeletons([skeleton("x" * 500, "quoted")]) is None  # not registered
+    assert quote_skeletons([skeleton("", None)]) == 0.0  # nothing to say is free
+
+
+def test_renders_written_before_the_quote_fields_are_reused_not_billed_again(
+    project, script, source, synthesis, monkeypatch
+):
+    """The fields price a render and never decide it: a project woven by the build
+    before braidio#281 re-weaves as a no-op."""
+    from braidio.transforms import _dialogue, _narration
+    from braidio.transforms._common import QUOTE_KEYS
+
+    def before(model):
+        class Before(model):
+            def model_dump(self, **kw):
+                dumped = super().model_dump(**kw)
+                return {k: v for k, v in dumped.items() if k not in QUOTE_KEYS}
+
+        return Before
+
+    with monkeypatch.context() as old_build:
+        for module, name in (
+            (_narration, "NarrationRenderBodyV1"),
+            (_dialogue, "DialogueRenderBodyV1"),
+        ):
+            old_build.setattr(module, name, before(getattr(module, name)))
+        first = braidio.weave_project(project, script, source=source)
+    renders = _tier(project, "narration-renders") + _tier(project, "dialogue-renders")
+    assert len(renders) == 2
+    assert not any(QUOTE_KEYS & set(r.body) for r in renders)
+
+    def _billed(*a, **kw):
+        raise AssertionError("an unchanged beat was synthesized again")
+
+    monkeypatch.setattr(braidio, "narrate", _billed)
+    monkeypatch.setattr(braidio, "render_dialogue", _billed)
+    again = braidio.weave_project(project, script, source=source, return_receipt=True)
+    assert again.cost_usd_actual == 0.0
+    assert {r.id for r in renders} == _ids(project, "narration-renders") | _ids(
+        project, "dialogue-renders"
+    )
+    assert _ids(project, "episode-renders") == {first.id}

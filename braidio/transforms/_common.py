@@ -170,8 +170,16 @@ def beat_ordinal(beat: Annotation) -> int:
     return int(beat.body.get("beat_id", "0") or 0)
 
 
+#: Body fields that only price a render (:mod:`braidio.transforms._quote`). Nothing they
+#: hold reaches the audio beyond what the ``cache_key`` already names, so they are no
+#: part of the planned value: a render written before they existed (braidio#281) still
+#: equals today's skeleton and is reused, not billed again.
+QUOTE_KEYS = frozenset({"billable_chars", "tts", "model_id"})
+
+
 def planned_value(ann: Annotation) -> dict:
-    """``ann.body`` minus its :data:`RENDER_OUTPUT_KEYS` — what its plan decided.
+    """``ann.body`` minus its :data:`RENDER_OUTPUT_KEYS` and :data:`QUOTE_KEYS` —
+    what its plan decided.
 
     JSON-normalised, because a skeleton's body is a python-mode dump (tuples)
     and a stored node's is what came back from the store (lists); the wire
@@ -179,7 +187,8 @@ def planned_value(ann: Annotation) -> dict:
     """
     import json
 
-    planned = {k: v for k, v in ann.body.items() if k not in RENDER_OUTPUT_KEYS}
+    left_out = RENDER_OUTPUT_KEYS | QUOTE_KEYS
+    planned = {k: v for k, v in ann.body.items() if k not in left_out}
     return json.loads(json.dumps(planned, sort_keys=True, default=str))
 
 

@@ -307,11 +307,10 @@ def test_narration_render_reports_real_cost(
     assert result.cost_usd_actual == pytest.approx(expected)
     assert result.artifacts[0].cost_usd == pytest.approx(expected)
     assert result.has_unknown_costs is False  # priced: the number is the truth
-    # the pre-run quote is the same number, and a skeleton nobody planned is unknown
-    # (braidio#278): the empty Plan must not read as free
+    # the pre-run quote is the same number: the empty Plan must not read as free
+    # (braidio#278)
     assert plan1.calls == ()
     assert narration.quote(skel1) == pytest.approx(expected)
-    assert type(narration)().quote(skel1) is None
 
 
 def test_narration_render_cache_hit_reports_savings(
@@ -2009,6 +2008,10 @@ def test_a_replaced_take_is_heard_on_reweave_with_no_synthesis(
     assert heard.body["source"] == "upload"
     assert heard.body["cache_key"] == f"upload:{override.body['artifact_id']}"
     assert heard.body["duration_s"] == _RECORDING_S
+    # a recording is a known zero to any host that prices the skeleton (braidio#281)
+    import nw
+
+    assert nw.get_transform("narration_render.tts").quote((heard,)) == 0.0
     assert override.id in annotation_parents(heard)
     assert override.body["artifact_id"] in heard.provenance.was_derived_from
     assert Path(woven[0].path) == url_to_path(override.body["url"])

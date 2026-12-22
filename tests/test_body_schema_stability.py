@@ -378,11 +378,19 @@ PINNED: dict[str, dict] = {
             # additive (commentary-studio plan §3): an uploaded take vs TTS
             "source": 'string = "tts"',
             "url": "string|null = null",
+            # additive (braidio#281): what the render is priced from
+            "billable_chars": "integer(minimum=0)|null = null",
+            "model_id": "string|null = null",
+            "tts": "string|null = null",
         },
     },
     "DialogueRenderBodyV1": {
         "required": frozenset({"cache_key"}),
         "fields": {
+            # additive (braidio#281): what the render is priced from
+            "billable_chars": "integer(minimum=0)|null = null",
+            "model_id": "string|null = null",
+            "tts": "string|null = null",
             "artifact_id": "string|null = null",
             "cache_key": "string",
             "duration_s": "number = 0.0",

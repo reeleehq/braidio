@@ -50,7 +50,7 @@ from braidio.bodies._render_nodes import (
     NarrationRenderBodyV1,
 )
 from braidio.cost import backend_cost_usd
-from braidio.transforms._quote import PlannedPrices
+from braidio.transforms._quote import quote_fields, quote_skeletons
 from braidio.delivery import model_supports_speed
 from braidio.render import narrate_turns, plan_beat_turns
 from braidio.tts import (
@@ -273,14 +273,11 @@ class NarrationRenderTTS(BaseTransform):
     )
     output_kind = NARRATION_RENDER_V1
 
-    def __init__(self):
-        self._prices = PlannedPrices()
-
     def quote(self, skeletons, *, params=None):
         """What ``execute`` pays the voice provider, outside the (empty) Plan: the
-        planned text's rate (unknown for a skeleton this instance did not plan,
-        or a backend with no rate), and nothing for a person's recording."""
-        return self._prices.total(s.id for s in skeletons)
+        planned text's rate (unknown for a body that records no characters, or a
+        backend with no rate), and nothing for a person's recording."""
+        return quote_skeletons(skeletons)
 
     def plan(
         self, project, inputs: TransformInputs, *, params=None
@@ -294,14 +291,16 @@ class NarrationRenderTTS(BaseTransform):
             body = NarrationRenderBodyV1(
                 cache_key=upload_cache_key(override.body["artifact_id"]),
                 source=NARRATION_SOURCE_UPLOAD,
+                **quote_fields(""),  # nobody bills a recording
             )
             context = {VOICE_ASSIGNMENT_V1: (va,), TAKE_OVERRIDE_V1: (override,)}
-            price = 0.0
         else:
             cfg = singleton(project, TIER_WEAVE_CONFIG)
             r = _render_inputs(beat, va, cfg)
-            body = NarrationRenderBodyV1(cache_key=r.cache_key(self))
-            price = backend_cost_usd(r.text, tts=r.tts, model_id=r.model_id)
+            body = NarrationRenderBodyV1(
+                cache_key=r.cache_key(self),
+                **quote_fields(r.text, tts=r.tts, model_id=r.model_id),
+            )
             context = {VOICE_ASSIGNMENT_V1: (va,), WEAVE_CONFIG_V1: (cfg,)}
 
         full = TransformInputs(primary=(beat,), context=context)
@@ -313,7 +312,6 @@ class NarrationRenderTTS(BaseTransform):
             body_schema_uri=NARRATION_RENDER_V1,
             provenance=derive_provenance(self, full, attributed_to="agent:braidio"),
         )
-        self._prices.remember(skeleton.id, price)
         return Plan(calls=()), (skeleton,)
 
     def execute(

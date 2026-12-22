@@ -2,43 +2,49 @@
 
 A Transform whose ``plan`` is an empty ``Plan`` and whose ``execute`` calls a
 provider itself would read as a known $0 to any host that prices a stage from its
-Plan (braidio#278). The hook receives only the skeletons, not the project, so the
-price (computed in ``plan``, where the project is at hand) is remembered per
-skeleton id (an upper bound: a cache hit spends nothing). A skeleton this instance did not plan has no remembered price:
-``None``, unknown, never free.
+Plan (braidio#278). The hook receives only the skeletons, not the project, so
+``plan`` records on each skeleton's body what its price is made of (the
+characters billed, the voice backend, the model) and :func:`quote_skeletons`
+prices from those alone. A host may then plan in one process and quote in
+another, or quote a row it saved (braidio#281).
+
+The price is today's rate, and an upper bound: a cache hit spends nothing. A body
+with no recorded characters (written before the fields existed) is ``None``,
+unknown, never free.
 """
 
 from __future__ import annotations
 
-from collections import OrderedDict
-from typing import Optional
-from uuid import UUID
+from typing import Iterable, Optional
 
-DFLT_REMEMBERED = 4096
-"""How many skeleton prices one Transform keeps; the oldest are forgotten first."""
+from braidio.cost import billable_chars, chars_cost_usd
 
 
-class PlannedPrices:
-    """A bounded ``skeleton id -> USD (or None)`` memory, filled by ``plan``."""
+def quote_fields(
+    text: str, *, tts: Optional[str] = None, model_id: Optional[str] = None
+) -> dict:
+    """The body fields a render skeleton carries so it can be priced alone.
 
-    def __init__(self, maxsize: int = DFLT_REMEMBERED):
-        self._maxsize = maxsize
-        self._prices: "OrderedDict[UUID, Optional[float]]" = OrderedDict()
+    Their names are :data:`braidio.transforms._common.QUOTE_KEYS`, which the reuse
+    comparison leaves out: they price a render and never decide one.
 
-    def remember(self, skeleton_id: UUID, usd: Optional[float]) -> None:
-        self._prices[skeleton_id] = usd
-        self._prices.move_to_end(skeleton_id)
-        while len(self._prices) > self._maxsize:
-            self._prices.popitem(last=False)
+    >>> quote_fields("hello", model_id="m")
+    {'billable_chars': 5, 'tts': None, 'model_id': 'm'}
+    """
+    return {"billable_chars": billable_chars(text), "tts": tts, "model_id": model_id}
 
-    def total(self, skeleton_ids) -> Optional[float]:
-        """Sum over ``skeleton_ids``; ``None`` as soon as one is unknown or unremembered."""
-        total = 0.0
-        for sid in skeleton_ids:
-            price = self._prices.get(
-                sid
-            )  # one read: another thread may evict between two
-            if price is None:
-                return None
-            total += price
-        return total
+
+def quote_skeletons(skeletons: Iterable) -> Optional[float]:
+    """USD to render ``skeletons``; ``None`` as soon as one has no known price."""
+    total = 0.0
+    for skeleton in skeletons:
+        chars = skeleton.body.get("billable_chars")
+        if chars is None:
+            return None
+        price = chars_cost_usd(
+            chars, tts=skeleton.body.get("tts"), model_id=skeleton.body.get("model_id")
+        )
+        if price is None:
+            return None
+        total += price
+    return total

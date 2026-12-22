@@ -108,13 +108,7 @@ def tts_cost_usd(
     >>> tts_cost_usd("")
     0.0
     """
-    chars = billable_chars(text)
-    if chars == 0:
-        return 0.0
-    rate = usd_per_1k_chars(model_id)
-    if rate is None:
-        return None
-    return round(chars / 1000 * rate, 6)
+    return chars_cost_usd(billable_chars(text), tts=None, model_id=model_id)
 
 
 def backend_cost_usd(
@@ -132,14 +126,29 @@ def backend_cost_usd(
     >>> backend_cost_usd("hi", tts="not-registered") is None
     True
     """
+    return chars_cost_usd(billable_chars(text), tts=tts, model_id=model_id)
+
+
+def chars_cost_usd(
+    chars: int, *, tts: Optional[str], model_id: Optional[str] = None
+) -> Optional[float]:
+    """:func:`backend_cost_usd` for a character count, when the text is not at hand
+    (a render skeleton records the count, braidio#281).
+
+    >>> chars_cost_usd(0, tts="not-registered")
+    0.0
+    >>> chars_cost_usd(5, tts=None) == tts_cost_usd("hello")
+    True
+    """
     from braidio.tts import TTS_BACKENDS
 
-    if not tts:
-        return tts_cost_usd(text, model_id=model_id)
-    if billable_chars(text) == 0:
+    if chars == 0:
         return 0.0
-    backend = TTS_BACKENDS.get(tts)
-    return None if backend is None else backend.cost_usd(text or "")
+    if tts:
+        backend = TTS_BACKENDS.get(tts)
+        return None if backend is None else backend.chars_cost_usd(chars)
+    rate = usd_per_1k_chars(model_id)
+    return None if rate is None else round(chars / 1000 * rate, 6)
 
 
 @dataclass(frozen=True)

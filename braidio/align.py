@@ -62,7 +62,14 @@ from braidio.captions import Cue, _wrap
 from braidio.script import Dialogue, Narration, Script
 from braidio.timeline import TimelineBreakdown, build_timeline
 
-__all__ = ["Alignment", "TimedWord", "align_script", "time_words", "tokens"]
+__all__ = [
+    "Alignment",
+    "TimedWord",
+    "align_script",
+    "authored_words",
+    "time_words",
+    "tokens",
+]
 
 #: Timeline beat granularities :func:`align_script` knows.
 UNITS = ("paragraph", "beat")
@@ -227,6 +234,33 @@ class TimedWord:
     measured: bool = True
 
 
+def authored_words(
+    text: str, *, normalize: Callable[[str], list[str]] = tokens
+) -> list[str]:
+    """The words of an authored ``text`` as they are timed, each with its punctuation.
+
+    ``[tags]`` and ``<break/>`` markup is not spoken, so it is no word, and a mark standing
+    alone ("—") stays with the word before it (the first word, when it opens the text).
+
+    >>> authored_words("[softly] — I did — ask!")
+    ['— I', 'did —', 'ask!']
+
+    Raises:
+        ValueError: ``text`` has no word to speak.
+    """
+    words: list[str] = []
+    for word in _clean(text).split():
+        if normalize(word) or not words:
+            words.append(word)
+        else:
+            words[-1] += f" {word}"
+    if len(words) > 1 and not normalize(words[0]):
+        words[:2] = [" ".join(words[:2])]
+    if not any(normalize(word) for word in words):
+        raise ValueError("the text has no word to time")
+    return words
+
+
 def time_words(
     text: str,
     words: Iterable[Mapping[str, Any]],
@@ -238,11 +272,9 @@ def time_words(
     """Time every word of the authored ``text`` on the audio ``words`` were heard in.
 
     ``words`` and ``normalize`` are as in :func:`align_script`; ``duration_s`` is the
-    audio's length. The authored spelling is kept. ``[tags]`` and ``<break/>`` markup is
-    not spoken, so it has no word, and a mark standing alone ("—") stays with the word
-    before it. The words come in order, never overlap, and stay inside the audio. A word
-    is what stands between spaces, so a language written without them is not timed word by
-    word.
+    audio's length. The words are those of :func:`authored_words`; they come in order,
+    never overlap, and stay inside the audio. A word is what stands between spaces, so a
+    language written without them is not timed word by word.
 
     >>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
     ...          {"text": "ask", "start": 0.6, "end": 0.9}]
@@ -253,22 +285,15 @@ def time_words(
     ask! 0.6 0.9 True
 
     Raises:
-        ValueError: no words in ``text`` or none heard; heard words out of order or well
-            past ``duration_s``; or fewer than ``min_matched`` of the authored words were
+        ValueError: no words in ``text`` or none heard; heard words out of order, ending
+            before they start, or well past ``duration_s``; or fewer than ``min_matched`` of the authored words were
             heard (0 to 1; likely the wrong audio).
     """
     from mixing.transcript import align_words
 
-    authored: list[str] = []
-    for word in _clean(text).split():
-        if normalize(word) or not authored:
-            authored.append(word)
-        else:
-            authored[-1] += f" {word}"
-    if len(authored) > 1 and not normalize(authored[0]):
-        authored[:2] = [" ".join(authored[:2])]
-    if not any(normalize(word) for word in authored):
-        raise ValueError("the text has no word to time")
+    if not 0 <= min_matched <= 1:
+        raise ValueError(f"min_matched is a share, 0 to 1, got {min_matched}")
+    authored = authored_words(text, normalize=normalize)
     spoken = _heard(words, duration_s=duration_s)
     aligned = align_words(
         authored,
@@ -328,6 +353,11 @@ def _speech(words) -> list[tuple[str, float, float]]:
         start, end = w.get("start"), w.get("end")
         if not text or start is None or end is None:
             continue
+        if not 0 <= float(start) <= float(end):
+            raise ValueError(
+                f"{text!r} is said to be spoken from {start}s to {end}s: "
+                "these are no times on this audio's clock"
+            )
         if out and float(start) < out[-1][1]:
             raise ValueError(
                 f"words are out of order: {text!r} starts at {start}s, before the "

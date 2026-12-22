@@ -105,6 +105,10 @@ ElevenLabs TTS is braidio's only spend (everything else is local ffmpeg). `braid
 
 A narration take in a woven project knows its length and nothing of its inside. `braidio.transforms.time_take(project, beat, words)` records where each word of the line is spoken: `words` is what a recogniser or forced aligner heard in the take (`{"text", "start", "end"}`), or a function of the audio's path that returns it. The record keeps the authored words, marks the ones nobody heard with `measured=False`, and changes nothing already made: no render is rewritten and the mix stays fresh. `take_timing(project, beat)` reads it back. Without a project, `braidio.time_words(text, words, duration_s=...)` is the same alignment as a plain function.
 
+### Trim a take by its text
+
+`braidio.transforms.trim_take(project, beat, "the line with words left out")` cuts those words from a timed take, a person's recording or a synthesized one, with no synthesis and no spend. Weave the script with that line as the beat and the trim is heard; until then the whole take still plays, and bringing the words back brings the recording back. `preview_trim` takes the same arguments and says what would go, writing nothing. Cuts fall in the middle of the pauses around what is removed; one beside a word the recogniser never heard is refused. Without a project, `braidio.plan_trim(timed_words, text, duration_s=...)` plans the same cuts.
+
 ### A conversation as addressable lines
 
 `braidio.render_dialogue_lines(turns, cast, out_path=...)` voices a multi-speaker exchange in one Text-to-Dialogue pass (so the cross-turn prosody is kept) and returns a `DialogueTake`: the deliverable, a lossless FLAC master, and one timed `DialogueLine` per turn. `braidio.rerender_line(take, index, text=...)` re-voices one turn alone and splices it into the master (`mixing.splice`), so only that line's characters are billed and the other lines do not degrade; `braidio.line_cost(take, index)` quotes it first. A take round-trips through `to_dict` / `from_dict`. Edits of one take must be serialized by the caller (last writer wins). The voicing is a seam: `synthesize=` takes any `LineSynthesizer`.

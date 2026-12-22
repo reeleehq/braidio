@@ -27,7 +27,7 @@ from typing import Any, Optional, Union
 
 from lacing import Annotation
 
-from braidio.align import DFLT_MIN_MATCHED, time_words
+from braidio.align import DFLT_MIN_MATCHED, TimedWord, time_words
 from braidio.bodies import TAKE_TIMING_V1, TakeTimingBodyV1
 from braidio.transforms._common import TIER_TAKE_TIMING, media_path, node_ref
 from braidio.transforms._takes import (
@@ -78,12 +78,19 @@ def time_take(
         duration_s=_recording_duration(path),
         min_matched=min_matched,
     )
+    return _record_timing(project, take["artifact_id"], text_digest(text), timed)
+
+
+def _record_timing(
+    project, artifact_id: str, digest: str, words: Iterable[TimedWord]
+) -> Annotation:
+    """Write (or rewrite) the timing of recording ``artifact_id`` for the words of ``digest``."""
     body = TakeTimingBodyV1(
-        artifact_id=take["artifact_id"],
-        text_digest=text_digest(text),
-        words=tuple(asdict(w) for w in timed),
+        artifact_id=artifact_id,
+        text_digest=digest,
+        words=tuple(asdict(w) for w in words),
     ).model_dump(mode="json")
-    current = _timing_of(project, take["artifact_id"], body["text_digest"])
+    current = _timing_of(project, artifact_id, digest)
     if current is not None and current.body == body:
         return current
     ann = Annotation(
@@ -93,7 +100,7 @@ def time_take(
         body=body,
         body_schema_uri=TAKE_TIMING_V1,
         provenance=_content_provenance(
-            take["artifact_id"], generated_by=TIME_TAKE, activity="derive"
+            artifact_id, generated_by=TIME_TAKE, activity="derive"
         ),
     )
     if current is not None:

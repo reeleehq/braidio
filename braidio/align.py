@@ -69,6 +69,7 @@ __all__ = [
     "authored_words",
     "time_words",
     "tokens",
+    "unscripted_words",
 ]
 
 #: Timeline beat granularities :func:`align_script` knows.
@@ -286,8 +287,9 @@ def time_words(
 
     Raises:
         ValueError: no words in ``text`` or none heard; heard words out of order, ending
-            before they start, or well past ``duration_s``; or fewer than ``min_matched`` of the authored words were
-            heard (0 to 1; likely the wrong audio).
+            well before they start, or well outside the audio; or fewer than
+            ``min_matched`` of the authored words were heard (0 to 1; likely the wrong
+            audio).
     """
     from mixing.transcript import align_words
 
@@ -295,6 +297,12 @@ def time_words(
         raise ValueError(f"min_matched is a share, 0 to 1, got {min_matched}")
     authored = authored_words(text, normalize=normalize)
     spoken = _heard(words, duration_s=duration_s)
+    for word, start, end in spoken:
+        if start < -_CLOCK_SLACK_S or end < start - _CLOCK_SLACK_S:
+            raise ValueError(
+                f"{word!r} is said to be spoken from {start}s to {end}s: "
+                "these are no times on this audio's clock"
+            )
     aligned = align_words(
         authored,
         spoken,
@@ -317,6 +325,33 @@ def time_words(
         at = min(max(end, start), duration_s)
         timed.append(TimedWord(word, start, at, measured=k in aligned.anchors))
     return tuple(timed)
+
+
+def unscripted_words(
+    words: Iterable[Mapping[str, Any]],
+    timed: Sequence[TimedWord],
+    *,
+    duration_s: float,
+) -> tuple[TimedWord, ...]:
+    """What was said between the ``timed`` words and is in no script: an "um", an ad-lib.
+
+    ``words`` are those :func:`time_words` was given and ``timed`` what it returned. A
+    pause with one of these in it is no pause, so a cut has to know of them.
+
+    >>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
+    ...          {"text": "ask", "start": 0.6, "end": 0.9}]
+    >>> [w.text for w in unscripted_words(heard, time_words("I ask", heard, duration_s=1), duration_s=1)]
+    ['um']
+    """
+
+    def in_a_timed_word(at: float) -> bool:
+        return any(w.start_s <= at <= w.end_s for w in timed)
+
+    return tuple(
+        TimedWord(text, max(start, 0.0), max(end, start, 0.0))
+        for text, start, end in _heard(words, duration_s=duration_s)
+        if not in_a_timed_word((start + end) / 2)
+    )
 
 
 _NOTHING_MATCHED = (
@@ -353,11 +388,6 @@ def _speech(words) -> list[tuple[str, float, float]]:
         start, end = w.get("start"), w.get("end")
         if not text or start is None or end is None:
             continue
-        if not 0 <= float(start) <= float(end):
-            raise ValueError(
-                f"{text!r} is said to be spoken from {start}s to {end}s: "
-                "these are no times on this audio's clock"
-            )
         if out and float(start) < out[-1][1]:
             raise ValueError(
                 f"words are out of order: {text!r} starts at {start}s, before the "

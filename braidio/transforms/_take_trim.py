@@ -10,6 +10,10 @@ Nothing is taken away until then, or after. The record is **for the new words**,
 the take that says the old ones, so a script left as it was still plays the whole take,
 and one that brings the words back brings the recording back too.
 
+A trimmed synthesized take is kept like a recording: its words are the ones that were
+spoken, in the voice that spoke them, so changing the production's voice later does not
+change it. :func:`~braidio.transforms.restore_take` has the line synthesized again.
+
 Cuts are lossless (:func:`mixing.splice.replace_span_file`, FLAC), so trimming a trim does
 not wear the voice down, and the new take is timed from the old one's words: it can be
 trimmed again without another transcript.
@@ -32,20 +36,18 @@ from braidio.transforms._take_timing import (
     _timing_of,
 )
 from braidio.transforms._takes import (
+    TRIM_TAKE,
     _ATTRIBUTED_TO,
     _content_provenance,
     _narration_beat,
-    _overrides_now,
-    _overrides_of,
+    _overrides_saying,
     _recording_duration,
     _refuse_imported,
     _store_recording,
+    _trims_of,
     _write_override,
     text_digest,
 )
-
-#: The ``was_generated_by`` of a trimmed take and of its override.
-TRIM_TAKE = "braidio:trim_take"
 
 
 def preview_trim(project, beat, text: str) -> TextTrim:
@@ -64,8 +66,9 @@ def trim_take(project, beat, text: str) -> Annotation:
     ``text`` is its text with words left out, exactly as the script will read (see
     :func:`braidio.take_trim.plan_trim` for what may change with them). The take must have
     been timed (:func:`~braidio.transforms.time_take`). To hear it, weave the script with
-    ``text`` as that beat; until then this take is not used. Trimming the same words to
-    another text replaces the trim that was waiting.
+    ``text`` as that beat; until then this take is not used. Trimming the same take to
+    another text replaces the trim that was waiting; a recording made for other words of
+    the beat stays.
 
     Raises ``ValueError`` when the take was never timed or is an imported production's,
     or when the cut cannot be made.
@@ -83,7 +86,6 @@ def trim_take(project, beat, text: str) -> Annotation:
         copy = _store_recording(project, shorter, artifact_id=artifact_id)
     digest = text_digest(text)
     beat_id = str(node.body["beat_id"])
-    in_use = {o.id for o in _overrides_now(project, node)}
     override = _write_override(
         project,
         beat_id=beat_id,
@@ -91,7 +93,14 @@ def trim_take(project, beat, text: str) -> Annotation:
         copy=copy,
         duration=duration,
         digest=digest,
-        replacing=[o for o in _overrides_of(project, beat_id) if o.id not in in_use],
+        replacing=[
+            *_overrides_saying(project, beat_id, digest),
+            *(
+                o
+                for o in _trims_of(project, beat_id, take["artifact_id"])
+                if o.body["text_digest"] != digest
+            ),
+        ],
         provenance=_content_provenance(
             artifact_id,
             take["artifact_id"],
@@ -99,7 +108,13 @@ def trim_take(project, beat, text: str) -> Annotation:
             activity="derive",
         ),
     )
-    _record_timing(project, artifact_id, digest, _inside(trim.words, duration))
+    _record_timing(
+        project,
+        artifact_id,
+        digest,
+        _inside(trim.words, duration),
+        unscripted=_inside(trim.unscripted, duration),
+    )
     return override
 
 
@@ -118,9 +133,23 @@ def _planned(project, beat, text: str) -> tuple[Annotation, dict, Path, TextTrim
     path = media_path(
         project.root, take, what=f"the take of beat {node.body['beat_id']!r}"
     )
-    words = [TimedWord(**w) for w in timing.body["words"]]
-    trim = plan_trim(words, text, duration_s=_recording_duration(path))
+    words, unscripted = (
+        [TimedWord(**w) for w in timing.body.get(kind) or ()]
+        for kind in ("words", "unscripted")
+    )
+    trim = plan_trim(
+        words, text, duration_s=_decoded_duration(path), unscripted=unscripted
+    )
     return node, take, path, trim
+
+
+def _decoded_duration(path: Path) -> float:
+    """The length of the audio itself: a header can be wrong (an MP3 without one), and a
+    closing cut that stopped at what it says would leave the rest to be heard."""
+    from mixing.decode import decode_float_chunks
+
+    rate, chunks = decode_float_chunks(path)
+    return sum(len(chunk) for chunk in chunks) / rate
 
 
 def _cut(src: Path, cuts, out: Path) -> Path:

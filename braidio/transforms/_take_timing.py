@@ -27,7 +27,7 @@ from typing import Any, Optional, Union
 
 from lacing import Annotation
 
-from braidio.align import DFLT_MIN_MATCHED, TimedWord, time_words
+from braidio.align import DFLT_MIN_MATCHED, TimedWord, time_words, unscripted_words
 from braidio.bodies import TAKE_TIMING_V1, TakeTimingBodyV1
 from braidio.transforms._common import TIER_TAKE_TIMING, media_path, node_ref
 from braidio.transforms._takes import (
@@ -60,7 +60,8 @@ def time_take(
     (:func:`~braidio.transforms.replace_take`), else the one the current mix plays.
     ``words`` is what was heard in that audio, or a function of the audio's path that
     returns it. The words recorded are the **authored** ones; a word nobody heard has
-    ``measured=False`` and times spread between its neighbours. Nothing else in the
+    ``measured=False`` and times spread between its neighbours, and what was heard and is
+    not in the text ("um") is kept apart, as ``unscripted``. Nothing else in the
     project changes or reads stale. Timing the same take again replaces its record.
 
     Raises ``ValueError`` when the take no longer says the beat's current words, or
@@ -72,23 +73,32 @@ def time_take(
     take = _current_take(project, node)
     path = media_path(project.root, take, what=f"the take of beat {_name(node)}")
     text = node.body.get("text", "") or ""
-    timed = time_words(
-        text,
-        words(path) if callable(words) else words,
-        duration_s=_recording_duration(path),
-        min_matched=min_matched,
+    heard = list(words(path) if callable(words) else words)
+    duration = _recording_duration(path)
+    timed = time_words(text, heard, duration_s=duration, min_matched=min_matched)
+    return _record_timing(
+        project,
+        take["artifact_id"],
+        text_digest(text),
+        timed,
+        unscripted=unscripted_words(heard, timed, duration_s=duration),
     )
-    return _record_timing(project, take["artifact_id"], text_digest(text), timed)
 
 
 def _record_timing(
-    project, artifact_id: str, digest: str, words: Iterable[TimedWord]
+    project,
+    artifact_id: str,
+    digest: str,
+    words: Iterable[TimedWord],
+    *,
+    unscripted: Iterable[TimedWord] = (),
 ) -> Annotation:
     """Write (or rewrite) the timing of recording ``artifact_id`` for the words of ``digest``."""
     body = TakeTimingBodyV1(
         artifact_id=artifact_id,
         text_digest=digest,
         words=tuple(asdict(w) for w in words),
+        unscripted=tuple(asdict(w) for w in unscripted),
     ).model_dump(mode="json")
     current = _timing_of(project, artifact_id, digest)
     if current is not None and current.body == body:

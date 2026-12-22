@@ -86,6 +86,8 @@ from braidio.transforms._common import (
 TAKES_SUBDIR = ("data", "takes")
 #: The ``was_generated_by`` of a take-override node and of its recording.
 REPLACE_TAKE = "braidio:replace_take"
+#: The ``was_generated_by`` of a trimmed take and of its override (``_take_trim.py``).
+TRIM_TAKE = "braidio:trim_take"
 #: Who a take-override is attributed to (what ingest's authored nodes say).
 _ATTRIBUTED_TO = "agent:braidio"
 #: Prefix of a narration render's ``cache_key`` when it is spoken by a
@@ -185,8 +187,9 @@ def replace_take(project, beat, recording) -> Annotation:
     The recording must be playable audio with a positive duration. It is
     copied into the project by content (``data/takes/<artifact_id><suffix>``),
     so the take does not depend on where it was uploaded from, and recorded
-    against the beat's current text. A beat that already has an override has
-    it rewritten under the same id (one override per beat). Nothing is heard
+    against the beat's current text. An override the beat already has for these words is
+    rewritten under the same id, and a trim still waiting that was cut from the take this
+    one replaces goes with it; a recording made for other words stays. Nothing is heard
     until the project is re-woven: run ``weave_project`` again with the same
     script (:func:`preview_take` says what will move).
     """
@@ -201,14 +204,20 @@ def replace_take(project, beat, recording) -> Annotation:
         was_attributed_to=_ATTRIBUTED_TO,
     ).asset_id
     dst = _store_recording(project, src, artifact_id=artifact_id)
+    beat_id = str(node.body["beat_id"])
+    replaced = _overrides_now(project, node)
+    old = {o.body["artifact_id"] for o in replaced} or _woven_artifacts(project, node)
     return _write_override(
         project,
-        beat_id=str(node.body["beat_id"]),
+        beat_id=beat_id,
         artifact_id=artifact_id,
         copy=dst,
         duration=duration,
         digest=text_digest(node.body.get("text", "") or ""),
-        replacing=_overrides_of(project, str(node.body["beat_id"])),
+        replacing=[
+            *replaced,
+            *(o for a in old - {artifact_id} for o in _trims_of(project, beat_id, a)),
+        ],
         provenance=_content_provenance(
             artifact_id, generated_by=REPLACE_TAKE, activity="import"
         ),
@@ -290,12 +299,36 @@ def _overrides_of(project, beat_id: str) -> list[Annotation]:
 
 def _overrides_now(project, beat: Annotation) -> list[Annotation]:
     """The overrides of narration ``beat`` made for the words it says now."""
-    current = text_digest(beat.body.get("text", "") or "")
+    digest = text_digest(beat.body.get("text", "") or "")
+    return _overrides_saying(project, str(beat.body.get("beat_id")), digest)
+
+
+def _overrides_saying(project, beat_id: str, digest: str) -> list[Annotation]:
+    """The overrides of a beat made for the words ``digest`` names."""
     return [
         o
-        for o in _overrides_of(project, str(beat.body.get("beat_id")))
-        if o.body.get("text_digest") == current
+        for o in _overrides_of(project, beat_id)
+        if o.body.get("text_digest") == digest
     ]
+
+
+def _trims_of(project, beat_id: str, artifact_id: str) -> list[Annotation]:
+    """A beat's overrides that were cut from the take ``artifact_id``."""
+    return [
+        o
+        for o in _overrides_of(project, beat_id)
+        if o.provenance.was_generated_by == TRIM_TAKE
+        and artifact_id in o.provenance.was_derived_from[1:]
+    ]
+
+
+def _woven_artifacts(project, beat: Annotation) -> set[str]:
+    """The take of ``beat`` the current mix plays, as an artifact id (empty: no mix yet)."""
+    try:
+        _episode, render = _heard_take(project, beat)
+    except ValueError:
+        return set()
+    return {render.body["artifact_id"]}
 
 
 def _beats(project) -> list[Annotation]:

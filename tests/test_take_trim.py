@@ -93,6 +93,21 @@ def test_no_cut_is_made_beside_a_word_nobody_heard():
     assert trimmed(line, "The bridge opened early.", unheard=["The"])
 
 
+def test_what_no_script_has_goes_with_the_words_beside_it():
+    """An "um" in the pause a cut falls in: never cut in half, and shown before it goes."""
+    words = said("The bridge I think opened early.", pause=0.3)
+    um, er = TimedWord("um", 0.8, 0.9), TimedWord("er", 2.25, 2.4)  # beside "I", "opened"
+    cut = plan_trim(words, "The bridge opened early.", duration_s=3.0, unscripted=[um, er])
+    assert cut.cuts == ((pytest.approx(0.75), pytest.approx(1.85)),)
+    assert [w.text for w in cut.removed] == ["um", "I", "think"]
+    (left,) = cut.unscripted  # away from the cut: still said, and timed on the shorter take
+    assert (left.text, left.start_s) == ("er", pytest.approx(2.25 - 1.1))
+
+    after = TimedWord("uh", 1.75, 1.85)  # between "think" and "opened"
+    cut = plan_trim(words, "The bridge opened early.", duration_s=3.0, unscripted=[after])
+    assert cut.cuts == ((pytest.approx(0.85), pytest.approx(1.925)),)
+
+
 # --- in a project ---------------------------------------------------------------------
 
 nw = pytest.importorskip("nw")
@@ -253,6 +268,84 @@ def test_a_trim_can_be_trimmed_again(project):
     )
 
 
+def overrides(project):
+    return nw.annotations_at_tier(project.root, "take-overrides")
+
+
+def test_a_recording_made_for_other_words_of_the_beat_is_never_dropped(project, tmp_path):
+    mine = replace_take(project, 0, tones(tmp_path / "me.wav", PITCHES[::-1]))
+    time_take(project, 0, heard(LINE))
+    trim_take(project, 0, SHORT)
+    weave(project, SHORT)
+    trim_take(project, 0, "Opened early.")  # the trim in use is cut again
+    assert mine.id in {o.id for o in overrides(project)}
+
+    short = replace_take(project, 0, tones(tmp_path / "short.wav", PITCHES[:4]))
+    assert {o.id for o in overrides(project)} == {mine.id, short.id}  # its trim went with it
+    weave(project, LINE)
+    trim_take(project, 0, "Opened early.")
+    assert {mine.id, short.id} < {o.id for o in overrides(project)}
+    assert project.synthesized == []
+    assert take_timing(project, 0).body["artifact_id"] == mine.body["artifact_id"]
+
+
+def test_recording_a_line_again_drops_the_trim_of_the_old_take_only(project, tmp_path):
+    time_take(project, 0, heard(LINE))
+    trim_take(project, 0, SHORT)  # of the synthesized take
+    first = replace_take(project, 0, tones(tmp_path / "me.wav", PITCHES[::-1]))
+    assert [o.id for o in overrides(project)] == [first.id]
+    time_take(project, 0, heard(LINE))
+    trim = trim_take(project, 0, SHORT)
+    replace_take(project, 0, tmp_path / "me.wav")  # the same recording: nothing changes
+    assert {o.id for o in overrides(project)} == {first.id, trim.id}
+
+
+def test_restore_drops_what_waits_when_no_override_says_the_current_words(project):
+    time_take(project, 0, heard(LINE))
+    trim = trim_take(project, 0, SHORT)
+    assert restore_take(project, 0).id == trim.id
+    assert overrides(project) == []
+
+
+def test_an_ad_lib_is_kept_with_the_timing_and_cut_whole(project):
+    words = heard(LINE)
+    words[1]["end"] = 0.7
+    words.insert(2, {"text": "um", "start": 0.8, "end": 0.95})
+    timing = time_take(project, 0, iter(words))
+    assert [w["text"] for w in timing.body["unscripted"]] == ["um"]
+    assert [w.text for w in preview_trim(project, 0, SHORT).removed] == ["um", "I", "think"]
+    trim_take(project, 0, "The bridge I think")
+    weave(project, "The bridge I think")
+    assert [w["text"] for w in take_timing(project, 0).body["unscripted"]] == ["um"]
+
+
+def test_the_shorter_take_names_the_one_it_was_cut_from(project, tmp_path):
+    mine = replace_take(project, 0, tones(tmp_path / "me.wav"))
+    time_take(project, 0, heard(LINE))
+    trim = trim_take(project, 0, SHORT)
+    assert mine.body["artifact_id"] in trim.provenance.was_derived_from
+
+
+def test_a_closing_cut_goes_to_the_end_of_the_audio_whatever_the_header_says(
+    project, tmp_path, monkeypatch
+):
+    replace_take(project, 0, tones(tmp_path / "me.wav"))
+    time_take(project, 0, heard(LINE))
+    real = braidio.duration_s
+    monkeypatch.setattr(  # a header that says the first take is half a second short
+        braidio, "duration_s", lambda p: real(p) - (0.5 if real(p) > 2.9 else 0)
+    )
+    trim = trim_take(project, 0, "The bridge")
+    assert real(file_of(trim)) == pytest.approx(0.95, abs=0.01)
+
+
+def test_no_word_is_timed_past_the_end_of_the_shorter_take():
+    from braidio.transforms._take_trim import _inside
+
+    (word,) = _inside([TimedWord("end", 0.9, 1.00001)], 1.0)
+    assert (word.start_s, word.end_s) == (0.9, 1.0)
+
+
 def test_a_take_nobody_timed_is_not_cut(project):
     with pytest.raises(ValueError, match="time_take first"):
         trim_take(project, 0, SHORT)
@@ -270,6 +363,18 @@ def test_a_word_that_ends_before_it_starts_or_starts_before_the_audio_is_refused
     words.insert(int(start > 0), {"text": "end", "start": start, "end": end})
     with pytest.raises(ValueError, match="spoken from"):
         time_words("the end", words, duration_s=4.0)
+
+
+def test_small_slips_of_a_recogniser_are_forgiven():
+    words = [
+        {"text": "the", "start": -0.02, "end": 0.5},
+        {"text": "end", "start": 0.6, "end": 0.59},
+    ]
+    assert [(w.start_s, w.end_s) for w in time_words("the end", words, duration_s=1.0)] == [
+        (0.0, 0.5),
+        (0.6, 0.6),
+    ]
+    assert braidio.align_script("the end", words, duration_s=1.0).matched == 2
 
 
 @pytest.mark.parametrize("share", [-0.1, 1.5, 40])

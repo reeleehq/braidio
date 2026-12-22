@@ -8,7 +8,8 @@ read. In a woven project :func:`braidio.transforms.trim_take` cuts by it.
 
 Each cut is made in the middle of the pause on either side of what is removed, never on a
 word's edge (an aligner's edges are a few hundredths of a second off), so half of each
-pause is left and the join breathes about as the speaker did.
+pause is left and the join breathes about as the speaker did. An "um" beside the words
+that go is in no script and goes with them.
 """
 
 from __future__ import annotations
@@ -26,13 +27,15 @@ class TextTrim:
     """What a trim takes out of a take, and what is left.
 
     ``cuts`` are the spans of the take's audio that go, in seconds, in order.
-    ``removed`` are the words in them, timed on the take as it was; ``words`` are the
-    remaining ones, spelled as the new text spells them and timed on the shorter take.
+    ``removed`` is everything said in them, timed on the take as it was; ``words`` are the
+    remaining words, spelled as the new text spells them and timed on the shorter take,
+    and ``unscripted`` what is still heard between those.
     """
 
     cuts: tuple[tuple[float, float], ...]
     removed: tuple[TimedWord, ...]
     words: tuple[TimedWord, ...]
+    unscripted: tuple[TimedWord, ...] = ()
 
     @property
     def removed_s(self) -> float:
@@ -45,14 +48,16 @@ def plan_trim(
     text: str,
     *,
     duration_s: float,
+    unscripted: Sequence[TimedWord] = (),
     normalize: Callable[[str], list[str]] = tokens,
 ) -> TextTrim:
     """Plan cutting the take ``words`` were timed on down to what ``text`` says.
 
     ``text`` is the take's text with words left out, in the same order. Punctuation and
-    capitals may change with them; a word may not. When a phrase was said twice and one
-    is left out ("I went, I went home"), the earlier is cut: a false start gives way to
-    what was meant. ``duration_s`` is the take's length.
+    capitals may change with them; a word may not (a symbol alone, "&", is no word). When
+    a phrase was said twice and one is left out ("I went, I went home"), the earlier is
+    cut: a false start gives way to what was meant. ``duration_s`` is the take's length, and ``unscripted`` what else was
+    heard in it (:func:`braidio.align.unscripted_words`).
 
     >>> said = [TimedWord("Well,", 0.2, 0.5), TimedWord("nobody", 0.9, 1.3), TimedWord("came.", 1.4, 1.8)]
     >>> trim = plan_trim(said, "Nobody came.", duration_s=2.0)
@@ -77,11 +82,25 @@ def plan_trim(
     if len(kept) == len(words):
         raise ValueError("the new text leaves no word out: there is nothing to trim")
 
+    def said_between(before: int) -> list[TimedWord]:
+        left, right = words[before].end_s, words[before + 1].start_s
+        return [u for u in unscripted if left <= _middle(u) <= right]
+
     cuts = []
     for first, last in _runs(sorted(set(range(len(words))) - set(kept))):
-        start = _mid_pause(words, first - 1, first) if first else 0.0
-        end = _mid_pause(words, last, last + 1) if last + 1 < len(words) else duration_s
+        start, end = 0.0, duration_s
+        if first:
+            _refuse_unheard(words[first - 1], words[first])
+            start = _mid_pause(
+                words[first - 1], [*said_between(first - 1), words[first]][0]
+            )
+        if last + 1 < len(words):
+            _refuse_unheard(words[last], words[last + 1])
+            end = _mid_pause([words[last], *said_between(last)][-1], words[last + 1])
         cuts.append((start, end))
+
+    def is_cut(word: TimedWord) -> bool:
+        return any(start <= _middle(word) <= end for start, end in cuts)
 
     def shifted(word: TimedWord, spelled: str) -> TimedWord:
         before = sum(end - start for start, end in cuts if end <= word.start_s)
@@ -94,8 +113,15 @@ def plan_trim(
 
     return TextTrim(
         cuts=tuple(cuts),
-        removed=tuple(w for k, w in enumerate(words) if k not in set(kept)),
+        removed=tuple(
+            sorted(
+                [w for k, w in enumerate(words) if k not in set(kept)]
+                + [u for u in unscripted if is_cut(u)],
+                key=_middle,
+            )
+        ),
         words=tuple(shifted(words[k], text) for k, text in zip(kept, kept_texts)),
+        unscripted=tuple(shifted(u, u.text) for u in unscripted if not is_cut(u)),
     )
 
 
@@ -142,9 +168,17 @@ def _runs(indices: Sequence[int]) -> list[tuple[int, int]]:
     return runs
 
 
-def _mid_pause(words: Sequence[TimedWord], before: int, after: int) -> float:
-    """The middle of the pause between two neighbouring words, both of them heard."""
-    left, right = words[before], words[after]
+def _middle(word: TimedWord) -> float:
+    return (word.start_s + word.end_s) / 2
+
+
+def _mid_pause(left: TimedWord, right: TimedWord) -> float:
+    """The middle of the pause between two things said one after the other."""
+    return (left.end_s + max(right.start_s, left.end_s)) / 2
+
+
+def _refuse_unheard(left: TimedWord, right: TimedWord) -> None:
+    """Refuse a cut between two words unless both were heard."""
     unheard = [w.text for w in (left, right) if not w.measured]
     if unheard:
         raise ValueError(
@@ -153,4 +187,3 @@ def _mid_pause(words: Sequence[TimedWord], before: int, after: int) -> float:
             "is spoken is a guess. Move the cut by a word, or time the take again with "
             "a better transcript"
         )
-    return (left.end_s + right.start_s) / 2

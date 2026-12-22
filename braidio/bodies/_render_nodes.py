@@ -415,6 +415,9 @@ class TakeTimingBodyV1(BaseModel):
     words: tuple[TimedWordV1, ...] = Field(
         ..., min_length=1, description="Every spoken word of the text, in order."
     )
+    unscripted: tuple[TimedWordV1, ...] = Field(
+        (), description="What was heard between them and is not in the text, in order."
+    )
 
 
 RENDER_SCHEMAS: dict[str, type[BaseModel]] = {

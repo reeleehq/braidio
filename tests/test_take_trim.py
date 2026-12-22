@@ -108,6 +108,32 @@ def test_what_no_script_has_goes_with_the_words_beside_it():
     assert cut.cuts == ((pytest.approx(0.85), pytest.approx(1.925)),)
 
 
+def test_a_word_that_stays_is_never_cut_however_the_heard_ones_overlap():
+    text = "I think a bridge opened"
+    times = [(0.1, 0.25), (0.3, 0.6), (0.75, 1.05), (1.0, 1.08), (1.2, 1.5), (1.6, 1.9)]
+    words = [
+        {"text": w, "start": s, "end": e}
+        for w, (s, e) in zip("I think um a bridge opened".split(), times)
+    ]
+    timed = time_words(text, words, duration_s=2.0)
+    extra = braidio.unscripted_words(text, words, duration_s=2.0)
+    assert [w.text for w in extra] == ["um"]
+    cut = plan_trim(timed, "a bridge opened", duration_s=2.0, unscripted=extra)
+    assert [w.text for w in cut.removed] == ["I", "think", "um"]
+    assert cut.cuts == ((0.0, pytest.approx(1.05)),)
+    assert [w.start_s for w in cut.words] == pytest.approx([0.0, 0.15, 0.55])
+
+
+def test_a_word_heard_as_another_or_with_a_slip_is_no_ad_lib():
+    words = [
+        {"text": "in", "start": 0.0, "end": 0.2},
+        {"text": "nineteen", "start": 0.3, "end": 0.6},
+        {"text": "ten", "start": 0.6, "end": 0.8},
+        {"text": "a", "start": 1.0, "end": 0.95},
+    ]
+    assert braidio.unscripted_words("in 1910 a", words, duration_s=1.5) == ()
+
+
 # --- in a project ---------------------------------------------------------------------
 
 nw = pytest.importorskip("nw")
@@ -300,11 +326,49 @@ def test_recording_a_line_again_drops_the_trim_of_the_old_take_only(project, tmp
     assert {o.id for o in overrides(project)} == {first.id, trim.id}
 
 
-def test_restore_drops_what_waits_when_no_override_says_the_current_words(project):
+def test_recording_a_line_again_drops_a_trim_of_its_trim_too(project, tmp_path):
+    replace_take(project, 0, tones(tmp_path / "me.wav"))
+    time_take(project, 0, heard(LINE))
+    trim_take(project, 0, SHORT)
+    weave(project, SHORT)
+    trim_take(project, 0, "Opened early.")
+    weave(project, LINE)
+    again = replace_take(project, 0, tones(tmp_path / "again.wav", PITCHES[::-1]))
+    assert [o.id for o in overrides(project)] == [again.id]
+
+
+def test_a_trim_of_a_take_that_is_not_replaced_stays(project, tmp_path, monkeypatch):
     time_take(project, 0, heard(LINE))
     trim = trim_take(project, 0, SHORT)
+    from braidio.transforms import ingest_script
+
+    beats = [braidio.Narration(text="Something else entirely.")]
+    ingest_script(project, braidio.Script(title="T", id_slug="trimmed", beats=beats))
+    replace_take(project, 0, tones(tmp_path / "me.wav", PITCHES[:3]))
+    assert trim.id in {o.id for o in overrides(project)}
+
+
+def test_restoring_twice_never_reaches_a_recording_of_other_words(project, tmp_path):
+    mine = replace_take(project, 0, tones(tmp_path / "me.wav"))
+    time_take(project, 0, heard(LINE))
+    trim = trim_take(project, 0, SHORT)
+    weave(project, SHORT)
     assert restore_take(project, 0).id == trim.id
+    assert restore_take(project, 0) is None
+    assert [o.id for o in overrides(project)] == [mine.id]
+    assert restore_take(project, 0, every_wording=True).id == mine.id
     assert overrides(project) == []
+
+
+def test_a_recording_of_the_shorter_words_is_not_trimmed_over(project, tmp_path):
+    weave(project, SHORT)
+    mine = replace_take(project, 0, tones(tmp_path / "me.wav", PITCHES[:4]))
+    weave(project, LINE)
+    time_take(project, 0, heard(LINE))
+    for ask in (preview_trim, trim_take):
+        with pytest.raises(ValueError, match="already has a recording"):
+            ask(project, 0, SHORT)
+    assert [o.id for o in overrides(project)] == [mine.id]
 
 
 def test_an_ad_lib_is_kept_with_the_timing_and_cut_whole(project):
@@ -330,11 +394,11 @@ def test_a_closing_cut_goes_to_the_end_of_the_audio_whatever_the_header_says(
     project, tmp_path, monkeypatch
 ):
     replace_take(project, 0, tones(tmp_path / "me.wav"))
-    time_take(project, 0, heard(LINE))
     real = braidio.duration_s
     monkeypatch.setattr(  # a header that says the first take is half a second short
         braidio, "duration_s", lambda p: real(p) - (0.5 if real(p) > 2.9 else 0)
     )
+    time_take(project, 0, heard(LINE))  # whose last word ends past what the header says
     trim = trim_take(project, 0, "The bridge")
     assert real(file_of(trim)) == pytest.approx(0.95, abs=0.01)
 

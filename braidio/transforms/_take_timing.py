@@ -34,7 +34,6 @@ from braidio.transforms._takes import (
     _content_provenance,
     _heard_take,
     _narration_beat,
-    _recording_duration,
     take_override_for,
     text_digest,
 )
@@ -74,14 +73,14 @@ def time_take(
     path = media_path(project.root, take, what=f"the take of beat {_name(node)}")
     text = node.body.get("text", "") or ""
     heard = list(words(path) if callable(words) else words)
-    duration = _recording_duration(path)
+    duration = _decoded_duration(path)
     timed = time_words(text, heard, duration_s=duration, min_matched=min_matched)
     return _record_timing(
         project,
         take["artifact_id"],
         text_digest(text),
         timed,
-        unscripted=unscripted_words(heard, timed, duration_s=duration),
+        unscripted=unscripted_words(text, heard, duration_s=duration),
     )
 
 
@@ -129,6 +128,15 @@ def take_timing(project, beat) -> Optional[Annotation]:
     take = _current_take(project, node)
     digest = text_digest(node.body.get("text", "") or "")
     return _timing_of(project, take["artifact_id"], digest)
+
+
+def _decoded_duration(path: Path) -> float:
+    """The length of the audio itself. A header can be wrong (an MP3 written without one is
+    guessed at), and then words are "past the end", or a cut stops short of it."""
+    from mixing.decode import decode_float_chunks
+
+    rate, chunks = decode_float_chunks(path)
+    return sum(len(chunk) for chunk in chunks) / rate
 
 
 def _name(beat: Annotation) -> str:

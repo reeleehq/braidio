@@ -32,10 +32,12 @@ from braidio.take_trim import TextTrim, plan_trim
 from braidio.transforms._common import media_path
 from braidio.transforms._take_timing import (
     _current_take,
+    _decoded_duration,
     _record_timing,
     _timing_of,
 )
 from braidio.transforms._takes import (
+    REPLACE_TAKE,
     TRIM_TAKE,
     _ATTRIBUTED_TO,
     _content_provenance,
@@ -71,7 +73,8 @@ def trim_take(project, beat, text: str) -> Annotation:
     the beat stays.
 
     Raises ``ValueError`` when the take was never timed or is an imported production's,
-    or when the cut cannot be made.
+    when the beat has a recording of its own that says ``text``, or when the cut cannot be
+    made.
     """
     node, take, path, trim = _planned(project, beat, text)
     with tempfile.TemporaryDirectory() as tmp:
@@ -123,16 +126,23 @@ def _planned(project, beat, text: str) -> tuple[Annotation, dict, Path, TextTrim
     node = _narration_beat(project, beat)
     _refuse_imported(project, node)
     take = _current_take(project, node)
-    said = text_digest(node.body.get("text", "") or "")
+    said, wanted = (text_digest(t) for t in (node.body.get("text", "") or "", text))
+    beat_id = str(node.body["beat_id"])
+    if wanted != said and any(
+        o.provenance.was_generated_by == REPLACE_TAKE
+        for o in _overrides_saying(project, beat_id, wanted)
+    ):
+        raise ValueError(
+            f"narration beat {beat_id!r} already has a recording that says {text!r}: "
+            "weave the script with these words to hear it"
+        )
     timing = _timing_of(project, take["artifact_id"], said)
     if timing is None:
         raise ValueError(
-            f"the take of narration beat {node.body['beat_id']!r} has no word times: "
+            f"the take of narration beat {beat_id!r} has no word times: "
             "record where its words are spoken with time_take first"
         )
-    path = media_path(
-        project.root, take, what=f"the take of beat {node.body['beat_id']!r}"
-    )
+    path = media_path(project.root, take, what=f"the take of beat {beat_id!r}")
     words, unscripted = (
         [TimedWord(**w) for w in timing.body.get(kind) or ()]
         for kind in ("words", "unscripted")
@@ -141,15 +151,6 @@ def _planned(project, beat, text: str) -> tuple[Annotation, dict, Path, TextTrim
         words, text, duration_s=_decoded_duration(path), unscripted=unscripted
     )
     return node, take, path, trim
-
-
-def _decoded_duration(path: Path) -> float:
-    """The length of the audio itself: a header can be wrong (an MP3 without one), and a
-    closing cut that stopped at what it says would leave the rest to be heard."""
-    from mixing.decode import decode_float_chunks
-
-    rate, chunks = decode_float_chunks(path)
-    return sum(len(chunk) for chunk in chunks) / rate
 
 
 def _cut(src: Path, cuts, out: Path) -> Path:

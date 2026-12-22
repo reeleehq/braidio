@@ -291,10 +291,43 @@ def time_words(
             ``min_matched`` of the authored words were heard (0 to 1; likely the wrong
             audio).
     """
-    from mixing.transcript import align_words
-
     if not 0 <= min_matched <= 1:
         raise ValueError(f"min_matched is a share, 0 to 1, got {min_matched}")
+    timed, _ = _timed_and_unscripted(
+        text, words, duration_s, normalize=normalize, min_matched=min_matched
+    )
+    return timed
+
+
+def unscripted_words(
+    text: str,
+    words: Iterable[Mapping[str, Any]],
+    *,
+    duration_s: float,
+    normalize: Callable[[str], list[str]] = tokens,
+) -> tuple[TimedWord, ...]:
+    """What was heard between the words of ``text`` and is not in it: an "um", an ad-lib.
+
+    The arguments are those of :func:`time_words`, whose words these fall between. A pause
+    with one of these in it is no pause, so a cut has to know of them. A word heard *in
+    place of* a scripted one ("nineteen" for "19") is that word, not one of these.
+
+    >>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
+    ...          {"text": "ask", "start": 0.6, "end": 0.9}]
+    >>> [w.text for w in unscripted_words("I ask", heard, duration_s=1)]
+    ['um']
+    """
+    return _timed_and_unscripted(
+        text, words, duration_s, normalize=normalize, min_matched=0
+    )[1]
+
+
+def _timed_and_unscripted(
+    text, words, duration_s, *, normalize, min_matched
+) -> tuple[tuple[TimedWord, ...], tuple[TimedWord, ...]]:
+    """What :func:`time_words` and :func:`unscripted_words` return, from one alignment."""
+    from mixing.transcript import align_words
+
     authored = authored_words(text, normalize=normalize)
     spoken = _heard(words, duration_s=duration_s)
     for word, start, end in spoken:
@@ -324,34 +357,20 @@ def time_words(
         start = min(max(start, at), duration_s)
         at = min(max(end, start), duration_s)
         timed.append(TimedWord(word, start, at, measured=k in aligned.anchors))
-    return tuple(timed)
 
+    # Matched by index first: overlapping words are timed apart, so a matched word's own
+    # times can fall outside the ones it was given
+    matched = set(aligned.anchors.values())
 
-def unscripted_words(
-    words: Iterable[Mapping[str, Any]],
-    timed: Sequence[TimedWord],
-    *,
-    duration_s: float,
-) -> tuple[TimedWord, ...]:
-    """What was said between the ``timed`` words and is in no script: an "um", an ad-lib.
+    def is_scripted(k: int, middle: float) -> bool:
+        return k in matched or any(w.start_s <= middle <= w.end_s for w in timed)
 
-    ``words`` are those :func:`time_words` was given and ``timed`` what it returned. A
-    pause with one of these in it is no pause, so a cut has to know of them.
-
-    >>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
-    ...          {"text": "ask", "start": 0.6, "end": 0.9}]
-    >>> [w.text for w in unscripted_words(heard, time_words("I ask", heard, duration_s=1), duration_s=1)]
-    ['um']
-    """
-
-    def in_a_timed_word(at: float) -> bool:
-        return any(w.start_s <= at <= w.end_s for w in timed)
-
-    return tuple(
-        TimedWord(text, max(start, 0.0), max(end, start, 0.0))
-        for text, start, end in _heard(words, duration_s=duration_s)
-        if not in_a_timed_word((start + end) / 2)
+    unscripted = (
+        TimedWord(word, max(start, 0.0), max(end, start, 0.0))
+        for k, (word, start, end) in enumerate(spoken)
+        if not is_scripted(k, (start + end) / 2)
     )
+    return tuple(timed), tuple(unscripted)
 
 
 _NOTHING_MATCHED = (

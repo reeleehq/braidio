@@ -35,8 +35,8 @@ What keeps, and what drops, an override:
   the recording speaks again only if those words come back to that position.
 - **whitespace does not matter.** The digest is of the normalized words, so
   re-flowing a line keeps its recording.
-- :func:`restore_take` removes the override; the next re-weave synthesizes
-  the beat again (a cache hit when its TTS render is still fresh).
+- :func:`restore_take` removes the override for the current words; the next
+  re-weave synthesizes the beat again (a cache hit when its TTS render is still fresh).
 
 The verbs:
 
@@ -46,7 +46,7 @@ The verbs:
 - :func:`replace_take` — validates the recording, copies it into the project
   by content (``data/takes/<artifact_id><suffix>``) and writes the beat's
   override;
-- :func:`restore_take` — removes it;
+- :func:`restore_take` — removes the one for the current words;
 - :func:`~braidio.transforms.trim_take` (``_take_trim.py``) — cuts words out of the take
   the beat has, and records the result for the words that are left.
 
@@ -264,26 +264,28 @@ def _write_override(
     return ann
 
 
-def restore_take(project, beat) -> Optional[Annotation]:
+def restore_take(project, beat, *, every_wording: bool = False) -> Optional[Annotation]:
     """Remove the take-override that speaks ``beat`` now; return it (``None``: it had none).
 
-    That is the one made for the beat's current words: the recording a
-    :func:`~braidio.transforms.trim_take` was cut from is another, and speaks again when
-    the script says its words again. When none fits the current words, all the beat's go.
+    That is the one made for the beat's current words. One made for others (the recording a
+    :func:`~braidio.transforms.trim_take` was cut from, a trim still waiting) stays, and
+    speaks when the script says its words. ``every_wording=True`` removes them all, and
+    returns the last.
 
     The next re-weave synthesizes the beat again — a cache hit, at no cost,
     while its earlier TTS render is still fresh. The recording's file stays
     in ``data/takes``: other overrides may name the same bytes.
     """
     beat_id = _as_beat_id(beat)
-    of_beat = _overrides_of(project, beat_id)
-    now = [
-        o
-        for b in _beats(project)
-        if str(b.body.get("beat_id")) == beat_id
-        for o in _overrides_now(project, b)
-    ]
-    removed = now or of_beat
+    if every_wording:
+        removed = _overrides_of(project, beat_id)
+    else:
+        removed = [
+            o
+            for b in _beats(project)
+            if str(b.body.get("beat_id")) == beat_id
+            for o in _overrides_now(project, b)
+        ]
     for ann in removed:
         project.graph.remove_annotation(ann.id)
     return removed[-1] if removed else None
@@ -313,22 +315,36 @@ def _overrides_saying(project, beat_id: str, digest: str) -> list[Annotation]:
 
 
 def _trims_of(project, beat_id: str, artifact_id: str) -> list[Annotation]:
-    """A beat's overrides that were cut from the take ``artifact_id``."""
-    return [
+    """A beat's overrides that were cut from the take ``artifact_id``, or from one that was."""
+    trims = [
         o
         for o in _overrides_of(project, beat_id)
         if o.provenance.was_generated_by == TRIM_TAKE
-        and artifact_id in o.provenance.was_derived_from[1:]
     ]
+    found: list[Annotation] = []
+    sources = {artifact_id}
+    while sources:
+        cut = [
+            o
+            for o in trims
+            if o not in found and sources & set(o.provenance.was_derived_from[1:])
+        ]
+        found += cut
+        sources = {o.body["artifact_id"] for o in cut}
+    return found
 
 
 def _woven_artifacts(project, beat: Annotation) -> set[str]:
-    """The take of ``beat`` the current mix plays, as an artifact id (empty: no mix yet)."""
-    try:
-        _episode, render = _heard_take(project, beat)
-    except ValueError:
+    """The take that says ``beat``'s current words in the current mix, as an artifact id.
+
+    Empty when there is no mix yet, or its take is out of date.
+    """
+    import nw
+
+    in_mix = _take_in_mix(project, beat)
+    if in_mix is None or in_mix[1].id not in nw.fresh_ids(project):
         return set()
-    return {render.body["artifact_id"]}
+    return {in_mix[1].body["artifact_id"]}
 
 
 def _beats(project) -> list[Annotation]:
@@ -386,15 +402,23 @@ def _heard_take(project, beat: Annotation) -> tuple[Annotation, Annotation]:
     ``ordered_member_ids``, never "the last render derived from the beat": a
     beat's history holds takes no current mix plays.
     """
+    in_mix = _take_in_mix(project, beat)
+    if in_mix is None:
+        raise ValueError(
+            f"narration beat {beat.body.get('beat_id')!r} is in no woven mix yet: "
+            "weave the project first"
+        )
+    return in_mix
+
+
+def _take_in_mix(project, beat: Annotation) -> Optional[tuple[Annotation, Annotation]]:
+    """What :func:`_heard_take` returns, or ``None`` when no mix plays the beat."""
     episode = project.current_episode()
     takes = {str(t.id): t for t in _takes_of(project, beat)}
     for member in (episode.body.get("ordered_member_ids") or ()) if episode else ():
         if str(member) in takes:
             return episode, takes[str(member)]
-    raise ValueError(
-        f"narration beat {beat.body.get('beat_id')!r} is in no woven mix yet: "
-        "weave the project first"
-    )
+    return None
 
 
 _CURRENT = object()  # "find the current episode yourself"

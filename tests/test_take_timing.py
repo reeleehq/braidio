@@ -58,6 +58,7 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setattr(braidio, "narrate", narrate)
     monkeypatch.setattr(braidio, "weave_timeline", weave)
     monkeypatch.setattr(braidio, "duration_s", lambda path: DURATION)
+    monkeypatch.setattr("braidio.transforms._take_timing._decoded_duration", lambda path: DURATION)
     project = braidio.Project.init(tmp_path / "proj", title="timed")
     weave_lines(project)
     return project

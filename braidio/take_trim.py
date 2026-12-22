@@ -56,8 +56,9 @@ def plan_trim(
     ``text`` is the take's text with words left out, in the same order. Punctuation and
     capitals may change with them; a word may not (a symbol alone, "&", is no word). When
     a phrase was said twice and one is left out ("I went, I went home"), the earlier is
-    cut: a false start gives way to what was meant. ``duration_s`` is the take's length, and ``unscripted`` what else was
-    heard in it (:func:`braidio.align.unscripted_words`).
+    cut: a false start gives way to what was meant. ``duration_s`` is the take's length,
+    and ``unscripted`` what else was heard in it
+    (:func:`braidio.align.unscripted_words`).
 
     >>> said = [TimedWord("Well,", 0.2, 0.5), TimedWord("nobody", 0.9, 1.3), TimedWord("came.", 1.4, 1.8)]
     >>> trim = plan_trim(said, "Nobody came.", duration_s=2.0)
@@ -83,8 +84,14 @@ def plan_trim(
         raise ValueError("the new text leaves no word out: there is nothing to trim")
 
     def said_between(before: int) -> list[TimedWord]:
+        """The unscripted words in the pause after word ``before``, held inside it, so
+        that no cut made beside one reaches a word that stays."""
         left, right = words[before].end_s, words[before + 1].start_s
-        return [u for u in unscripted if left <= _middle(u) <= right]
+        return [
+            replace(u, start_s=max(u.start_s, left), end_s=min(u.end_s, right))
+            for u in unscripted
+            if left <= _middle(u) <= right
+        ]
 
     cuts = []
     for first, last in _runs(sorted(set(range(len(words))) - set(kept))):
@@ -174,7 +181,7 @@ def _middle(word: TimedWord) -> float:
 
 def _mid_pause(left: TimedWord, right: TimedWord) -> float:
     """The middle of the pause between two things said one after the other."""
-    return (left.end_s + max(right.start_s, left.end_s)) / 2
+    return (left.end_s + right.start_s) / 2
 
 
 def _refuse_unheard(left: TimedWord, right: TimedWord) -> None:

@@ -183,6 +183,15 @@ def test_the_same_recording_after_a_text_edit_is_not_timed_by_the_old_words(
     assert take_timing(project, 0) is None
 
 
+def test_a_line_the_recogniser_writes_another_way_can_still_be_timed(project):
+    weave_lines(project, "Track 7, 1997.", NEXT)
+    said = heard("track", "seven", "nineteen", "ninety", "seven")
+    with pytest.raises(ValueError, match="min_matched"):
+        time_take(project, 0, said)
+    timing = time_take(project, 0, said, min_matched=0.3)
+    assert [w["measured"] for w in timing.body["words"]] == [True, False, False]
+
+
 def test_the_record_says_which_audio_it_came_from(project):
     timing = time_take(project, 0, HEARD)
     assert timing.provenance.activity == "derive"
@@ -208,6 +217,12 @@ def test_words_stay_in_order_inside_the_audio_whatever_was_heard():
 def test_the_first_and_last_words_are_timed_to_the_audio_s_ends_when_unheard():
     got = time_words("Well, it opened early then.", heard("it", "opened", "early"), duration_s=2.0)
     assert (got[0].start_s, got[-1].end_s, got[-1].measured) == (0.0, 2.0, False)
+
+
+@pytest.mark.parametrize("start, end", [(1.0, 4.2), (9.0, 1.5)])
+def test_a_word_off_the_audio_s_clock_is_refused(start, end):
+    with pytest.raises(ValueError, match="clock"):
+        time_words("End", [{"text": "end", "start": start, "end": end}], duration_s=4.0)
 
 
 def test_a_word_may_overrun_the_audio_by_a_rounding_and_no_more():
@@ -236,8 +251,9 @@ def test_spread_words_do_not_cross_their_measured_neighbours():
 
 def test_audio_that_shares_a_word_with_the_text_is_not_its_audio():
     text = "The bridge opened early on Monday."
-    with pytest.raises(ValueError, match="1 of the 6"):
-        time_words(text, heard("the", "cat", "sat"), duration_s=2.0)
+    for said, matched in [(("the", "cat", "sat"), 1), (("the", "bridge", "is", "up"), 2)]:
+        with pytest.raises(ValueError, match=f"{matched} of the 6"):
+            time_words(text, heard(*said), duration_s=2.0)
     assert time_words(text, heard("the"), duration_s=2.0, min_matched=0)[0].measured
 
 

@@ -308,7 +308,8 @@ def _heard(words, *, duration_s: float | None) -> list[tuple[str, float, float]]
         raise ValueError("aligning needs at least one word with a start and end")
     if duration_s is None:
         return spoken
-    text, _, end = max(spoken, key=lambda word: word[2])
+    text, start, end = max(spoken, key=lambda word: max(word[1:]))
+    end = max(start, end)
     if end > duration_s + _CLOCK_SLACK_S:
         raise ValueError(
             f"{text!r} ends at {end}s, past duration_s={duration_s}: "

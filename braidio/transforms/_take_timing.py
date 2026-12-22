@@ -27,7 +27,7 @@ from typing import Any, Optional, Union
 
 from lacing import Annotation
 
-from braidio.align import time_words
+from braidio.align import DFLT_MIN_MATCHED, time_words
 from braidio.bodies import TAKE_TIMING_V1, TakeTimingBodyV1
 from braidio.transforms._common import TIER_TAKE_TIMING, media_path, node_ref
 from braidio.transforms._takes import (
@@ -47,7 +47,11 @@ HeardWords = Iterable[Mapping[str, Any]]
 
 
 def time_take(
-    project, beat, words: Union[HeardWords, Callable[[Path], HeardWords]]
+    project,
+    beat,
+    words: Union[HeardWords, Callable[[Path], HeardWords]],
+    *,
+    min_matched: float = DFLT_MIN_MATCHED,
 ) -> Annotation:
     """Record where each word of ``beat``'s take is spoken; return the timing node.
 
@@ -60,8 +64,9 @@ def time_take(
     project changes or reads stale. Timing the same take again replaces its record.
 
     Raises ``ValueError`` when the take no longer says the beat's current words, or
-    when the heard words are not of this audio (not on its clock, or fewer than half of
-    the line's words among them: :func:`braidio.align.time_words`).
+    when the heard words are not of this audio: not on its clock, or fewer than
+    ``min_matched`` of the line's words among them. Lower it for a line the recogniser
+    writes another way, such as one of figures ("1997" heard as "nineteen ninety seven").
     """
     node = _narration_beat(project, beat)
     take = _current_take(project, node)
@@ -71,6 +76,7 @@ def time_take(
         text,
         words(path) if callable(words) else words,
         duration_s=_recording_duration(path),
+        min_matched=min_matched,
     )
     body = TakeTimingBodyV1(
         artifact_id=take["artifact_id"],

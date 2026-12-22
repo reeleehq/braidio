@@ -453,6 +453,8 @@ PINNED: dict[str, dict] = {
             "key": "string",
             "labelled": "boolean",
             "license": "string|null = null",
+            # additive: illustration's conditions, part of its rights record
+            "license_conditions": "array<string>|null = null",
             "license_label": "string|null = null",
             "license_url": "string|null = null",
             "note": "string|null = null",

@@ -26,7 +26,7 @@ measured defect in a real production:
   because an unlabelled still beside a labelled one is an implicit claim (a
   photograph of a genuine concert that is *not* the concert under discussion
   is honest only while it says so on screen).
-- **The seven rights fields are named exactly as ``illustration.RIGHTS_FIELDS``
+- **The rights fields are named exactly as ``illustration.RIGHTS_FIELDS``
   names them**, so no consumer needs a rename table. And the credit line is
   **composed from the parts** (:func:`credit_line`), never the provider's
   ``attribution`` string trusted whole — that string comes back as a bare
@@ -45,7 +45,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_serializer, model_validator
 
 from lacing.schema import register_body_schema
 
@@ -93,6 +93,7 @@ RIGHTS_FIELDS: tuple[str, ...] = (
     "author",
     "author_url",
     "cacheable",
+    "license_conditions",
 )
 
 
@@ -196,6 +197,13 @@ class StillBodyV1(BaseModel):
     cacheable: Optional[bool] = Field(
         None, description="None = not recorded (distinct from False)."
     )
+    license_conditions: Optional[list[str]] = Field(
+        None,
+        description=(
+            "What the licence asks beyond its name (illustration's condition "
+            "codes). None = not recorded, [] = nothing more."
+        ),
+    )
     # --- the editorial decision ---
     labelled: bool = Field(
         ...,
@@ -228,6 +236,16 @@ class StillBodyV1(BaseModel):
                 "deliberately names nobody."
             )
         return self
+
+    @model_serializer(mode="wrap")
+    def _omit_conditions_when_none(self, handler) -> dict:
+        """Unrecorded conditions are left out, so a braidio older than the field
+        (it forbids extras) still reads the body."""
+        data = handler(self)
+        if self.license_conditions is None:
+            data.pop("license_conditions", None)
+        return data
+
 
 
 class VideoPanelBodyV1(BaseModel):

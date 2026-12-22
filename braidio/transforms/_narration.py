@@ -277,7 +277,9 @@ class NarrationRenderTTS(BaseTransform):
         """What ``execute`` pays the voice provider, outside the (empty) Plan: the
         planned text's rate (unknown for a body that records no characters, or a
         backend with no rate), and nothing for a person's recording."""
-        return quote_skeletons(skeletons)
+        return quote_skeletons(
+            s for s in skeletons if s.body.get("source") != NARRATION_SOURCE_UPLOAD
+        )
 
     def plan(
         self, project, inputs: TransformInputs, *, params=None
@@ -291,7 +293,6 @@ class NarrationRenderTTS(BaseTransform):
             body = NarrationRenderBodyV1(
                 cache_key=upload_cache_key(override.body["artifact_id"]),
                 source=NARRATION_SOURCE_UPLOAD,
-                **quote_fields(""),  # nobody bills a recording
             )
             context = {VOICE_ASSIGNMENT_V1: (va,), TAKE_OVERRIDE_V1: (override,)}
         else:

@@ -34,10 +34,10 @@ def test_every_braidio_transform_that_executes_declares_quote_or_is_known_free()
         checked.append(name)
         if cls.quote is BaseTransform.quote and name not in NO_PROVIDER_SPEND:
             undeclared.append(name)
-    assert {"narration_render.tts", "dialogue_render.tts"} <= set(checked)  # the walk saw them
+    assert {"narration_render.tts", "dialogue_render.tts"} <= set(
+        checked
+    )  # the walk saw them
     assert undeclared == [], (
         f"{undeclared} override execute but declare no quote: a host would price "
         "them as free. Declare quote(), or list the name in NO_PROVIDER_SPEND."
     )
-
-

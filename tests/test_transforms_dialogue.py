@@ -745,9 +745,7 @@ def test_a_skeleton_is_quoted_at_its_own_backend_s_rate(monkeypatch):
     def skeleton(text, tts):
         return SimpleNamespace(body=quote_fields(text, tts=tts))
 
-    register_tts(
-        "quoted", lambda text, voice=None: (b"", "mp3"), usd_per_1k_chars=2.0
-    )
+    register_tts("quoted", lambda text, voice=None: (b"", "mp3"), usd_per_1k_chars=2.0)
     try:
         assert quote_skeletons([skeleton("x" * 500, "quoted")]) == pytest.approx(1.0)
     finally:
@@ -763,12 +761,17 @@ def test_renders_written_before_the_quote_fields_are_reused_not_billed_again(
     before braidio#281 re-weaves as a no-op."""
     from braidio.transforms import _dialogue, _narration
     from braidio.transforms._common import QUOTE_KEYS
+    from braidio.transforms._quote import quote_fields
+
+    # spelled out: stripping by the live constant would strip nothing if it lost a name
+    added = {"billable_chars", "tts", "model_id"}
+    assert added == QUOTE_KEYS == set(quote_fields(""))
 
     def before(model):
         class Before(model):
             def model_dump(self, **kw):
                 dumped = super().model_dump(**kw)
-                return {k: v for k, v in dumped.items() if k not in QUOTE_KEYS}
+                return {k: v for k, v in dumped.items() if k not in added}
 
         return Before
 
@@ -781,7 +784,7 @@ def test_renders_written_before_the_quote_fields_are_reused_not_billed_again(
         first = braidio.weave_project(project, script, source=source)
     renders = _tier(project, "narration-renders") + _tier(project, "dialogue-renders")
     assert len(renders) == 2
-    assert not any(QUOTE_KEYS & set(r.body) for r in renders)
+    assert not any(added & set(r.body) for r in renders)
 
     def _billed(*a, **kw):
         raise AssertionError("an unchanged beat was synthesized again")

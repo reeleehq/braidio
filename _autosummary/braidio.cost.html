@@ -466,16 +466,19 @@ recomputed if the rate changes.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#braidio.cost.billable_chars" title="braidio.cost.billable_chars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">billable_chars</span></code></a>(text)</p></td>
 <td><p>Characters ElevenLabs bills for <code class="docutils literal notranslate"><span class="pre">text</span></code> (the whole submitted string).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.cost.estimate_cost" title="braidio.cost.estimate_cost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_cost</span></code></a>(source, *[, model_id, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.cost.chars_cost_usd" title="braidio.cost.chars_cost_usd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chars_cost_usd</span></code></a>(chars, *, tts[, model_id])</p></td>
+<td><p><a class="reference internal" href="#braidio.cost.backend_cost_usd" title="braidio.cost.backend_cost_usd"><code class="xref py py-func docutils literal notranslate"><span class="pre">backend_cost_usd()</span></code></a> for a character count, when the text is not at hand (a render skeleton records the count, braidio#281).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.cost.estimate_cost" title="braidio.cost.estimate_cost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_cost</span></code></a>(source, *[, model_id, ...])</p></td>
 <td><p>Estimate ElevenLabs spend for a <a class="reference internal" href="braidio.html#braidio.Script" title="braidio.Script"><code class="xref py py-class docutils literal notranslate"><span class="pre">braidio.Script</span></code></a> or a raw string.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.cost.price_plan" title="braidio.cost.price_plan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">price_plan</span></code></a>(plan, *[, model_id, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.cost.price_plan" title="braidio.cost.price_plan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">price_plan</span></code></a>(plan, *[, model_id, ...])</p></td>
 <td><p>The estimated spend of a <a class="reference internal" href="braidio.rights.html#braidio.rights.RenderPlan" title="braidio.rights.RenderPlan"><code class="xref py py-class docutils literal notranslate"><span class="pre">RenderPlan</span></code></a> — the one pricer.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.cost.tts_cost_usd" title="braidio.cost.tts_cost_usd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts_cost_usd</span></code></a>(text, *[, model_id])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.cost.tts_cost_usd" title="braidio.cost.tts_cost_usd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts_cost_usd</span></code></a>(text, *[, model_id])</p></td>
 <td><p>Estimated USD to synthesize <code class="docutils literal notranslate"><span class="pre">text</span></code>; <code class="docutils literal notranslate"><span class="pre">0.0</span></code> for empty, <code class="docutils literal notranslate"><span class="pre">None</span></code> if unpriced.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.cost.usd_per_1k_chars" title="braidio.cost.usd_per_1k_chars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">usd_per_1k_chars</span></code></a>([model_id])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.cost.usd_per_1k_chars" title="braidio.cost.usd_per_1k_chars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">usd_per_1k_chars</span></code></a>([model_id])</p></td>
 <td><p>Resolved USD-per-1000-characters rate (most specific source first).</p></td>
 </tr>
 </tbody>
@@ -606,6 +609,24 @@ billing definition in one place if it ever needs to change.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.cost.chars_cost_usd">
+<span class="sig-prename descclassname"><span class="pre">braidio.cost.</span></span><span class="sig-name descname"><span class="pre">chars_cost_usd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chars</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">tts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/cost.html#chars_cost_usd"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.cost.chars_cost_usd" title="Link to this definition">#</a></dt>
+<dd><p><a class="reference internal" href="#braidio.cost.backend_cost_usd" title="braidio.cost.backend_cost_usd"><code class="xref py py-func docutils literal notranslate"><span class="pre">backend_cost_usd()</span></code></a> for a character count, when the text is not at hand
+(a render skeleton records the count, braidio#281).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">chars_cost_usd</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">tts</span><span class="o">=</span><span class="s2">"not-registered"</span><span class="p">)</span>
+<span class="go">0.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">chars_cost_usd</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">tts</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="n">tts_cost_usd</span><span class="p">(</span><span class="s2">"hello"</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -757,6 +778,7 @@ number — a bad rate must never silently become a dishonest negative/NaN spend.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.cost.RATE_ENV_VAR"><code class="docutils literal notranslate"><span class="pre">RATE_ENV_VAR</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.cost.backend_cost_usd"><code class="docutils literal notranslate"><span class="pre">backend_cost_usd()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.cost.billable_chars"><code class="docutils literal notranslate"><span class="pre">billable_chars()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.cost.chars_cost_usd"><code class="docutils literal notranslate"><span class="pre">chars_cost_usd()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.cost.estimate_cost"><code class="docutils literal notranslate"><span class="pre">estimate_cost()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.cost.price_plan"><code class="docutils literal notranslate"><span class="pre">price_plan()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.cost.tts_cost_usd"><code class="docutils literal notranslate"><span class="pre">tts_cost_usd()</span></code></a></li>

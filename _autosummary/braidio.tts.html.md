@@ -134,6 +134,13 @@ A named voice backend: its `speak` (or a whole `voice`) and what it costs.
 dialogue) registered instead of a bare `speak` (braidio#203): exactly
 one of the two is set.
 
+#### chars_cost_usd(chars)
+
+The spend for `chars` characters at this backend’s rate.
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### cost_usd(text)
 
 The spend for `text` at this backend’s rate (`None`: unpriced).

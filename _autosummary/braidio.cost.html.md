@@ -35,13 +35,14 @@ recomputed if the rate changes.
 
 ### Functions
 
-| [`backend_cost_usd`](#braidio.cost.backend_cost_usd)(text, \*, tts[, model_id])   | Estimated USD for `text` on the voice backend that speaks it.                                                                    |
-|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| [`billable_chars`](#braidio.cost.billable_chars)(text)                          | Characters ElevenLabs bills for `text` (the whole submitted string).                                                             |
-| [`estimate_cost`](#braidio.cost.estimate_cost)(source, \*[, model_id, ...])    | Estimate ElevenLabs spend for a [`braidio.Script`](braidio.html.md#braidio.Script) or a raw string.  |
-| [`price_plan`](#braidio.cost.price_plan)(plan, \*[, model_id, ...])         | The estimated spend of a [`RenderPlan`](braidio.rights.html.md#braidio.rights.RenderPlan) — the one pricer. |
-| [`tts_cost_usd`](#braidio.cost.tts_cost_usd)(text, \*[, model_id])            | Estimated USD to synthesize `text`; `0.0` for empty, `None` if unpriced.                                                         |
-| [`usd_per_1k_chars`](#braidio.cost.usd_per_1k_chars)([model_id])                  | Resolved USD-per-1000-characters rate (most specific source first).                                                              |
+| [`backend_cost_usd`](#braidio.cost.backend_cost_usd)(text, \*, tts[, model_id])   | Estimated USD for `text` on the voice backend that speaks it.                                                                                                               |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`billable_chars`](#braidio.cost.billable_chars)(text)                          | Characters ElevenLabs bills for `text` (the whole submitted string).                                                                                                        |
+| [`chars_cost_usd`](#braidio.cost.chars_cost_usd)(chars, \*, tts[, model_id])    | [`backend_cost_usd()`](#braidio.cost.backend_cost_usd) for a character count, when the text is not at hand (a render skeleton records the count, braidio#281). |
+| [`estimate_cost`](#braidio.cost.estimate_cost)(source, \*[, model_id, ...])    | Estimate ElevenLabs spend for a [`braidio.Script`](braidio.html.md#braidio.Script) or a raw string.                                             |
+| [`price_plan`](#braidio.cost.price_plan)(plan, \*[, model_id, ...])         | The estimated spend of a [`RenderPlan`](braidio.rights.html.md#braidio.rights.RenderPlan) — the one pricer.                                            |
+| [`tts_cost_usd`](#braidio.cost.tts_cost_usd)(text, \*[, model_id])            | Estimated USD to synthesize `text`; `0.0` for empty, `None` if unpriced.                                                                                                    |
+| [`usd_per_1k_chars`](#braidio.cost.usd_per_1k_chars)([model_id])                  | Resolved USD-per-1000-characters rate (most specific source first).                                                                                                         |
 
 ### Classes
 
@@ -147,6 +148,21 @@ billing definition in one place if it ever needs to change.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
+### braidio.cost.chars_cost_usd(chars, `*`, tts, model_id=None)
+
+[`backend_cost_usd()`](#braidio.cost.backend_cost_usd) for a character count, when the text is not at hand
+(a render skeleton records the count, braidio#281).
+
+```pycon
+>>> chars_cost_usd(0, tts="not-registered")
+0.0
+>>> chars_cost_usd(5, tts=None) == tts_cost_usd("hello")
+True
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
 ### braidio.cost.estimate_cost(source, `*`, model_id=None, dialogue_model_id=None, profile=None)
 

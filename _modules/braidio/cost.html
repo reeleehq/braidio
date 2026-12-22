@@ -833,13 +833,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; tts_cost_usd("")</span>
 <span class="sd">    0.0</span>
 <span class="sd">    """</span>
-    <span class="n">chars</span> <span class="o">=</span> <span class="n">billable_chars</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">chars</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mf">0.0</span>
-    <span class="n">rate</span> <span class="o">=</span> <span class="n">usd_per_1k_chars</span><span class="p">(</span><span class="n">model_id</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">rate</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">chars</span> <span class="o">/</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">rate</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">chars_cost_usd</span><span class="p">(</span><span class="n">billable_chars</span><span class="p">(</span><span class="n">text</span><span class="p">),</span> <span class="n">tts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">)</span></div>
 
 
 
@@ -860,14 +854,32 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; backend_cost_usd("hi", tts="not-registered") is None</span>
 <span class="sd">    True</span>
 <span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">chars_cost_usd</span><span class="p">(</span><span class="n">billable_chars</span><span class="p">(</span><span class="n">text</span><span class="p">),</span> <span class="n">tts</span><span class="o">=</span><span class="n">tts</span><span class="p">,</span> <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="chars_cost_usd">
+<a class="viewcode-back" href="../../_autosummary/braidio.cost.html#braidio.chars_cost_usd">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">chars_cost_usd</span><span class="p">(</span>
+    <span class="n">chars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tts</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">model_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">""":func:`backend_cost_usd` for a character count, when the text is not at hand</span>
+<span class="sd">    (a render skeleton records the count, braidio#281).</span>
+
+<span class="sd">    &gt;&gt;&gt; chars_cost_usd(0, tts="not-registered")</span>
+<span class="sd">    0.0</span>
+<span class="sd">    &gt;&gt;&gt; chars_cost_usd(5, tts=None) == tts_cost_usd("hello")</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.tts</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTS_BACKENDS</span>
 
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">tts</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">tts_cost_usd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">billable_chars</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">chars</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="mf">0.0</span>
-    <span class="n">backend</span> <span class="o">=</span> <span class="n">TTS_BACKENDS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">tts</span><span class="p">)</span>
-    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">backend</span><span class="o">.</span><span class="n">cost_usd</span><span class="p">(</span><span class="n">text</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span></div>
+    <span class="k">if</span> <span class="n">tts</span><span class="p">:</span>
+        <span class="n">backend</span> <span class="o">=</span> <span class="n">TTS_BACKENDS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">tts</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">backend</span><span class="o">.</span><span class="n">chars_cost_usd</span><span class="p">(</span><span class="n">chars</span><span class="p">)</span>
+    <span class="n">rate</span> <span class="o">=</span> <span class="n">usd_per_1k_chars</span><span class="p">(</span><span class="n">model_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">rate</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">round</span><span class="p">(</span><span class="n">chars</span> <span class="o">/</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">rate</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span></div>
 
 
 

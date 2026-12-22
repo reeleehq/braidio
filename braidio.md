@@ -1,4 +1,4 @@
-> built 2026-12-21 03:10 UTC from 77582c1 (main) · braidio 0.0.163. Details: build_info.json
+> built 2026-12-22 03:29 UTC from 3594c08 (main) · braidio 0.0.163. Details: build_info.json
 
 # index.html.md
 
@@ -2557,13 +2557,14 @@ recomputed if the rate changes.
 
 ### Functions
 
-| [`backend_cost_usd`](_autosummary/braidio.cost.html.md#braidio.cost.backend_cost_usd)(text, \*, tts[, model_id])   | Estimated USD for `text` on the voice backend that speaks it.                                                                    |
-|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| [`billable_chars`](_autosummary/braidio.cost.html.md#braidio.cost.billable_chars)(text)                          | Characters ElevenLabs bills for `text` (the whole submitted string).                                                             |
-| [`estimate_cost`](_autosummary/braidio.cost.html.md#braidio.cost.estimate_cost)(source, \*[, model_id, ...])    | Estimate ElevenLabs spend for a [`braidio.Script`](_autosummary/braidio.html.md#braidio.Script) or a raw string.  |
-| [`price_plan`](_autosummary/braidio.cost.html.md#braidio.cost.price_plan)(plan, \*[, model_id, ...])         | The estimated spend of a [`RenderPlan`](_autosummary/braidio.rights.html.md#braidio.rights.RenderPlan) — the one pricer. |
-| [`tts_cost_usd`](_autosummary/braidio.cost.html.md#braidio.cost.tts_cost_usd)(text, \*[, model_id])            | Estimated USD to synthesize `text`; `0.0` for empty, `None` if unpriced.                                                         |
-| [`usd_per_1k_chars`](_autosummary/braidio.cost.html.md#braidio.cost.usd_per_1k_chars)([model_id])                  | Resolved USD-per-1000-characters rate (most specific source first).                                                              |
+| [`backend_cost_usd`](_autosummary/braidio.cost.html.md#braidio.cost.backend_cost_usd)(text, \*, tts[, model_id])   | Estimated USD for `text` on the voice backend that speaks it.                                                                                                               |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`billable_chars`](_autosummary/braidio.cost.html.md#braidio.cost.billable_chars)(text)                          | Characters ElevenLabs bills for `text` (the whole submitted string).                                                                                                        |
+| [`chars_cost_usd`](_autosummary/braidio.cost.html.md#braidio.cost.chars_cost_usd)(chars, \*, tts[, model_id])    | [`backend_cost_usd()`](_autosummary/braidio.cost.html.md#braidio.cost.backend_cost_usd) for a character count, when the text is not at hand (a render skeleton records the count, braidio#281). |
+| [`estimate_cost`](_autosummary/braidio.cost.html.md#braidio.cost.estimate_cost)(source, \*[, model_id, ...])    | Estimate ElevenLabs spend for a [`braidio.Script`](_autosummary/braidio.html.md#braidio.Script) or a raw string.                                             |
+| [`price_plan`](_autosummary/braidio.cost.html.md#braidio.cost.price_plan)(plan, \*[, model_id, ...])         | The estimated spend of a [`RenderPlan`](_autosummary/braidio.rights.html.md#braidio.rights.RenderPlan) — the one pricer.                                            |
+| [`tts_cost_usd`](_autosummary/braidio.cost.html.md#braidio.cost.tts_cost_usd)(text, \*[, model_id])            | Estimated USD to synthesize `text`; `0.0` for empty, `None` if unpriced.                                                                                                    |
+| [`usd_per_1k_chars`](_autosummary/braidio.cost.html.md#braidio.cost.usd_per_1k_chars)([model_id])                  | Resolved USD-per-1000-characters rate (most specific source first).                                                                                                         |
 
 ### Classes
 
@@ -2669,6 +2670,21 @@ billing definition in one place if it ever needs to change.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
+### braidio.cost.chars_cost_usd(chars, `*`, tts, model_id=None)
+
+[`backend_cost_usd()`](_autosummary/braidio.cost.html.md#braidio.cost.backend_cost_usd) for a character count, when the text is not at hand
+(a render skeleton records the count, braidio#281).
+
+```pycon
+>>> chars_cost_usd(0, tts="not-registered")
+0.0
+>>> chars_cost_usd(5, tts=None) == tts_cost_usd("hello")
+True
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
 ### braidio.cost.estimate_cost(source, `*`, model_id=None, dialogue_model_id=None, profile=None)
 
@@ -5735,6 +5751,13 @@ A named voice backend: its `speak` (or a whole `voice`) and what it costs.
 dialogue) registered instead of a bare `speak` (braidio#203): exactly
 one of the two is set.
 
+#### chars_cost_usd(chars)
+
+The spend for `chars` characters at this backend’s rate.
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### cost_usd(text)
 
 The spend for `text` at this backend’s rate (`None`: unpriced).
@@ -7025,18 +7048,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 03:10 UTC** from commit 77582c1 on branch main, for **braidio 0.0.163** (from pyproject.toml).
+This documentation was built on **2026-12-22 03:29 UTC** from commit 3594c08 on branch main, for **braidio 0.0.163** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.163) is behind the latest release on PyPI (0.0.164): `pip install braidio` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 77582c108e7536643d38c9b58004cf8227e82aa1 |
+| Commit              | 3594c08c326867d290d3e4c9973829e2cad208a6 |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.163                                  |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/braidio      |
 
@@ -7045,9 +7070,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/braidio                                                              |
-| Run          | 50717812335                                                                   |
+| Run          | 50962527963                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 4e40e301126e98387de7b8dec3f3035970549430 (in the history of the built commit) |
+| Event commit | 3594c08c326867d290d3e4c9973829e2cad208a6 (in the history of the built commit) |
 
 ## Tools
 
@@ -7072,13 +7097,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.163, the same as the documented version.
+Latest release: 0.0.164, newer than the documented version (0.0.163).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 77582c108e7536643d38c9b58004cf8227e82aa1
+git checkout 3594c08c326867d290d3e4c9973829e2cad208a6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

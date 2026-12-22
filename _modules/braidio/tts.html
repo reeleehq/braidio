@@ -886,9 +886,16 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../_autosummary/braidio.tts.html#braidio.TTSBackend.cost_usd">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">cost_usd</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The spend for ``text`` at this backend's rate (``None``: unpriced)."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">chars_cost_usd</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="TTSBackend.chars_cost_usd">
+<a class="viewcode-back" href="../../_autosummary/braidio.tts.html#braidio.TTSBackend.chars_cost_usd">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">chars_cost_usd</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chars</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The spend for ``chars`` characters at this backend's rate."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">usd_per_1k_chars</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">usd_per_1k_chars</span></div>
+        <span class="k">return</span> <span class="n">chars</span> <span class="o">/</span> <span class="mi">1000</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">usd_per_1k_chars</span></div>
 </div>
 
 

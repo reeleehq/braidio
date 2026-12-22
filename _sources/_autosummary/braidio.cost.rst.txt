@@ -18,6 +18,7 @@ braidio.cost
    
       backend_cost_usd
       billable_chars
+      chars_cost_usd
       estimate_cost
       price_plan
       tts_cost_usd

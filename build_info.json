@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-22T05:15:15Z",
+  "built_at": "2026-12-22T05:44:23Z",
   "package": {
     "name": "braidio",
     "version": "0.0.166",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "bd799e5cccd6f45f429ccd387de6f45145c24b02",
-    "short_commit": "bd799e5",
+    "commit": "b824fe966afe217d66adc32dda86238e950f1eca",
+    "short_commit": "b824fe9",
     "branch": "main",
-    "tags": [
-      "0.0.166"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/braidio",
-    "commit_url": "https://github.com/reeleehq/braidio/commit/bd799e5cccd6f45f429ccd387de6f45145c24b02",
+    "commit_url": "https://github.com/reeleehq/braidio/commit/b824fe966afe217d66adc32dda86238e950f1eca",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/braidio",
-    "sha": "530e646001422d879dd4117bb1e42fbaab779e97",
+    "sha": "b824fe966afe217d66adc32dda86238e950f1eca",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50978096018",
-    "run_url": "https://github.com/reeleehq/braidio/actions/runs/50978096018",
+    "run_id": "50982675487",
+    "run_url": "https://github.com/reeleehq/braidio/actions/runs/50982675487",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -66,7 +64,7 @@
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout bd799e5cccd6f45f429ccd387de6f45145c24b02\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/braidio && cd braidio\ngit checkout b824fe966afe217d66adc32dda86238e950f1eca\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

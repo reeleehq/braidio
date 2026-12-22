@@ -16,6 +16,8 @@
       captions_from_cues
       align_script
       time_words
+      unscripted_words
+      plan_trim
       cues_for
       format_srt
       narration_segments
@@ -74,6 +76,7 @@
       Cue
       Alignment
       TimedWord
+      TextTrim
       Script
       Narration
       SegmentBeat
@@ -150,6 +153,7 @@
    sources
    structure
    style
+   take_trim
    testing
    textprep
    timeline

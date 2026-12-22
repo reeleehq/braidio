@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -761,6 +761,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/braidio.style.html#braidio.style.audit_platitudes">(in module braidio.style)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/braidio.align.html#braidio.align.authored_words">authored_words() (in module braidio.align)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -902,8 +904,6 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/braidio.markdown_script.html#module-braidio.markdown_script">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     braidio.multivoice
 
@@ -911,6 +911,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/braidio.multivoice.html#module-braidio.multivoice">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     braidio.music
 
@@ -979,6 +981,13 @@ window.runMermaid = runMermaid;</script>
 
       <ul>
         <li><a href="_autosummary/braidio.style.html#module-braidio.style">module</a>
+</li>
+      </ul></li>
+      <li>
+    braidio.take_trim
+
+      <ul>
+        <li><a href="_autosummary/braidio.take_trim.html#module-braidio.take_trim">module</a>
 </li>
       </ul></li>
       <li>
@@ -1582,6 +1591,8 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="_autosummary/braidio.style.html#module-braidio.style">braidio.style</a>
 </li>
+        <li><a href="_autosummary/braidio.take_trim.html#module-braidio.take_trim">braidio.take_trim</a>
+</li>
         <li><a href="_autosummary/braidio.testing.html#module-braidio.testing">braidio.testing</a>
 </li>
         <li><a href="_autosummary/braidio.textprep.html#module-braidio.textprep">braidio.textprep</a>
@@ -1703,6 +1714,12 @@ window.runMermaid = runMermaid;</script>
       </ul></li>
       <li><a href="_autosummary/braidio.video.html#braidio.video.plan_spans">plan_spans() (in module braidio.video)</a>
 </li>
+      <li><a href="_autosummary/braidio.html#braidio.plan_trim">plan_trim() (in module braidio)</a>
+
+      <ul>
+        <li><a href="_autosummary/braidio.take_trim.html#braidio.take_trim.plan_trim">(in module braidio.take_trim)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/braidio.pacing.html#braidio.pacing.plan_turns">plan_turns() (in module braidio.pacing)</a>
 </li>
       <li><a href="_autosummary/braidio.pacing.html#braidio.pacing.planned_gap_total_s">planned_gap_total_s() (in module braidio.pacing)</a>
@@ -1781,6 +1798,12 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/braidio.relevance.html#braidio.relevance.RelevanceScorer">RelevanceScorer (in module braidio.relevance)</a>
 </li>
+      <li><a href="_autosummary/braidio.take_trim.html#braidio.take_trim.TextTrim.removed_s">removed_s (braidio.take_trim.TextTrim property)</a>
+
+      <ul>
+        <li><a href="_autosummary/braidio.html#braidio.TextTrim.removed_s">(braidio.TextTrim property)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/braidio.html#braidio.Format.render">render() (braidio.Format method)</a>
 
       <ul>
@@ -1827,10 +1850,10 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/braidio.timeline.html#braidio.timeline.render_settings">(in module braidio.timeline)</a>
 </li>
       </ul></li>
-      <li><a href="_autosummary/braidio.conversation.html#braidio.conversation.render_turns_sequential">render_turns_sequential() (in module braidio.conversation)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/braidio.conversation.html#braidio.conversation.render_turns_sequential">render_turns_sequential() (in module braidio.conversation)</a>
+</li>
       <li><a href="_autosummary/braidio.video.html#braidio.video.render_video">render_video() (in module braidio.video)</a>
 </li>
       <li><a href="_autosummary/braidio.html#braidio.RenderPlan">RenderPlan (class in braidio)</a>
@@ -2107,6 +2130,12 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/braidio.tts.html#braidio.tts.text_to_dialogue_with_timestamps">text_to_dialogue_with_timestamps() (in module braidio.tts)</a>
 </li>
+      <li><a href="_autosummary/braidio.html#braidio.TextTrim">TextTrim (class in braidio)</a>
+
+      <ul>
+        <li><a href="_autosummary/braidio.take_trim.html#braidio.take_trim.TextTrim">(class in braidio.take_trim)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/braidio.html#braidio.time_words">time_words() (in module braidio)</a>
 
       <ul>
@@ -2225,6 +2254,12 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/braidio.tts.html#braidio.tts.unregister_tts">unregister_tts() (in module braidio.tts)</a>
 </li>
+      <li><a href="_autosummary/braidio.html#braidio.unscripted_words">unscripted_words() (in module braidio)</a>
+
+      <ul>
+        <li><a href="_autosummary/braidio.align.html#braidio.align.unscripted_words">(in module braidio.align)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/braidio.html#braidio.untagged_differences">untagged_differences() (in module braidio)</a>
 
       <ul>

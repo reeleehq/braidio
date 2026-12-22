@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -779,7 +779,15 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.script</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dialogue</span><span class="p">,</span> <span class="n">Narration</span><span class="p">,</span> <span class="n">Script</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.timeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimelineBreakdown</span><span class="p">,</span> <span class="n">build_timeline</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Alignment"</span><span class="p">,</span> <span class="s2">"TimedWord"</span><span class="p">,</span> <span class="s2">"align_script"</span><span class="p">,</span> <span class="s2">"time_words"</span><span class="p">,</span> <span class="s2">"tokens"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Alignment"</span><span class="p">,</span>
+    <span class="s2">"TimedWord"</span><span class="p">,</span>
+    <span class="s2">"align_script"</span><span class="p">,</span>
+    <span class="s2">"authored_words"</span><span class="p">,</span>
+    <span class="s2">"time_words"</span><span class="p">,</span>
+    <span class="s2">"tokens"</span><span class="p">,</span>
+    <span class="s2">"unscripted_words"</span><span class="p">,</span>
+<span class="p">]</span>
 
 <span class="c1">#: Timeline beat granularities :func:`align_script` knows.</span>
 <span class="n">UNITS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"paragraph"</span><span class="p">,</span> <span class="s2">"beat"</span><span class="p">)</span>
@@ -956,6 +964,36 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="authored_words">
+<a class="viewcode-back" href="../../_autosummary/braidio.align.html#braidio.authored_words">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">authored_words</span><span class="p">(</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">normalize</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">tokens</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The words of an authored ``text`` as they are timed, each with its punctuation.</span>
+
+<span class="sd">    ``[tags]`` and ``&lt;break/&gt;`` markup is not spoken, so it is no word, and a mark standing</span>
+<span class="sd">    alone ("—") stays with the word before it (the first word, when it opens the text).</span>
+
+<span class="sd">    &gt;&gt;&gt; authored_words("[softly] — I did — ask!")</span>
+<span class="sd">    ['— I', 'did —', 'ask!']</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: ``text`` has no word to speak.</span>
+<span class="sd">    """</span>
+    <span class="n">words</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">_clean</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">normalize</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">words</span><span class="p">:</span>
+            <span class="n">words</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">words</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">word</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">words</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">normalize</span><span class="p">(</span><span class="n">words</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">words</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">words</span><span class="p">[:</span><span class="mi">2</span><span class="p">])]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">normalize</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the text has no word to time"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">words</span></div>
+
+
+
 <div class="viewcode-block" id="time_words">
 <a class="viewcode-back" href="../../_autosummary/braidio.align.html#braidio.time_words">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">time_words</span><span class="p">(</span>
@@ -969,11 +1007,9 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Time every word of the authored ``text`` on the audio ``words`` were heard in.</span>
 
 <span class="sd">    ``words`` and ``normalize`` are as in :func:`align_script`; ``duration_s`` is the</span>
-<span class="sd">    audio's length. The authored spelling is kept. ``[tags]`` and ``&lt;break/&gt;`` markup is</span>
-<span class="sd">    not spoken, so it has no word, and a mark standing alone ("—") stays with the word</span>
-<span class="sd">    before it. The words come in order, never overlap, and stay inside the audio. A word</span>
-<span class="sd">    is what stands between spaces, so a language written without them is not timed word by</span>
-<span class="sd">    word.</span>
+<span class="sd">    audio's length. The words are those of :func:`authored_words`; they come in order,</span>
+<span class="sd">    never overlap, and stay inside the audio. A word is what stands between spaces, so a</span>
+<span class="sd">    language written without them is not timed word by word.</span>
 
 <span class="sd">    &gt;&gt;&gt; heard = [{"text": "I", "start": 0.1, "end": 0.2},</span>
 <span class="sd">    ...          {"text": "ask", "start": 0.6, "end": 0.9}]</span>
@@ -984,23 +1020,60 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ask! 0.6 0.9 True</span>
 
 <span class="sd">    Raises:</span>
-<span class="sd">        ValueError: no words in ``text`` or none heard; heard words out of order or well</span>
-<span class="sd">            past ``duration_s``; or fewer than ``min_matched`` of the authored words were</span>
-<span class="sd">            heard (0 to 1; likely the wrong audio).</span>
+<span class="sd">        ValueError: no words in ``text`` or none heard; heard words out of order, ending</span>
+<span class="sd">            well before they start, or well outside the audio; or fewer than</span>
+<span class="sd">            ``min_matched`` of the authored words were heard (0 to 1; likely the wrong</span>
+<span class="sd">            audio).</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">min_matched</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"min_matched is a share, 0 to 1, got </span><span class="si">{</span><span class="n">min_matched</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">timed</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_timed_and_unscripted</span><span class="p">(</span>
+        <span class="n">text</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="n">normalize</span><span class="p">,</span> <span class="n">min_matched</span><span class="o">=</span><span class="n">min_matched</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">timed</span></div>
+
+
+
+<div class="viewcode-block" id="unscripted_words">
+<a class="viewcode-back" href="../../_autosummary/braidio.align.html#braidio.unscripted_words">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">unscripted_words</span><span class="p">(</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">words</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">duration_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">normalize</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">tokens</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">TimedWord</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""What was heard between the words of ``text`` and is not in it: an "um", an ad-lib.</span>
+
+<span class="sd">    The arguments are those of :func:`time_words`, whose words these fall between. A pause</span>
+<span class="sd">    with one of these in it is no pause, so a cut has to know of them. A word heard *in</span>
+<span class="sd">    place of* a scripted one ("nineteen" for "19") is that word, not one of these.</span>
+
+<span class="sd">    &gt;&gt;&gt; heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},</span>
+<span class="sd">    ...          {"text": "ask", "start": 0.6, "end": 0.9}]</span>
+<span class="sd">    &gt;&gt;&gt; [w.text for w in unscripted_words("I ask", heard, duration_s=1)]</span>
+<span class="sd">    ['um']</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_timed_and_unscripted</span><span class="p">(</span>
+        <span class="n">text</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="n">normalize</span><span class="p">,</span> <span class="n">min_matched</span><span class="o">=</span><span class="mi">0</span>
+    <span class="p">)[</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_timed_and_unscripted</span><span class="p">(</span>
+    <span class="n">text</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">normalize</span><span class="p">,</span> <span class="n">min_matched</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">TimedWord</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">TimedWord</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""What :func:`time_words` and :func:`unscripted_words` return, from one alignment."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">mixing.transcript</span><span class="w"> </span><span class="kn">import</span> <span class="n">align_words</span>
 
-    <span class="n">authored</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">_clean</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">():</span>
-        <span class="k">if</span> <span class="n">normalize</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">authored</span><span class="p">:</span>
-            <span class="n">authored</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">authored</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">word</span><span class="si">}</span><span class="s2">"</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">authored</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">normalize</span><span class="p">(</span><span class="n">authored</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
-        <span class="n">authored</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">authored</span><span class="p">[:</span><span class="mi">2</span><span class="p">])]</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">normalize</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">authored</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the text has no word to time"</span><span class="p">)</span>
+    <span class="n">authored</span> <span class="o">=</span> <span class="n">authored_words</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="n">normalize</span><span class="p">)</span>
     <span class="n">spoken</span> <span class="o">=</span> <span class="n">_heard</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">word</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">spoken</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">start</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">_CLOCK_SLACK_S</span> <span class="ow">or</span> <span class="n">end</span> <span class="o">&lt;</span> <span class="n">start</span> <span class="o">-</span> <span class="n">_CLOCK_SLACK_S</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">word</span><span class="si">!r}</span><span class="s2"> is said to be spoken from </span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">s to </span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">s: "</span>
+                <span class="s2">"these are no times on this audio's clock"</span>
+            <span class="p">)</span>
     <span class="n">aligned</span> <span class="o">=</span> <span class="n">align_words</span><span class="p">(</span>
         <span class="n">authored</span><span class="p">,</span>
         <span class="n">spoken</span><span class="p">,</span>
@@ -1022,8 +1095,20 @@ window.runMermaid = runMermaid;</script>
         <span class="n">start</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">at</span><span class="p">),</span> <span class="n">duration_s</span><span class="p">)</span>
         <span class="n">at</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">start</span><span class="p">),</span> <span class="n">duration_s</span><span class="p">)</span>
         <span class="n">timed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">TimedWord</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">measured</span><span class="o">=</span><span class="n">k</span> <span class="ow">in</span> <span class="n">aligned</span><span class="o">.</span><span class="n">anchors</span><span class="p">))</span>
-    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">timed</span><span class="p">)</span></div>
 
+    <span class="c1"># Matched by index first: overlapping words are timed apart, so a matched word's own</span>
+    <span class="c1"># times can fall outside the ones it was given</span>
+    <span class="n">matched</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">aligned</span><span class="o">.</span><span class="n">anchors</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_scripted</span><span class="p">(</span><span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">middle</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">matched</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">start_s</span> <span class="o">&lt;=</span> <span class="n">middle</span> <span class="o">&lt;=</span> <span class="n">w</span><span class="o">.</span><span class="n">end_s</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">timed</span><span class="p">)</span>
+
+    <span class="n">unscripted</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">TimedWord</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">spoken</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_scripted</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">end</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">timed</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">unscripted</span><span class="p">)</span>
 
 
 <span class="n">_NOTHING_MATCHED</span> <span class="o">=</span> <span class="p">(</span>

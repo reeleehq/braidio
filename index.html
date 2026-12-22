@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -489,7 +489,11 @@
 </section>
 <section id="where-each-word-of-a-take-is-spoken">
 <h3>Where each word of a take is spoken<a class="headerlink" href="#where-each-word-of-a-take-is-spoken" title="Link to this heading">#</a></h3>
-<p>A narration take in a woven project knows its length and nothing of its inside. <code class="docutils literal notranslate"><span class="pre">braidio.transforms.time_take(project,</span> <span class="pre">beat,</span> <span class="pre">words)</span></code> records where each word of the line is spoken: <code class="docutils literal notranslate"><span class="pre">words</span></code> is what a recogniser or forced aligner heard in the take (<code class="docutils literal notranslate"><span class="pre">{&quot;text&quot;,</span> <span class="pre">&quot;start&quot;,</span> <span class="pre">&quot;end&quot;}</span></code>), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with <code class="docutils literal notranslate"><span class="pre">measured=False</span></code>, and changes nothing already made: no render is rewritten and the mix stays fresh. <code class="docutils literal notranslate"><span class="pre">take_timing(project,</span> <span class="pre">beat)</span></code> reads it back. Without a project, <code class="docutils literal notranslate"><span class="pre">braidio.time_words(text,</span> <span class="pre">words,</span> <span class="pre">duration_s=...)</span></code> is the same alignment as a plain function.</p>
+<p>A narration take in a woven project knows its length and nothing of its inside. <code class="docutils literal notranslate"><span class="pre">braidio.transforms.time_take(project,</span> <span class="pre">beat,</span> <span class="pre">words)</span></code> records where each word of the line is spoken: <code class="docutils literal notranslate"><span class="pre">words</span></code> is what a recogniser or forced aligner heard in the take (<code class="docutils literal notranslate"><span class="pre">{&quot;text&quot;,</span> <span class="pre">&quot;start&quot;,</span> <span class="pre">&quot;end&quot;}</span></code>), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with <code class="docutils literal notranslate"><span class="pre">measured=False</span></code>, keeps apart what was heard and is not in the script (<code class="docutils literal notranslate"><span class="pre">unscripted</span></code>), and changes nothing already made: no render is rewritten and the mix stays fresh. <code class="docutils literal notranslate"><span class="pre">take_timing(project,</span> <span class="pre">beat)</span></code> reads it back. Without a project, <code class="docutils literal notranslate"><span class="pre">braidio.time_words(text,</span> <span class="pre">words,</span> <span class="pre">duration_s=...)</span></code> is the same alignment as a plain function.</p>
+</section>
+<section id="trim-a-take-by-its-text">
+<h3>Trim a take by its text<a class="headerlink" href="#trim-a-take-by-its-text" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">braidio.transforms.trim_take(project,</span> <span class="pre">beat,</span> <span class="pre">&quot;the</span> <span class="pre">line</span> <span class="pre">with</span> <span class="pre">words</span> <span class="pre">left</span> <span class="pre">out&quot;)</span></code> cuts those words from a timed take, a person’s recording or a synthesized one, with no synthesis and no spend. Weave the script with that line as the beat and the trim is heard; until then the whole take still plays, and bringing the words back brings the recording back. <code class="docutils literal notranslate"><span class="pre">preview_trim</span></code> takes the same arguments and says what would go, writing nothing. Cuts fall in the middle of the pauses around what is removed; one beside a word the recogniser never heard is refused. An “um” in that pause goes too, and <code class="docutils literal notranslate"><span class="pre">preview_trim</span></code> lists it. A trimmed synthesized take is kept as a recording is: a later change of voice does not touch it. Without a project, <code class="docutils literal notranslate"><span class="pre">braidio.plan_trim(timed_words,</span> <span class="pre">text,</span> <span class="pre">duration_s=...)</span></code> plans the same cuts.</p>
 </section>
 <section id="a-conversation-as-addressable-lines">
 <h3>A conversation as addressable lines<a class="headerlink" href="#a-conversation-as-addressable-lines" title="Link to this heading">#</a></h3>
@@ -615,7 +619,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 04:24 UTC from <a href="https://github.com/reeleehq/braidio/commit/821ce14ce2009cad56674b8cb4bb3a2d15944e8c">821ce14</a> (main) · braidio 0.0.165 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 05:15 UTC from <a href="https://github.com/reeleehq/braidio/commit/bd799e5cccd6f45f429ccd387de6f45145c24b02">bd799e5</a> (main) · braidio 0.0.166 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -661,6 +665,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#timed-pauses-and-the-model">Timed pauses and the model</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cost-tracking">Cost tracking</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#where-each-word-of-a-take-is-spoken">Where each word of a take is spoken</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#trim-a-take-by-its-text">Trim a take by its text</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-conversation-as-addressable-lines">A conversation as addressable lines</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#any-voice-backend-speak">Any voice backend (<code class="docutils literal notranslate"><span class="pre">speak=</span></code>)</a></li>
 </ul>

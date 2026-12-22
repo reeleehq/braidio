@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -924,7 +924,16 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span>
 
 <span class="c1"># --- time an authored script on audio braidio did not render (measured words) ---</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">braidio.align</span><span class="w"> </span><span class="kn">import</span> <span class="n">Alignment</span><span class="p">,</span> <span class="n">TimedWord</span><span class="p">,</span> <span class="n">align_script</span><span class="p">,</span> <span class="n">time_words</span>  <span class="c1"># noqa: F401</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidio.align</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: F401</span>
+    <span class="n">Alignment</span><span class="p">,</span>
+    <span class="n">TimedWord</span><span class="p">,</span>
+    <span class="n">align_script</span><span class="p">,</span>
+    <span class="n">time_words</span><span class="p">,</span>
+    <span class="n">unscripted_words</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># --- trim a take by its text: which spans of the audio go ---</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidio.take_trim</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextTrim</span><span class="p">,</span> <span class="n">plan_trim</span>  <span class="c1"># noqa: F401</span>
 
 <span class="c1"># --- markdown document -&gt; narration beats (read-aloud) ---</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.markdown_script</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: F401</span>
@@ -1122,7 +1131,10 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"Alignment"</span><span class="p">,</span>
     <span class="s2">"align_script"</span><span class="p">,</span>
     <span class="s2">"time_words"</span><span class="p">,</span>
+    <span class="s2">"unscripted_words"</span><span class="p">,</span>
     <span class="s2">"TimedWord"</span><span class="p">,</span>
+    <span class="s2">"TextTrim"</span><span class="p">,</span>
+    <span class="s2">"plan_trim"</span><span class="p">,</span>
     <span class="s2">"cues_for"</span><span class="p">,</span>
     <span class="s2">"format_srt"</span><span class="p">,</span>
     <span class="c1"># script</span>

@@ -1,4 +1,4 @@
-> built 2026-12-22 04:24 UTC from 821ce14 (main) · braidio 0.0.165. Details: build_info.json
+> built 2026-12-22 05:15 UTC from bd799e5 (main) · braidio 0.0.166. Details: build_info.json
 
 # index.html.md
 
@@ -107,7 +107,11 @@ ElevenLabs TTS is braidio’s only spend (everything else is local ffmpeg). `bra
 
 ### Where each word of a take is spoken
 
-A narration take in a woven project knows its length and nothing of its inside. `braidio.transforms.time_take(project, beat, words)` records where each word of the line is spoken: `words` is what a recogniser or forced aligner heard in the take (`{"text", "start", "end"}`), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with `measured=False`, and changes nothing already made: no render is rewritten and the mix stays fresh. `take_timing(project, beat)` reads it back. Without a project, `braidio.time_words(text, words, duration_s=...)` is the same alignment as a plain function.
+A narration take in a woven project knows its length and nothing of its inside. `braidio.transforms.time_take(project, beat, words)` records where each word of the line is spoken: `words` is what a recogniser or forced aligner heard in the take (`{"text", "start", "end"}`), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with `measured=False`, keeps apart what was heard and is not in the script (`unscripted`), and changes nothing already made: no render is rewritten and the mix stays fresh. `take_timing(project, beat)` reads it back. Without a project, `braidio.time_words(text, words, duration_s=...)` is the same alignment as a plain function.
+
+### Trim a take by its text
+
+`braidio.transforms.trim_take(project, beat, "the line with words left out")` cuts those words from a timed take, a person’s recording or a synthesized one, with no synthesis and no spend. Weave the script with that line as the beat and the trim is heard; until then the whole take still plays, and bringing the words back brings the recording back. `preview_trim` takes the same arguments and says what would go, writing nothing. Cuts fall in the middle of the pauses around what is removed; one beside a word the recogniser never heard is refused. An “um” in that pause goes too, and `preview_trim` lists it. A trimmed synthesized take is kept as a recording is: a later change of voice does not touch it. Without a project, `braidio.plan_trim(timed_words, text, duration_s=...)` plans the same cuts.
 
 ### A conversation as addressable lines
 
@@ -255,6 +259,8 @@ in the *Hamilton* repo — braidio has its own #18 about something else.
 | [`captions_from_cues`](_autosummary/braidio.html.md#braidio.captions_from_cues)(cues, \*[, max_chars, ...])     | An SRT document for cues timed from *measured* words (braidio#212).                                                     |
 | [`align_script`](_autosummary/braidio.html.md#braidio.align_script)(script_or_text, words, \*[, ...])     | Align the authored `script_or_text` to the measured `words` of its audio.                                               |
 | [`time_words`](_autosummary/braidio.html.md#braidio.time_words)(text, words, \*, duration_s[, ...])     | Time every word of the authored `text` on the audio `words` were heard in.                                              |
+| [`unscripted_words`](_autosummary/braidio.html.md#braidio.unscripted_words)(text, words, \*, duration_s)      | What was heard between the words of `text` and is not in it: an "um", an ad-lib.                                        |
+| [`plan_trim`](_autosummary/braidio.html.md#braidio.plan_trim)(words, text, \*, duration_s[, ...])      | Plan cutting the take `words` were timed on down to what `text` says.                                                   |
 | [`cues_for`](_autosummary/braidio.html.md#braidio.cues_for)(script, timeline, \*[, max_chars])        | Subtitle cues for `script` as laid out by `timeline`.                                                                   |
 | [`format_srt`](_autosummary/braidio.html.md#braidio.format_srt)(cues)                                   | Render `cues` as an SRT document.                                                                                       |
 | [`narration_segments`](_autosummary/braidio.html.md#braidio.narration_segments)(script)                         | All narration (default text) of a script, as sentence-level segments.                                                   |
@@ -312,6 +318,7 @@ in the *Hamilton* repo — braidio has its own #18 about something else.
 | [`Cue`](_autosummary/braidio.html.md#braidio.Cue)(start_s, end_s, text)                         | One subtitle: `[start_s, end_s)` and the text shown.                                                               |
 | [`Alignment`](_autosummary/braidio.html.md#braidio.Alignment)(timeline, cues, unmatched, ...)         | What [`align_script()`](_autosummary/braidio.html.md#braidio.align_script) measured.                                     |
 | [`TimedWord`](_autosummary/braidio.html.md#braidio.TimedWord)(text, start_s, end_s[, measured])       | One authored word and where it is spoken in its audio, in seconds.                                                 |
+| [`TextTrim`](_autosummary/braidio.html.md#braidio.TextTrim)(cuts, removed, words[, unscripted])      | What a trim takes out of a take, and what is left.                                                                 |
 | [`Script`](_autosummary/braidio.html.md#braidio.Script)(title, id_slug[, beats])                   | An ordered production script.                                                                                      |
 | [`Narration`](_autosummary/braidio.html.md#braidio.Narration)(text[, style, published_text, ...])     | A spoken narration beat (authored, synthesized by TTS).                                                            |
 | [`SegmentBeat`](_autosummary/braidio.html.md#braidio.SegmentBeat)(reference[, label, rights, ...])      | A span of source media to weave in, addressed by an opaque `reference`.                                            |
@@ -895,6 +902,21 @@ A beat whose text changed by more than audio tags.
 `index` is the narration beat’s position; `-1` means the non-narration
 beats (segments, dialogue, scene breaks) differ, with their counts as
 `before`/`after`.
+
+### *class* braidio.TextTrim(cuts, removed, words, unscripted=())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What a trim takes out of a take, and what is left.
+
+`cuts` are the spans of the take’s audio that go, in seconds, in order.
+`removed` is everything said in them, timed on the take as it was; `words` are the
+remaining words, spelled as the new text spells them and timed on the shorter take,
+and `unscripted` what is still heard between those.
+
+#### *property* removed_s *: [float](https://docs.python.org/3/builtins/functions.html#float)*
+
+How much shorter the take becomes, in seconds.
 
 ### *class* braidio.TimedLine(index, start_s, end_s, text)
 
@@ -1587,6 +1609,31 @@ compare by identity and a string would plan half a published cut.
 * **Return type:**
   [`RenderPlan`](_autosummary/braidio.rights.html.md#braidio.rights.RenderPlan)
 
+### braidio.plan_trim(words, text, \*, duration_s, unscripted=(), normalize=<function tokens>)
+
+Plan cutting the take `words` were timed on down to what `text` says.
+
+`text` is the take’s text with words left out, in the same order. Punctuation and
+capitals may change with them; a word may not (a symbol alone, “&”, is no word). When
+a phrase was said twice and one is left out (“I went, I went home”), the earlier is
+cut: a false start gives way to what was meant. `duration_s` is the take’s length,
+and `unscripted` what else was heard in it
+([`braidio.align.unscripted_words()`](_autosummary/braidio.align.html.md#braidio.align.unscripted_words)).
+
+```pycon
+>>> said = [TimedWord("Well,", 0.2, 0.5), TimedWord("nobody", 0.9, 1.3), TimedWord("came.", 1.4, 1.8)]
+>>> trim = plan_trim(said, "Nobody came.", duration_s=2.0)
+>>> trim.cuts, [(w.text, round(w.start_s, 3)) for w in trim.words]
+(((0.0, 0.7),), [('Nobody', 0.2), ('came.', 0.7)])
+```
+
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – `text` says a word the take does not (in that order), or leaves none
+      out; or a cut would fall beside a word that was never heard, whose times are
+      only a guess.
+* **Return type:**
+  [`TextTrim`](_autosummary/braidio.take_trim.html.md#braidio.take_trim.TextTrim)
+
 ### braidio.platitude_rate(text, `*`, per=1000)
 
 Flagged hits per `per` words (default 1000). 0.0 for empty text.
@@ -1851,11 +1898,9 @@ read aloud; leaves colons that are part of the sentence untouched.
 Time every word of the authored `text` on the audio `words` were heard in.
 
 `words` and `normalize` are as in [`align_script()`](_autosummary/braidio.html.md#braidio.align_script); `duration_s` is the
-audio’s length. The authored spelling is kept. `[tags]` and `<break/>` markup is
-not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
-before it. The words come in order, never overlap, and stay inside the audio. A word
-is what stands between spaces, so a language written without them is not timed word by
-word.
+audio’s length. The words are those of `authored_words()`; they come in order,
+never overlap, and stay inside the audio. A word is what stands between spaces, so a
+language written without them is not timed word by word.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
@@ -1868,9 +1913,10 @@ ask! 0.6 0.9 True
 ```
 
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order or well
-      past `duration_s`; or fewer than `min_matched` of the authored words were
-      heard (0 to 1; likely the wrong audio).
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order, ending
+      well before they start, or well outside the audio; or fewer than
+      `min_matched` of the authored words were heard (0 to 1; likely the wrong
+      audio).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](_autosummary/braidio.align.html.md#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
@@ -1888,6 +1934,24 @@ is `None` only when [`usd_per_1k_chars()`](_autosummary/braidio.html.md#braidio.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### braidio.unscripted_words(text, words, \*, duration_s, normalize=<function tokens>)
+
+What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
+
+The arguments are those of [`time_words()`](_autosummary/braidio.html.md#braidio.time_words), whose words these fall between. A pause
+with one of these in it is no pause, so a cut has to know of them. A word heard \*in
+place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+
+```pycon
+>>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
+...          {"text": "ask", "start": 0.6, "end": 0.9}]
+>>> [w.text for w in unscripted_words("I ask", heard, duration_s=1)]
+['um']
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](_autosummary/braidio.align.html.md#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### braidio.untagged_differences(before, after)
 
@@ -1997,6 +2061,7 @@ there, where the mix’s limiter would have held it.
 | [`sources`](_autosummary/braidio.sources.html.md#module-braidio.sources)                   | Segment sources: resolve a *reference* to a cuttable `[start, end]` window.                                |
 | [`structure`](_autosummary/braidio.structure.html.md#module-braidio.structure)               | Structural music — stings at scene breaks, fade-to-spotlight on exhibits.                                  |
 | [`style`](_autosummary/braidio.style.html.md#module-braidio.style)                       | Style audit — flag the recycled rhetorical tics in commentary text.                                        |
+| [`take_trim`](_autosummary/braidio.take_trim.html.md#module-braidio.take_trim)               | Trim by text: which words leave a take, and where its audio is cut (braidio#86).                           |
 | [`testing`](_autosummary/braidio.testing.html.md#module-braidio.testing)                   | Test helpers for hosts that build on braidio, importable without pytest (braidio#229).                     |
 | [`textprep`](_autosummary/braidio.textprep.html.md#module-braidio.textprep)                 | Text preparation for scripts — clean OCR'd source, tidy authored lines.                                    |
 | [`timeline`](_autosummary/braidio.timeline.html.md#module-braidio.timeline)                 | Timeline breakdown — what a production spends its time on, and in what order.                              |
@@ -2070,10 +2135,12 @@ ownership and where a chunk nothing matched is placed.
 
 ### Functions
 
-| [`align_script`](_autosummary/braidio.align.html.md#braidio.align.align_script)(script_or_text, words, \*[, ...])   | Align the authored `script_or_text` to the measured `words` of its audio.   |
-|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| [`time_words`](_autosummary/braidio.align.html.md#braidio.align.time_words)(text, words, \*, duration_s[, ...])   | Time every word of the authored `text` on the audio `words` were heard in.  |
-| [`tokens`](_autosummary/braidio.align.html.md#braidio.align.tokens)(text)                                     | Comparable tokens of `text`: lowercase, accents folded, letters and digits. |
+| [`align_script`](_autosummary/braidio.align.html.md#braidio.align.align_script)(script_or_text, words, \*[, ...])   | Align the authored `script_or_text` to the measured `words` of its audio.        |
+|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`authored_words`](_autosummary/braidio.align.html.md#braidio.align.authored_words)(text, \*[, normalize])            | The words of an authored `text` as they are timed, each with its punctuation.    |
+| [`time_words`](_autosummary/braidio.align.html.md#braidio.align.time_words)(text, words, \*, duration_s[, ...])   | Time every word of the authored `text` on the audio `words` were heard in.       |
+| [`tokens`](_autosummary/braidio.align.html.md#braidio.align.tokens)(text)                                     | Comparable tokens of `text`: lowercase, accents folded, letters and digits.      |
+| [`unscripted_words`](_autosummary/braidio.align.html.md#braidio.align.unscripted_words)(text, words, \*, duration_s)    | What was heard between the words of `text` and is not in it: an "um", an ad-lib. |
 
 ### Classes
 
@@ -2136,16 +2203,31 @@ Align the authored `script_or_text` to the measured `words` of its audio.
       authored word matched a heard one (wrong audio, or `normalize`
       drops everything).
 
+### braidio.align.authored_words(text, \*, normalize=<function tokens>)
+
+The words of an authored `text` as they are timed, each with its punctuation.
+
+`[tags]` and `<break/>` markup is not spoken, so it is no word, and a mark standing
+alone (”—”) stays with the word before it (the first word, when it opens the text).
+
+```pycon
+>>> authored_words("[softly] — I did — ask!")
+['— I', 'did —', 'ask!']
+```
+
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – `text` has no word to speak.
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
 ### braidio.align.time_words(text, words, \*, duration_s, normalize=<function tokens>, min_matched=0.5)
 
 Time every word of the authored `text` on the audio `words` were heard in.
 
 `words` and `normalize` are as in [`align_script()`](_autosummary/braidio.align.html.md#braidio.align.align_script); `duration_s` is the
-audio’s length. The authored spelling is kept. `[tags]` and `<break/>` markup is
-not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
-before it. The words come in order, never overlap, and stay inside the audio. A word
-is what stands between spaces, so a language written without them is not timed word by
-word.
+audio’s length. The words are those of [`authored_words()`](_autosummary/braidio.align.html.md#braidio.align.authored_words); they come in order,
+never overlap, and stay inside the audio. A word is what stands between spaces, so a
+language written without them is not timed word by word.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
@@ -2158,9 +2240,10 @@ ask! 0.6 0.9 True
 ```
 
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order or well
-      past `duration_s`; or fewer than `min_matched` of the authored words were
-      heard (0 to 1; likely the wrong audio).
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order, ending
+      well before they start, or well outside the audio; or fewer than
+      `min_matched` of the authored words were heard (0 to 1; likely the wrong
+      audio).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](_autosummary/braidio.align.html.md#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
@@ -2177,6 +2260,24 @@ Comparable tokens of `text`: lowercase, accents folded, letters and digits.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### braidio.align.unscripted_words(text, words, \*, duration_s, normalize=<function tokens>)
+
+What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
+
+The arguments are those of [`time_words()`](_autosummary/braidio.align.html.md#braidio.align.time_words), whose words these fall between. A pause
+with one of these in it is no pause, so a cut has to know of them. A word heard \*in
+place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+
+```pycon
+>>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
+...          {"text": "ask", "start": 0.6, "end": 0.9}]
+>>> [w.text for w in unscripted_words("I ask", heard, duration_s=1)]
+['um']
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](_autosummary/braidio.align.html.md#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 
 # _autosummary/braidio.captions.html.md
@@ -5399,6 +5500,74 @@ Flagged hits per `per` words (default 1000). 0.0 for empty text.
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 
+# _autosummary/braidio.take_trim.html.md
+
+# braidio.take_trim
+
+Trim by text: which words leave a take, and where its audio is cut (braidio#86).
+
+An aside, a false start, a closing line that fell flat: what a person wants to change is
+the **words**, and the cut should follow. [`plan_trim()`](_autosummary/braidio.take_trim.html.md#braidio.take_trim.plan_trim) takes a take’s timed words
+([`braidio.align.time_words()`](_autosummary/braidio.align.html.md#braidio.align.time_words)) and the text with words left out, and says which spans
+of the audio go and where every remaining word is then spoken. It is pure: no audio is
+read. In a woven project `braidio.transforms.trim_take()` cuts by it.
+
+Each cut is made in the middle of the pause on either side of what is removed, never on a
+word’s edge (an aligner’s edges are a few hundredths of a second off), so half of each
+pause is left and the join breathes about as the speaker did. An “um” beside the words
+that go is in no script and goes with them.
+
+### Functions
+
+| [`plan_trim`](_autosummary/braidio.take_trim.html.md#braidio.take_trim.plan_trim)(words, text, \*, duration_s[, ...])   | Plan cutting the take `words` were timed on down to what `text` says.   |
+|--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+
+### Classes
+
+| [`TextTrim`](_autosummary/braidio.take_trim.html.md#braidio.take_trim.TextTrim)(cuts, removed, words[, unscripted])   | What a trim takes out of a take, and what is left.   |
+|-------------------------------------------------------------------------------------------------|------------------------------------------------------|
+
+### *class* braidio.take_trim.TextTrim(cuts, removed, words, unscripted=())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What a trim takes out of a take, and what is left.
+
+`cuts` are the spans of the take’s audio that go, in seconds, in order.
+`removed` is everything said in them, timed on the take as it was; `words` are the
+remaining words, spelled as the new text spells them and timed on the shorter take,
+and `unscripted` what is still heard between those.
+
+#### *property* removed_s *: [float](https://docs.python.org/3/builtins/functions.html#float)*
+
+How much shorter the take becomes, in seconds.
+
+### braidio.take_trim.plan_trim(words, text, \*, duration_s, unscripted=(), normalize=<function tokens>)
+
+Plan cutting the take `words` were timed on down to what `text` says.
+
+`text` is the take’s text with words left out, in the same order. Punctuation and
+capitals may change with them; a word may not (a symbol alone, “&”, is no word). When
+a phrase was said twice and one is left out (“I went, I went home”), the earlier is
+cut: a false start gives way to what was meant. `duration_s` is the take’s length,
+and `unscripted` what else was heard in it
+([`braidio.align.unscripted_words()`](_autosummary/braidio.align.html.md#braidio.align.unscripted_words)).
+
+```pycon
+>>> said = [TimedWord("Well,", 0.2, 0.5), TimedWord("nobody", 0.9, 1.3), TimedWord("came.", 1.4, 1.8)]
+>>> trim = plan_trim(said, "Nobody came.", duration_s=2.0)
+>>> trim.cuts, [(w.text, round(w.start_s, 3)) for w in trim.words]
+(((0.0, 0.7),), [('Nobody', 0.2), ('came.', 0.7)])
+```
+
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – `text` says a word the take does not (in that order), or leaves none
+      out; or a cut would fall beside a word that was never heard, whose times are
+      only a guess.
+* **Return type:**
+  [`TextTrim`](_autosummary/braidio.take_trim.html.md#braidio.take_trim.TextTrim)
+
+
 # _autosummary/braidio.testing.html.md
 
 # braidio.testing
@@ -7133,7 +7302,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 04:24 UTC** from commit 821ce14 on branch main, for **braidio 0.0.165** (from pyproject.toml).
+This documentation was built on **2026-12-22 05:15 UTC** from commit bd799e5 on branch main, for **braidio 0.0.166** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7142,9 +7311,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 821ce14ce2009cad56674b8cb4bb3a2d15944e8c |
+| Commit              | bd799e5cccd6f45f429ccd387de6f45145c24b02 |
 | Branch              | main                                     |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.0.166                                  |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/braidio      |
 
@@ -7153,9 +7322,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/braidio                                                              |
-| Run          | 50968177912                                                                   |
+| Run          | 50978096018                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3b85774047905560f56e3d4feca837f64835ecfa (in the history of the built commit) |
+| Event commit | 530e646001422d879dd4117bb1e42fbaab779e97 (in the history of the built commit) |
 
 ## Tools
 
@@ -7180,13 +7349,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.165, the same as the documented version.
+Latest release: 0.0.166, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 821ce14ce2009cad56674b8cb4bb3a2d15944e8c
+git checkout bd799e5cccd6f45f429ccd387de6f45145c24b02
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

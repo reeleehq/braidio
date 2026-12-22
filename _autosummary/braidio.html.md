@@ -28,6 +28,8 @@ in the *Hamilton* repo — braidio has its own #18 about something else.
 | [`captions_from_cues`](#braidio.captions_from_cues)(cues, \*[, max_chars, ...])     | An SRT document for cues timed from *measured* words (braidio#212).                                                     |
 | [`align_script`](#braidio.align_script)(script_or_text, words, \*[, ...])     | Align the authored `script_or_text` to the measured `words` of its audio.                                               |
 | [`time_words`](#braidio.time_words)(text, words, \*, duration_s[, ...])     | Time every word of the authored `text` on the audio `words` were heard in.                                              |
+| [`unscripted_words`](#braidio.unscripted_words)(text, words, \*, duration_s)      | What was heard between the words of `text` and is not in it: an "um", an ad-lib.                                        |
+| [`plan_trim`](#braidio.plan_trim)(words, text, \*, duration_s[, ...])      | Plan cutting the take `words` were timed on down to what `text` says.                                                   |
 | [`cues_for`](#braidio.cues_for)(script, timeline, \*[, max_chars])        | Subtitle cues for `script` as laid out by `timeline`.                                                                   |
 | [`format_srt`](#braidio.format_srt)(cues)                                   | Render `cues` as an SRT document.                                                                                       |
 | [`narration_segments`](#braidio.narration_segments)(script)                         | All narration (default text) of a script, as sentence-level segments.                                                   |
@@ -85,6 +87,7 @@ in the *Hamilton* repo — braidio has its own #18 about something else.
 | [`Cue`](#braidio.Cue)(start_s, end_s, text)                         | One subtitle: `[start_s, end_s)` and the text shown.                                                               |
 | [`Alignment`](#braidio.Alignment)(timeline, cues, unmatched, ...)         | What [`align_script()`](#braidio.align_script) measured.                                     |
 | [`TimedWord`](#braidio.TimedWord)(text, start_s, end_s[, measured])       | One authored word and where it is spoken in its audio, in seconds.                                                 |
+| [`TextTrim`](#braidio.TextTrim)(cuts, removed, words[, unscripted])      | What a trim takes out of a take, and what is left.                                                                 |
 | [`Script`](#braidio.Script)(title, id_slug[, beats])                   | An ordered production script.                                                                                      |
 | [`Narration`](#braidio.Narration)(text[, style, published_text, ...])     | A spoken narration beat (authored, synthesized by TTS).                                                            |
 | [`SegmentBeat`](#braidio.SegmentBeat)(reference[, label, rights, ...])      | A span of source media to weave in, addressed by an opaque `reference`.                                            |
@@ -668,6 +671,21 @@ A beat whose text changed by more than audio tags.
 `index` is the narration beat’s position; `-1` means the non-narration
 beats (segments, dialogue, scene breaks) differ, with their counts as
 `before`/`after`.
+
+### *class* braidio.TextTrim(cuts, removed, words, unscripted=())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What a trim takes out of a take, and what is left.
+
+`cuts` are the spans of the take’s audio that go, in seconds, in order.
+`removed` is everything said in them, timed on the take as it was; `words` are the
+remaining words, spelled as the new text spells them and timed on the shorter take,
+and `unscripted` what is still heard between those.
+
+#### *property* removed_s *: [float](https://docs.python.org/3/builtins/functions.html#float)*
+
+How much shorter the take becomes, in seconds.
 
 ### *class* braidio.TimedLine(index, start_s, end_s, text)
 
@@ -1360,6 +1378,31 @@ compare by identity and a string would plan half a published cut.
 * **Return type:**
   [`RenderPlan`](braidio.rights.html.md#braidio.rights.RenderPlan)
 
+### braidio.plan_trim(words, text, \*, duration_s, unscripted=(), normalize=<function tokens>)
+
+Plan cutting the take `words` were timed on down to what `text` says.
+
+`text` is the take’s text with words left out, in the same order. Punctuation and
+capitals may change with them; a word may not (a symbol alone, “&”, is no word). When
+a phrase was said twice and one is left out (“I went, I went home”), the earlier is
+cut: a false start gives way to what was meant. `duration_s` is the take’s length,
+and `unscripted` what else was heard in it
+([`braidio.align.unscripted_words()`](braidio.align.html.md#braidio.align.unscripted_words)).
+
+```pycon
+>>> said = [TimedWord("Well,", 0.2, 0.5), TimedWord("nobody", 0.9, 1.3), TimedWord("came.", 1.4, 1.8)]
+>>> trim = plan_trim(said, "Nobody came.", duration_s=2.0)
+>>> trim.cuts, [(w.text, round(w.start_s, 3)) for w in trim.words]
+(((0.0, 0.7),), [('Nobody', 0.2), ('came.', 0.7)])
+```
+
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – `text` says a word the take does not (in that order), or leaves none
+      out; or a cut would fall beside a word that was never heard, whose times are
+      only a guess.
+* **Return type:**
+  [`TextTrim`](braidio.take_trim.html.md#braidio.take_trim.TextTrim)
+
 ### braidio.platitude_rate(text, `*`, per=1000)
 
 Flagged hits per `per` words (default 1000). 0.0 for empty text.
@@ -1624,11 +1667,9 @@ read aloud; leaves colons that are part of the sentence untouched.
 Time every word of the authored `text` on the audio `words` were heard in.
 
 `words` and `normalize` are as in [`align_script()`](#braidio.align_script); `duration_s` is the
-audio’s length. The authored spelling is kept. `[tags]` and `<break/>` markup is
-not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
-before it. The words come in order, never overlap, and stay inside the audio. A word
-is what stands between spaces, so a language written without them is not timed word by
-word.
+audio’s length. The words are those of `authored_words()`; they come in order,
+never overlap, and stay inside the audio. A word is what stands between spaces, so a
+language written without them is not timed word by word.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
@@ -1641,9 +1682,10 @@ ask! 0.6 0.9 True
 ```
 
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order or well
-      past `duration_s`; or fewer than `min_matched` of the authored words were
-      heard (0 to 1; likely the wrong audio).
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order, ending
+      well before they start, or well outside the audio; or fewer than
+      `min_matched` of the authored words were heard (0 to 1; likely the wrong
+      audio).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](braidio.align.html.md#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
@@ -1661,6 +1703,24 @@ is `None` only when [`usd_per_1k_chars()`](#braidio.usd_per_1k_chars) is unprice
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### braidio.unscripted_words(text, words, \*, duration_s, normalize=<function tokens>)
+
+What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
+
+The arguments are those of [`time_words()`](#braidio.time_words), whose words these fall between. A pause
+with one of these in it is no pause, so a cut has to know of them. A word heard \*in
+place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+
+```pycon
+>>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
+...          {"text": "ask", "start": 0.6, "end": 0.9}]
+>>> [w.text for w in unscripted_words("I ask", heard, duration_s=1)]
+['um']
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](braidio.align.html.md#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### braidio.untagged_differences(before, after)
 
@@ -1770,6 +1830,7 @@ there, where the mix’s limiter would have held it.
 | [`sources`](braidio.sources.html.md#module-braidio.sources)                   | Segment sources: resolve a *reference* to a cuttable `[start, end]` window.                                |
 | [`structure`](braidio.structure.html.md#module-braidio.structure)               | Structural music — stings at scene breaks, fade-to-spotlight on exhibits.                                  |
 | [`style`](braidio.style.html.md#module-braidio.style)                       | Style audit — flag the recycled rhetorical tics in commentary text.                                        |
+| [`take_trim`](braidio.take_trim.html.md#module-braidio.take_trim)               | Trim by text: which words leave a take, and where its audio is cut (braidio#86).                           |
 | [`testing`](braidio.testing.html.md#module-braidio.testing)                   | Test helpers for hosts that build on braidio, importable without pytest (braidio#229).                     |
 | [`textprep`](braidio.textprep.html.md#module-braidio.textprep)                 | Text preparation for scripts — clean OCR'd source, tidy authored lines.                                    |
 | [`timeline`](braidio.timeline.html.md#module-braidio.timeline)                 | Timeline breakdown — what a production spends its time on, and in what order.                              |

@@ -32,6 +32,7 @@
 - [braidio.sources](_autosummary/braidio.sources.html.md): Segment sources: resolve a reference to a cuttable &#91;start, end&#93; window.
 - [braidio.structure](_autosummary/braidio.structure.html.md): Structural music — stings at scene breaks, fade-to-spotlight on exhibits.
 - [braidio.style](_autosummary/braidio.style.html.md): Style audit — flag the recycled rhetorical tics in commentary text.
+- [braidio.take_trim](_autosummary/braidio.take_trim.html.md): Trim by text: which words leave a take, and where its audio is cut (braidio#86).
 - [braidio.testing](_autosummary/braidio.testing.html.md): Test helpers for hosts that build on braidio, importable without pytest (braidio#229).
 - [braidio.textprep](_autosummary/braidio.textprep.html.md): Text preparation for scripts — clean OCR’d source, tidy authored lines.
 - [braidio.timeline](_autosummary/braidio.timeline.html.md): Timeline breakdown — what a production spends its time on, and in what order.
@@ -42,7 +43,7 @@
 - [braidio.weave_config](_autosummary/braidio.weave_config.html.md): WeaveConfig — every editing choice for weaving narration + segments (#20).
 - [braidio.wire_limits](_autosummary/braidio.wire_limits.html.md): Constants the MCP tools and the genre ops both enforce: one definition each.
 - [For AI agents](ai-agents.html.md): braidio ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 04:24 UTC from commit 821ce14 on branch main, for braidio...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 05:15 UTC from commit bd799e5 on branch main, for braidio...
 
 ## Optional
 

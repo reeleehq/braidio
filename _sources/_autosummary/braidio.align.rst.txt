@@ -9,8 +9,10 @@ braidio.align
    .. autosummary::
    
       align_script
+      authored_words
       time_words
       tokens
+      unscripted_words
    
    .. rubric:: Classes
 

@@ -58,10 +58,12 @@ ownership and where a chunk nothing matched is placed.
 
 ### Functions
 
-| [`align_script`](#braidio.align.align_script)(script_or_text, words, \*[, ...])   | Align the authored `script_or_text` to the measured `words` of its audio.   |
-|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| [`time_words`](#braidio.align.time_words)(text, words, \*, duration_s[, ...])   | Time every word of the authored `text` on the audio `words` were heard in.  |
-| [`tokens`](#braidio.align.tokens)(text)                                     | Comparable tokens of `text`: lowercase, accents folded, letters and digits. |
+| [`align_script`](#braidio.align.align_script)(script_or_text, words, \*[, ...])   | Align the authored `script_or_text` to the measured `words` of its audio.        |
+|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`authored_words`](#braidio.align.authored_words)(text, \*[, normalize])            | The words of an authored `text` as they are timed, each with its punctuation.    |
+| [`time_words`](#braidio.align.time_words)(text, words, \*, duration_s[, ...])   | Time every word of the authored `text` on the audio `words` were heard in.       |
+| [`tokens`](#braidio.align.tokens)(text)                                     | Comparable tokens of `text`: lowercase, accents folded, letters and digits.      |
+| [`unscripted_words`](#braidio.align.unscripted_words)(text, words, \*, duration_s)    | What was heard between the words of `text` and is not in it: an "um", an ad-lib. |
 
 ### Classes
 
@@ -124,16 +126,31 @@ Align the authored `script_or_text` to the measured `words` of its audio.
       authored word matched a heard one (wrong audio, or `normalize`
       drops everything).
 
+### braidio.align.authored_words(text, \*, normalize=<function tokens>)
+
+The words of an authored `text` as they are timed, each with its punctuation.
+
+`[tags]` and `<break/>` markup is not spoken, so it is no word, and a mark standing
+alone (”—”) stays with the word before it (the first word, when it opens the text).
+
+```pycon
+>>> authored_words("[softly] — I did — ask!")
+['— I', 'did —', 'ask!']
+```
+
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – `text` has no word to speak.
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
 ### braidio.align.time_words(text, words, \*, duration_s, normalize=<function tokens>, min_matched=0.5)
 
 Time every word of the authored `text` on the audio `words` were heard in.
 
 `words` and `normalize` are as in [`align_script()`](#braidio.align.align_script); `duration_s` is the
-audio’s length. The authored spelling is kept. `[tags]` and `<break/>` markup is
-not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
-before it. The words come in order, never overlap, and stay inside the audio. A word
-is what stands between spaces, so a language written without them is not timed word by
-word.
+audio’s length. The words are those of [`authored_words()`](#braidio.align.authored_words); they come in order,
+never overlap, and stay inside the audio. A word is what stands between spaces, so a
+language written without them is not timed word by word.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
@@ -146,9 +163,10 @@ ask! 0.6 0.9 True
 ```
 
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order or well
-      past `duration_s`; or fewer than `min_matched` of the authored words were
-      heard (0 to 1; likely the wrong audio).
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order, ending
+      well before they start, or well outside the audio; or fewer than
+      `min_matched` of the authored words were heard (0 to 1; likely the wrong
+      audio).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
@@ -165,3 +183,21 @@ Comparable tokens of `text`: lowercase, accents folded, letters and digits.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### braidio.align.unscripted_words(text, words, \*, duration_s, normalize=<function tokens>)
+
+What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
+
+The arguments are those of [`time_words()`](#braidio.align.time_words), whose words these fall between. A pause
+with one of these in it is no pause, so a cut has to know of them. A word heard \*in
+place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+
+```pycon
+>>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
+...          {"text": "ask", "start": 0.6, "end": 0.9}]
+>>> [w.text for w in unscripted_words("I ask", heard, duration_s=1)]
+['um']
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]

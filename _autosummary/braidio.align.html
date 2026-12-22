@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -345,6 +345,7 @@
 <li class="toctree-l2"><a class="reference internal" href="braidio.sources.html">braidio.sources</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.structure.html">braidio.structure</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.style.html">braidio.style</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.take_trim.html">braidio.take_trim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.testing.html">braidio.testing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.textprep.html">braidio.textprep</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.timeline.html">braidio.timeline</a></li>
@@ -474,11 +475,17 @@ ownership and where a chunk nothing matched is placed.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#braidio.align.align_script" title="braidio.align.align_script"><code class="xref py py-obj docutils literal notranslate"><span class="pre">align_script</span></code></a>(script_or_text, words, *[, ...])</p></td>
 <td><p>Align the authored <code class="docutils literal notranslate"><span class="pre">script_or_text</span></code> to the measured <code class="docutils literal notranslate"><span class="pre">words</span></code> of its audio.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.align.time_words" title="braidio.align.time_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_words</span></code></a>(text, words, *, duration_s[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.align.authored_words" title="braidio.align.authored_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">authored_words</span></code></a>(text, *[, normalize])</p></td>
+<td><p>The words of an authored <code class="docutils literal notranslate"><span class="pre">text</span></code> as they are timed, each with its punctuation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.align.time_words" title="braidio.align.time_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_words</span></code></a>(text, words, *, duration_s[, ...])</p></td>
 <td><p>Time every word of the authored <code class="docutils literal notranslate"><span class="pre">text</span></code> on the audio <code class="docutils literal notranslate"><span class="pre">words</span></code> were heard in.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.align.tokens" title="braidio.align.tokens"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tokens</span></code></a>(text)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.align.tokens" title="braidio.align.tokens"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tokens</span></code></a>(text)</p></td>
 <td><p>Comparable tokens of <code class="docutils literal notranslate"><span class="pre">text</span></code>: lowercase, accents folded, letters and digits.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.align.unscripted_words" title="braidio.align.unscripted_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unscripted_words</span></code></a>(text, words, *, duration_s)</p></td>
+<td><p>What was heard between the words of <code class="docutils literal notranslate"><span class="pre">text</span></code> and is not in it: an &quot;um&quot;, an ad-lib.</p></td>
 </tr>
 </tbody>
 </table>
@@ -564,15 +571,33 @@ per script beat; for plain text, the whole text).</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidio.align.authored_words">
+<span class="sig-prename descclassname"><span class="pre">braidio.align.</span></span><span class="sig-name descname"><span class="pre">authored_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tokens&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/align.html#authored_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.align.authored_words" title="Link to this definition">#</a></dt>
+<dd><p>The words of an authored <code class="docutils literal notranslate"><span class="pre">text</span></code> as they are timed, each with its punctuation.</p>
+<p><code class="docutils literal notranslate"><span class="pre">[tags]</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;break/&gt;</span></code> markup is not spoken, so it is no word, and a mark standing
+alone (”—”) stays with the word before it (the first word, when it opens the text).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">authored_words</span><span class="p">(</span><span class="s2">"[softly] — I did — ask!"</span><span class="p">)</span>
+<span class="go">['— I', 'did —', 'ask!']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">text</span></code> has no word to speak.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidio.align.time_words">
 <span class="sig-prename descclassname"><span class="pre">braidio.align.</span></span><span class="sig-name descname"><span class="pre">time_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tokens&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_matched</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/align.html#time_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.align.time_words" title="Link to this definition">#</a></dt>
 <dd><p>Time every word of the authored <code class="docutils literal notranslate"><span class="pre">text</span></code> on the audio <code class="docutils literal notranslate"><span class="pre">words</span></code> were heard in.</p>
 <p><code class="docutils literal notranslate"><span class="pre">words</span></code> and <code class="docutils literal notranslate"><span class="pre">normalize</span></code> are as in <a class="reference internal" href="#braidio.align.align_script" title="braidio.align.align_script"><code class="xref py py-func docutils literal notranslate"><span class="pre">align_script()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> is the
-audio’s length. The authored spelling is kept. <code class="docutils literal notranslate"><span class="pre">[tags]</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;break/&gt;</span></code> markup is
-not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
-before it. The words come in order, never overlap, and stay inside the audio. A word
-is what stands between spaces, so a language written without them is not timed word by
-word.</p>
+audio’s length. The words are those of <a class="reference internal" href="#braidio.align.authored_words" title="braidio.align.authored_words"><code class="xref py py-func docutils literal notranslate"><span class="pre">authored_words()</span></code></a>; they come in order,
+never overlap, and stay inside the audio. A word is what stands between spaces, so a
+language written without them is not timed word by word.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">heard</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"I"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">},</span>
 <span class="gp">... </span>         <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">time_words</span><span class="p">(</span><span class="s2">"[softly] I did — ask!"</span><span class="p">,</span> <span class="n">heard</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
@@ -584,9 +609,10 @@ word.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – no words in <code class="docutils literal notranslate"><span class="pre">text</span></code> or none heard; heard words out of order or well
-    past <code class="docutils literal notranslate"><span class="pre">duration_s</span></code>; or fewer than <code class="docutils literal notranslate"><span class="pre">min_matched</span></code> of the authored words were
-    heard (0 to 1; likely the wrong audio).</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – no words in <code class="docutils literal notranslate"><span class="pre">text</span></code> or none heard; heard words out of order, ending
+    well before they start, or well outside the audio; or fewer than
+    <code class="docutils literal notranslate"><span class="pre">min_matched</span></code> of the authored words were heard (0 to 1; likely the wrong
+    audio).</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="#braidio.align.TimedWord" title="braidio.align.TimedWord"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimedWord</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
@@ -607,6 +633,26 @@ word.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.align.unscripted_words">
+<span class="sig-prename descclassname"><span class="pre">braidio.align.</span></span><span class="sig-name descname"><span class="pre">unscripted_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tokens&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/align.html#unscripted_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.align.unscripted_words" title="Link to this definition">#</a></dt>
+<dd><p>What was heard between the words of <code class="docutils literal notranslate"><span class="pre">text</span></code> and is not in it: an “um”, an ad-lib.</p>
+<p>The arguments are those of <a class="reference internal" href="#braidio.align.time_words" title="braidio.align.time_words"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_words()</span></code></a>, whose words these fall between. A pause
+with one of these in it is no pause, so a cut has to know of them. A word heard *in
+place of* a scripted one (“nineteen” for “19”) is that word, not one of these.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">heard</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"I"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">},</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"um"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span>
+<span class="gp">... </span>         <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">unscripted_words</span><span class="p">(</span><span class="s2">"I ask"</span><span class="p">,</span> <span class="n">heard</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+<span class="go">['um']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="#braidio.align.TimedWord" title="braidio.align.TimedWord"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimedWord</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -663,8 +709,10 @@ word.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.align.Alignment"><code class="docutils literal notranslate"><span class="pre">Alignment</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.align.TimedWord"><code class="docutils literal notranslate"><span class="pre">TimedWord</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.align.align_script"><code class="docutils literal notranslate"><span class="pre">align_script()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.align.authored_words"><code class="docutils literal notranslate"><span class="pre">authored_words()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.align.time_words"><code class="docutils literal notranslate"><span class="pre">time_words()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.align.tokens"><code class="docutils literal notranslate"><span class="pre">tokens()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.align.unscripted_words"><code class="docutils literal notranslate"><span class="pre">unscripted_words()</span></code></a></li>
 </ul>
   </nav></div>
 

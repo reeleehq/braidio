@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -345,6 +345,7 @@
 <li class="toctree-l2"><a class="reference internal" href="braidio.sources.html">braidio.sources</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.structure.html">braidio.structure</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.style.html">braidio.style</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.take_trim.html">braidio.take_trim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.testing.html">braidio.testing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.textprep.html">braidio.textprep</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.timeline.html">braidio.timeline</a></li>
@@ -457,6 +458,12 @@ in the <em>Hamilton</em> repo — braidio has its own #18 about something else.<
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#braidio.time_words" title="braidio.time_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_words</span></code></a>(text, words, *, duration_s[, ...])</p></td>
 <td><p>Time every word of the authored <code class="docutils literal notranslate"><span class="pre">text</span></code> on the audio <code class="docutils literal notranslate"><span class="pre">words</span></code> were heard in.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.unscripted_words" title="braidio.unscripted_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unscripted_words</span></code></a>(text, words, *, duration_s)</p></td>
+<td><p>What was heard between the words of <code class="docutils literal notranslate"><span class="pre">text</span></code> and is not in it: an &quot;um&quot;, an ad-lib.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.plan_trim" title="braidio.plan_trim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plan_trim</span></code></a>(words, text, *, duration_s[, ...])</p></td>
+<td><p>Plan cutting the take <code class="docutils literal notranslate"><span class="pre">words</span></code> were timed on down to what <code class="docutils literal notranslate"><span class="pre">text</span></code> says.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#braidio.cues_for" title="braidio.cues_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cues_for</span></code></a>(script, timeline, *[, max_chars])</p></td>
 <td><p>Subtitle cues for <code class="docutils literal notranslate"><span class="pre">script</span></code> as laid out by <code class="docutils literal notranslate"><span class="pre">timeline</span></code>.</p></td>
@@ -623,94 +630,97 @@ in the <em>Hamilton</em> repo — braidio has its own #18 about something else.<
 <tr class="row-even"><td><p><a class="reference internal" href="#braidio.TimedWord" title="braidio.TimedWord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimedWord</span></code></a>(text, start_s, end_s[, measured])</p></td>
 <td><p>One authored word and where it is spoken in its audio, in seconds.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Script" title="braidio.Script"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Script</span></code></a>(title, id_slug[, beats])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.TextTrim" title="braidio.TextTrim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextTrim</span></code></a>(cuts, removed, words[, unscripted])</p></td>
+<td><p>What a trim takes out of a take, and what is left.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Script" title="braidio.Script"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Script</span></code></a>(title, id_slug[, beats])</p></td>
 <td><p>An ordered production script.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Narration" title="braidio.Narration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Narration</span></code></a>(text[, style, published_text, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Narration" title="braidio.Narration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Narration</span></code></a>(text[, style, published_text, ...])</p></td>
 <td><p>A spoken narration beat (authored, synthesized by TTS).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.SegmentBeat" title="braidio.SegmentBeat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SegmentBeat</span></code></a>(reference[, label, rights, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.SegmentBeat" title="braidio.SegmentBeat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SegmentBeat</span></code></a>(reference[, label, rights, ...])</p></td>
 <td><p>A span of source media to weave in, addressed by an opaque <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Dialogue" title="braidio.Dialogue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Dialogue</span></code></a>(turns[, label])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Dialogue" title="braidio.Dialogue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Dialogue</span></code></a>(turns[, label])</p></td>
 <td><p>A multi-speaker commentary exchange (the conversational register).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.SceneBreak" title="braidio.SceneBreak"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SceneBreak</span></code></a>([label, marker])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.SceneBreak" title="braidio.SceneBreak"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SceneBreak</span></code></a>([label, marker])</p></td>
 <td><p>A structural boundary between sections — the &quot;new scene&quot; beat.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Sting" title="braidio.Sting"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Sting</span></code></a>(asset_path[, gain_db, max_len_s, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Sting" title="braidio.Sting"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Sting</span></code></a>(asset_path[, gain_db, max_len_s, ...])</p></td>
 <td><p>A short musical marker played at a scene break.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.MusicStructure" title="braidio.MusicStructure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MusicStructure</span></code></a>([sting, scene_marker, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.MusicStructure" title="braidio.MusicStructure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MusicStructure</span></code></a>([sting, scene_marker, ...])</p></td>
 <td><p>How a production marks its structure with music — the render seam.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Profile" title="braidio.Profile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile</span></code></a>(*values)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Profile" title="braidio.Profile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile</span></code></a>(*values)</p></td>
 <td><p>Which projection of the production we render.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.RightsPolicy" title="braidio.RightsPolicy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RightsPolicy</span></code></a>([forbidden_texts, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.RightsPolicy" title="braidio.RightsPolicy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RightsPolicy</span></code></a>([forbidden_texts, ...])</p></td>
 <td><p>Injected rights configuration for the published profile.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.RenderPlan" title="braidio.RenderPlan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RenderPlan</span></code></a>(profile[, beats, dropped, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.RenderPlan" title="braidio.RenderPlan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RenderPlan</span></code></a>(profile[, beats, dropped, ...])</p></td>
 <td><p>What a render will do under a rights profile: the planned beats and what was dropped or substituted.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.PlannedBeat" title="braidio.PlannedBeat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlannedBeat</span></code></a>(kind, content, from_index[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.PlannedBeat" title="braidio.PlannedBeat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlannedBeat</span></code></a>(kind, content, from_index[, ...])</p></td>
 <td><p>A beat resolved for a profile — what the renderer actually plays.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.SoundDesign" title="braidio.SoundDesign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoundDesign</span></code></a>([max_events, master, max_usd, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.SoundDesign" title="braidio.SoundDesign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoundDesign</span></code></a>([max_events, master, max_usd, ...])</p></td>
 <td><p>Sound design is on, with these knobs (foley's defaults throughout).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.SegmentSource" title="braidio.SegmentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SegmentSource</span></code></a>(*args, **kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.SegmentSource" title="braidio.SegmentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SegmentSource</span></code></a>(*args, **kwargs)</p></td>
 <td><p>Resolve an opaque <code class="docutils literal notranslate"><span class="pre">reference</span></code> to a <a class="reference internal" href="#braidio.ResolvedSegment" title="braidio.ResolvedSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedSegment</span></code></a> (or None).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.ResolvedSegment" title="braidio.ResolvedSegment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResolvedSegment</span></code></a>(asset_path, start_s, end_s)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.ResolvedSegment" title="braidio.ResolvedSegment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResolvedSegment</span></code></a>(asset_path, start_s, end_s)</p></td>
 <td><p>A cuttable span of a source asset — what a <a class="reference internal" href="#braidio.SegmentSource" title="braidio.SegmentSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">SegmentSource</span></code></a> returns.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Segment" title="braidio.Segment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Segment</span></code></a>(start_s, end_s, score, line_start, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Segment" title="braidio.Segment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Segment</span></code></a>(start_s, end_s, score, line_start, ...)</p></td>
 <td><p>A resolved window for a reference, with the matched line span.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.TimedLine" title="braidio.TimedLine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimedLine</span></code></a>(index, start_s, end_s, text)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.TimedLine" title="braidio.TimedLine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimedLine</span></code></a>(index, start_s, end_s, text)</p></td>
 <td><p>A source line with a <code class="docutils literal notranslate"><span class="pre">[start_s,</span> <span class="pre">end_s)</span></code> window (end may be None = tail).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.NamespacedSegmentSource" title="braidio.NamespacedSegmentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NamespacedSegmentSource</span></code></a>(sources, *[, sep, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.NamespacedSegmentSource" title="braidio.NamespacedSegmentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NamespacedSegmentSource</span></code></a>(sources, *[, sep, ...])</p></td>
 <td><p>A <a class="reference internal" href="#braidio.SegmentSource" title="braidio.SegmentSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">SegmentSource</span></code></a> that routes prefixed references to sub-sources.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.SpanSource" title="braidio.SpanSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpanSource</span></code></a>(assets)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.SpanSource" title="braidio.SpanSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpanSource</span></code></a>(assets)</p></td>
 <td><p>A <a class="reference internal" href="#braidio.SegmentSource" title="braidio.SegmentSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">SegmentSource</span></code></a> for explicit spans: <code class="docutils literal notranslate"><span class="pre">&quot;&lt;asset&gt;&#64;&lt;start&gt;-&lt;end&gt;&quot;</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.TimedLineSegmentSource" title="braidio.TimedLineSegmentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimedLineSegmentSource</span></code></a>(*, lines, asset_path)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.TimedLineSegmentSource" title="braidio.TimedLineSegmentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimedLineSegmentSource</span></code></a>(*, lines, asset_path)</p></td>
 <td><p>A <a class="reference internal" href="#braidio.SegmentSource" title="braidio.SegmentSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">SegmentSource</span></code></a> over time-aligned lines + one source asset.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.CostRollup" title="braidio.CostRollup"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CostRollup</span></code></a>(characters, usd, unpriced[, lines])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.CostRollup" title="braidio.CostRollup"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CostRollup</span></code></a>(characters, usd, unpriced[, lines])</p></td>
 <td><p>A production's estimated TTS spend, exact on characters, honest on dollars.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.CostLine" title="braidio.CostLine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CostLine</span></code></a>(label, kind, characters, usd, model_id)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.CostLine" title="braidio.CostLine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CostLine</span></code></a>(label, kind, characters, usd, model_id)</p></td>
 <td><p>One billable line of an estimate (a narration beat or a dialogue beat).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Delivery" title="braidio.Delivery"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Delivery</span></code></a>(name, model_id[, voice_settings, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Delivery" title="braidio.Delivery"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Delivery</span></code></a>(name, model_id[, voice_settings, ...])</p></td>
 <td><p>A named narration delivery: which model + voice settings to synthesize with.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Voice" title="braidio.Voice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Voice</span></code></a>(id, name, gender[, accent, note])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Voice" title="braidio.Voice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Voice</span></code></a>(id, name, gender[, accent, note])</p></td>
 <td><p>A pooled narration voice.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.WeaveConfig" title="braidio.WeaveConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WeaveConfig</span></code></a>([voices, pool_label, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.WeaveConfig" title="braidio.WeaveConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WeaveConfig</span></code></a>([voices, pool_label, ...])</p></td>
 <td><p>All editing choices for a narration+segment weave.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.MusicBed" title="braidio.MusicBed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MusicBed</span></code></a>(asset_path[, gain_db, fade_in_s, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.MusicBed" title="braidio.MusicBed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MusicBed</span></code></a>(asset_path[, gain_db, fade_in_s, ...])</p></td>
 <td><p>An instrumental underscore spanning the production, mixed under the talk.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Format" title="braidio.Format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Format</span></code></a>(id, name, summary[, aka, cast, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Format" title="braidio.Format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Format</span></code></a>(id, name, summary[, aka, cast, ...])</p></td>
 <td><p>A named commentary-format preset: a bundle of high-quality defaults.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.TimelineItem" title="braidio.TimelineItem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimelineItem</span></code></a>(kind, path[, placement, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.TimelineItem" title="braidio.TimelineItem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimelineItem</span></code></a>(kind, path[, placement, ...])</p></td>
 <td><p>One part on the weave timeline.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.BeatSpan" title="braidio.BeatSpan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BeatSpan</span></code></a>(index, kind[, label, source_start, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.BeatSpan" title="braidio.BeatSpan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BeatSpan</span></code></a>(index, kind[, label, source_start, ...])</p></td>
 <td><p>One beat's place on the timeline.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.TimelineBreakdown" title="braidio.TimelineBreakdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimelineBreakdown</span></code></a>([beats, title, settings])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.TimelineBreakdown" title="braidio.TimelineBreakdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimelineBreakdown</span></code></a>([beats, title, settings])</p></td>
 <td><p>The ordered beats of a production, with per-kind totals and an HTML view.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.Finding" title="braidio.Finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Finding</span></code></a>(pattern, match, start)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.Finding" title="braidio.Finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Finding</span></code></a>(pattern, match, start)</p></td>
 <td><p>One flagged platitude.</p></td>
 </tr>
 </tbody>
@@ -1405,6 +1415,25 @@ beats (segments, dialogue, scene breaks) differ, with their counts as
 <code class="docutils literal notranslate"><span class="pre">before</span></code>/<code class="docutils literal notranslate"><span class="pre">after</span></code>.</p>
 <dl class="field-list simple">
 </dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="braidio.TextTrim">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidio.</span></span><span class="sig-name descname"><span class="pre">TextTrim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cuts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">removed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unscripted</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/take_trim.html#TextTrim"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.TextTrim" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>What a trim takes out of a take, and what is left.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cuts</span></code> are the spans of the take’s audio that go, in seconds, in order.
+<code class="docutils literal notranslate"><span class="pre">removed</span></code> is everything said in them, timed on the take as it was; <code class="docutils literal notranslate"><span class="pre">words</span></code> are the
+remaining words, spelled as the new text spells them and timed on the shorter take,
+and <code class="docutils literal notranslate"><span class="pre">unscripted</span></code> what is still heard between those.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="braidio.TextTrim.removed_s">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">removed_s</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#braidio.TextTrim.removed_s" title="Link to this definition">#</a></dt>
+<dd><p>How much shorter the take becomes, in seconds.</p>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -2261,6 +2290,34 @@ compare by identity and a string would plan half a published cut.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidio.plan_trim">
+<span class="sig-prename descclassname"><span class="pre">braidio.</span></span><span class="sig-name descname"><span class="pre">plan_trim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unscripted</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tokens&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/take_trim.html#plan_trim"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.plan_trim" title="Link to this definition">#</a></dt>
+<dd><p>Plan cutting the take <code class="docutils literal notranslate"><span class="pre">words</span></code> were timed on down to what <code class="docutils literal notranslate"><span class="pre">text</span></code> says.</p>
+<p><code class="docutils literal notranslate"><span class="pre">text</span></code> is the take’s text with words left out, in the same order. Punctuation and
+capitals may change with them; a word may not (a symbol alone, “&amp;”, is no word). When
+a phrase was said twice and one is left out (“I went, I went home”), the earlier is
+cut: a false start gives way to what was meant. <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> is the take’s length,
+and <code class="docutils literal notranslate"><span class="pre">unscripted</span></code> what else was heard in it
+(<a class="reference internal" href="braidio.align.html#braidio.align.unscripted_words" title="braidio.align.unscripted_words"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidio.align.unscripted_words()</span></code></a>).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">said</span> <span class="o">=</span> <span class="p">[</span><span class="n">TimedWord</span><span class="p">(</span><span class="s2">"Well,"</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="n">TimedWord</span><span class="p">(</span><span class="s2">"nobody"</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">),</span> <span class="n">TimedWord</span><span class="p">(</span><span class="s2">"came."</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trim</span> <span class="o">=</span> <span class="n">plan_trim</span><span class="p">(</span><span class="n">said</span><span class="p">,</span> <span class="s2">"Nobody came."</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trim</span><span class="o">.</span><span class="n">cuts</span><span class="p">,</span> <span class="p">[(</span><span class="n">w</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">start_s</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">trim</span><span class="o">.</span><span class="n">words</span><span class="p">]</span>
+<span class="go">(((0.0, 0.7),), [('Nobody', 0.2), ('came.', 0.7)])</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">text</span></code> says a word the take does not (in that order), or leaves none
+    out; or a cut would fall beside a word that was never heard, whose times are
+    only a guess.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="braidio.take_trim.html#braidio.take_trim.TextTrim" title="braidio.take_trim.TextTrim"><code class="xref py py-class docutils literal notranslate"><span class="pre">TextTrim</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidio.platitude_rate">
 <span class="sig-prename descclassname"><span class="pre">braidio.</span></span><span class="sig-name descname"><span class="pre">platitude_rate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">per</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/style.html#platitude_rate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.platitude_rate" title="Link to this definition">#</a></dt>
 <dd><p>Flagged hits per <code class="docutils literal notranslate"><span class="pre">per</span></code> words (default 1000). 0.0 for empty text.</p>
@@ -2559,11 +2616,9 @@ read aloud; leaves colons that are part of the sentence untouched.</p>
 <span class="sig-prename descclassname"><span class="pre">braidio.</span></span><span class="sig-name descname"><span class="pre">time_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tokens&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_matched</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/align.html#time_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.time_words" title="Link to this definition">#</a></dt>
 <dd><p>Time every word of the authored <code class="docutils literal notranslate"><span class="pre">text</span></code> on the audio <code class="docutils literal notranslate"><span class="pre">words</span></code> were heard in.</p>
 <p><code class="docutils literal notranslate"><span class="pre">words</span></code> and <code class="docutils literal notranslate"><span class="pre">normalize</span></code> are as in <a class="reference internal" href="#braidio.align_script" title="braidio.align_script"><code class="xref py py-func docutils literal notranslate"><span class="pre">align_script()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> is the
-audio’s length. The authored spelling is kept. <code class="docutils literal notranslate"><span class="pre">[tags]</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;break/&gt;</span></code> markup is
-not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
-before it. The words come in order, never overlap, and stay inside the audio. A word
-is what stands between spaces, so a language written without them is not timed word by
-word.</p>
+audio’s length. The words are those of <code class="xref py py-func docutils literal notranslate"><span class="pre">authored_words()</span></code>; they come in order,
+never overlap, and stay inside the audio. A word is what stands between spaces, so a
+language written without them is not timed word by word.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">heard</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"I"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">},</span>
 <span class="gp">... </span>         <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">time_words</span><span class="p">(</span><span class="s2">"[softly] I did — ask!"</span><span class="p">,</span> <span class="n">heard</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
@@ -2575,9 +2630,10 @@ word.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – no words in <code class="docutils literal notranslate"><span class="pre">text</span></code> or none heard; heard words out of order or well
-    past <code class="docutils literal notranslate"><span class="pre">duration_s</span></code>; or fewer than <code class="docutils literal notranslate"><span class="pre">min_matched</span></code> of the authored words were
-    heard (0 to 1; likely the wrong audio).</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – no words in <code class="docutils literal notranslate"><span class="pre">text</span></code> or none heard; heard words out of order, ending
+    well before they start, or well outside the audio; or fewer than
+    <code class="docutils literal notranslate"><span class="pre">min_matched</span></code> of the authored words were heard (0 to 1; likely the wrong
+    audio).</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="braidio.align.html#braidio.align.TimedWord" title="braidio.align.TimedWord"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimedWord</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
@@ -2598,6 +2654,26 @@ is <code class="docutils literal notranslate"><span class="pre">None</span></cod
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.unscripted_words">
+<span class="sig-prename descclassname"><span class="pre">braidio.</span></span><span class="sig-name descname"><span class="pre">unscripted_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tokens&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/align.html#unscripted_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.unscripted_words" title="Link to this definition">#</a></dt>
+<dd><p>What was heard between the words of <code class="docutils literal notranslate"><span class="pre">text</span></code> and is not in it: an “um”, an ad-lib.</p>
+<p>The arguments are those of <a class="reference internal" href="#braidio.time_words" title="braidio.time_words"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_words()</span></code></a>, whose words these fall between. A pause
+with one of these in it is no pause, so a cut has to know of them. A word heard *in
+place of* a scripted one (“nineteen” for “19”) is that word, not one of these.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">heard</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"I"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">},</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"um"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span>
+<span class="gp">... </span>         <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">unscripted_words</span><span class="p">(</span><span class="s2">"I ask"</span><span class="p">,</span> <span class="n">heard</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+<span class="go">['um']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="braidio.align.html#braidio.align.TimedWord" title="braidio.align.TimedWord"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimedWord</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2768,31 +2844,34 @@ there, where the mix’s limiter would have held it.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="braidio.style.html#module-braidio.style" title="braidio.style"><code class="xref py py-obj docutils literal notranslate"><span class="pre">style</span></code></a></p></td>
 <td><p>Style audit — flag the recycled rhetorical tics in commentary text.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.testing.html#module-braidio.testing" title="braidio.testing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">testing</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.take_trim.html#module-braidio.take_trim" title="braidio.take_trim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">take_trim</span></code></a></p></td>
+<td><p>Trim by text: which words leave a take, and where its audio is cut (braidio#86).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.testing.html#module-braidio.testing" title="braidio.testing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">testing</span></code></a></p></td>
 <td><p>Test helpers for hosts that build on braidio, importable without pytest (braidio#229).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="braidio.textprep.html#module-braidio.textprep" title="braidio.textprep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">textprep</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.textprep.html#module-braidio.textprep" title="braidio.textprep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">textprep</span></code></a></p></td>
 <td><p>Text preparation for scripts — clean OCR'd source, tidy authored lines.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.timeline.html#module-braidio.timeline" title="braidio.timeline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">timeline</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.timeline.html#module-braidio.timeline" title="braidio.timeline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">timeline</span></code></a></p></td>
 <td><p>Timeline breakdown — what a production spends its time on, and in what order.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="braidio.tts.html#module-braidio.tts" title="braidio.tts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.tts.html#module-braidio.tts" title="braidio.tts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts</span></code></a></p></td>
 <td><p>ElevenLabs narration synthesis.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.video.html#module-braidio.video" title="braidio.video"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.video.html#module-braidio.video" title="braidio.video"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video</span></code></a></p></td>
 <td><p>Turn a rendered production into a Ken Burns film over still images.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="braidio.voice_library.html#module-braidio.voice_library" title="braidio.voice_library"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_library</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.voice_library.html#module-braidio.voice_library" title="braidio.voice_library"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_library</span></code></a></p></td>
 <td><p>Voice-pool sourcing and curation from the ElevenLabs shared Voice Library.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.weave.html#module-braidio.weave" title="braidio.weave"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weave</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.weave.html#module-braidio.weave" title="braidio.weave"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weave</span></code></a></p></td>
 <td><p>Weave narration + audio clips on a timeline (#21) — the reusable mix engine.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="braidio.weave_config.html#module-braidio.weave_config" title="braidio.weave_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weave_config</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.weave_config.html#module-braidio.weave_config" title="braidio.weave_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weave_config</span></code></a></p></td>
 <td><p>WeaveConfig — every editing choice for weaving narration + segments (#20).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.wire_limits.html#module-braidio.wire_limits" title="braidio.wire_limits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wire_limits</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.wire_limits.html#module-braidio.wire_limits" title="braidio.wire_limits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wire_limits</span></code></a></p></td>
 <td><p>Constants the MCP tools and the genre ops both enforce: one definition each.</p></td>
 </tr>
 </tbody>
@@ -2925,6 +3004,10 @@ there, where the mix’s limiter would have held it.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.Sting"><code class="docutils literal notranslate"><span class="pre">Sting</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.TagMismatch"><code class="docutils literal notranslate"><span class="pre">TagMismatch</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.TextTrim"><code class="docutils literal notranslate"><span class="pre">TextTrim</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.TextTrim.removed_s"><code class="docutils literal notranslate"><span class="pre">TextTrim.removed_s</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.TimedLine"><code class="docutils literal notranslate"><span class="pre">TimedLine</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.TimedLineSegmentSource"><code class="docutils literal notranslate"><span class="pre">TimedLineSegmentSource</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.TimedLineSegmentSource.resolve"><code class="docutils literal notranslate"><span class="pre">TimedLineSegmentSource.resolve()</span></code></a></li>
@@ -2989,6 +3072,7 @@ there, where the mix’s limiter would have held it.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.narrate"><code class="docutils literal notranslate"><span class="pre">narrate()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.narration_segments"><code class="docutils literal notranslate"><span class="pre">narration_segments()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.plan_production"><code class="docutils literal notranslate"><span class="pre">plan_production()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.plan_trim"><code class="docutils literal notranslate"><span class="pre">plan_trim()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.platitude_rate"><code class="docutils literal notranslate"><span class="pre">platitude_rate()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.prefetch"><code class="docutils literal notranslate"><span class="pre">prefetch()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.render_format"><code class="docutils literal notranslate"><span class="pre">render_format()</span></code></a></li>
@@ -3005,6 +3089,7 @@ there, where the mix’s limiter would have held it.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.strip_speaker_labels"><code class="docutils literal notranslate"><span class="pre">strip_speaker_labels()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.time_words"><code class="docutils literal notranslate"><span class="pre">time_words()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.tts_cost_usd"><code class="docutils literal notranslate"><span class="pre">tts_cost_usd()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.unscripted_words"><code class="docutils literal notranslate"><span class="pre">unscripted_words()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.untagged_differences"><code class="docutils literal notranslate"><span class="pre">untagged_differences()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.usd_per_1k_chars"><code class="docutils literal notranslate"><span class="pre">usd_per_1k_chars()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.user_config"><code class="docutils literal notranslate"><span class="pre">user_config()</span></code></a></li>

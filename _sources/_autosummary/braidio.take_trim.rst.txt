@@ -1,0 +1,18 @@
+braidio.take\_trim
+==================
+
+.. automodule:: braidio.take_trim
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      plan_trim
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      TextTrim
+   

@@ -103,7 +103,11 @@ ElevenLabs TTS is braidio’s only spend (everything else is local ffmpeg). `bra
 
 ### Where each word of a take is spoken
 
-A narration take in a woven project knows its length and nothing of its inside. `braidio.transforms.time_take(project, beat, words)` records where each word of the line is spoken: `words` is what a recogniser or forced aligner heard in the take (`{"text", "start", "end"}`), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with `measured=False`, and changes nothing already made: no render is rewritten and the mix stays fresh. `take_timing(project, beat)` reads it back. Without a project, `braidio.time_words(text, words, duration_s=...)` is the same alignment as a plain function.
+A narration take in a woven project knows its length and nothing of its inside. `braidio.transforms.time_take(project, beat, words)` records where each word of the line is spoken: `words` is what a recogniser or forced aligner heard in the take (`{"text", "start", "end"}`), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with `measured=False`, keeps apart what was heard and is not in the script (`unscripted`), and changes nothing already made: no render is rewritten and the mix stays fresh. `take_timing(project, beat)` reads it back. Without a project, `braidio.time_words(text, words, duration_s=...)` is the same alignment as a plain function.
+
+### Trim a take by its text
+
+`braidio.transforms.trim_take(project, beat, "the line with words left out")` cuts those words from a timed take, a person’s recording or a synthesized one, with no synthesis and no spend. Weave the script with that line as the beat and the trim is heard; until then the whole take still plays, and bringing the words back brings the recording back. `preview_trim` takes the same arguments and says what would go, writing nothing. Cuts fall in the middle of the pauses around what is removed; one beside a word the recogniser never heard is refused. An “um” in that pause goes too, and `preview_trim` lists it. A trimmed synthesized take is kept as a recording is: a later change of voice does not touch it. Without a project, `braidio.plan_trim(timed_words, text, duration_s=...)` plans the same cuts.
 
 ### A conversation as addressable lines
 

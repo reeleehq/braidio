@@ -41,3 +41,26 @@ def test_every_braidio_transform_that_executes_declares_quote_or_is_known_free()
         f"{undeclared} override execute but declare no quote: a host would price "
         "them as free. Declare quote(), or list the name in NO_PROVIDER_SPEND."
     )
+
+
+def test_the_quote_keys_are_left_out_of_a_voice_render_only():
+    """On a dialogue cast a ``model_id`` is a decision: dropping it there would make a
+    recast look like no change."""
+    from types import SimpleNamespace
+
+    from braidio.transforms._common import (
+        TIER_DIALOGUE_CAST,
+        TIER_DIALOGUE_RENDER,
+        TIER_NARRATION_RENDER,
+        planned_value,
+    )
+
+    body = {"seed": 1, "model_id": "m", "tts": "local", "billable_chars": 4}
+    planned = {
+        tier: planned_value(SimpleNamespace(tier=tier, body=body))
+        for tier in (TIER_NARRATION_RENDER, TIER_DIALOGUE_RENDER, TIER_DIALOGUE_CAST)
+    }
+    assert (
+        planned[TIER_NARRATION_RENDER] == planned[TIER_DIALOGUE_RENDER] == {"seed": 1}
+    )
+    assert planned[TIER_DIALOGUE_CAST] == body

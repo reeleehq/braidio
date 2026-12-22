@@ -217,7 +217,10 @@ class _QuotedRenderBody(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
     billable_chars: Optional[int] = Field(
-        None, ge=0, description="Characters the voice provider bills (None: unknown)."
+        None,
+        ge=0,
+        description="Characters the voice provider bills (None: unknown, or a "
+        "person's recording, which bills nothing).",
     )
     tts: Optional[str] = Field(
         None, description="Registered voice backend billed (None: ElevenLabs)."

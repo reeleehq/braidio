@@ -176,7 +176,8 @@ def beat_ordinal(beat: Annotation) -> int:
 #: :data:`QUOTED_TIERS` alone: elsewhere (a dialogue cast) a ``model_id`` is a decision.
 #: Nothing they hold reaches the audio beyond what the ``cache_key`` already names, so
 #: they are no part of the planned value: a render written before they existed
-#: (braidio#281) still equals today's skeleton and is reused, not billed again.
+#: (braidio#281) still equals today's skeleton and is reused, rather than doubled by a
+#: second node that re-mixes the episode.
 QUOTE_KEYS = frozenset({"billable_chars", "tts", "model_id"})
 QUOTED_TIERS = frozenset({TIER_NARRATION_RENDER, TIER_DIALOGUE_RENDER})
 

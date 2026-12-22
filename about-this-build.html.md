@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-22 03:29 UTC** from commit 3594c08 on branch main, for **braidio 0.0.163** (from pyproject.toml).
+This documentation was built on **2026-12-22 04:24 UTC** from commit 821ce14 on branch main, for **braidio 0.0.165** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.163) is behind the latest release on PyPI (0.0.164): `pip install braidio` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3594c08c326867d290d3e4c9973829e2cad208a6 |
+| Commit              | 821ce14ce2009cad56674b8cb4bb3a2d15944e8c |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/braidio                                                              |
-| Run          | 50962527963                                                                   |
+| Run          | 50968177912                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3594c08c326867d290d3e4c9973829e2cad208a6 (in the history of the built commit) |
+| Event commit | 3b85774047905560f56e3d4feca837f64835ecfa (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.164, newer than the documented version (0.0.163).
+Latest release: 0.0.165, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 3594c08c326867d290d3e4c9973829e2cad208a6
+git checkout 821ce14ce2009cad56674b8cb4bb3a2d15944e8c
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

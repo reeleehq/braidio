@@ -15,6 +15,7 @@
       captions_for
       captions_from_cues
       align_script
+      time_words
       cues_for
       format_srt
       narration_segments
@@ -72,6 +73,7 @@
       TagMismatch
       Cue
       Alignment
+      TimedWord
       Script
       Narration
       SegmentBeat

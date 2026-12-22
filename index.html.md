@@ -101,6 +101,10 @@ ElevenLabs TTS is braidio’s only spend (everything else is local ffmpeg). `bra
 | `BRAIDIO_TTS_VOICE`            | Default ElevenLabs voice id for narration.                                                                                                 |
 | `ELEVENLABS_API_KEY`           | The key synthesis bills when a render is given no `api_key=`.                                                                              |
 
+### Where each word of a take is spoken
+
+A narration take in a woven project knows its length and nothing of its inside. `braidio.transforms.time_take(project, beat, words)` records where each word of the line is spoken: `words` is what a recogniser or forced aligner heard in the take (`{"text", "start", "end"}`), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with `measured=False`, and changes nothing already made: no render is rewritten and the mix stays fresh. `take_timing(project, beat)` reads it back. Without a project, `braidio.time_words(text, words, duration_s=...)` is the same alignment as a plain function.
+
 ### A conversation as addressable lines
 
 `braidio.render_dialogue_lines(turns, cast, out_path=...)` voices a multi-speaker exchange in one Text-to-Dialogue pass (so the cross-turn prosody is kept) and returns a `DialogueTake`: the deliverable, a lossless FLAC master, and one timed `DialogueLine` per turn. `braidio.rerender_line(take, index, text=...)` re-voices one turn alone and splices it into the master (`mixing.splice`), so only that line’s characters are billed and the other lines do not degrade; `braidio.line_cost(take, index)` quotes it first. A take round-trips through `to_dict` / `from_dict`. Edits of one take must be serialized by the caller (last writer wins). The voicing is a seam: `synthesize=` takes any `LineSynthesizer`.

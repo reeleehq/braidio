@@ -27,6 +27,7 @@ in the *Hamilton* repo — braidio has its own #18 about something else.
 | [`captions_for`](#braidio.captions_for)(script, timeline, \*[, max_chars])    | The SRT document for `script` as laid out by `timeline`.                                                                |
 | [`captions_from_cues`](#braidio.captions_from_cues)(cues, \*[, max_chars, ...])     | An SRT document for cues timed from *measured* words (braidio#212).                                                     |
 | [`align_script`](#braidio.align_script)(script_or_text, words, \*[, ...])     | Align the authored `script_or_text` to the measured `words` of its audio.                                               |
+| [`time_words`](#braidio.time_words)(text, words, \*, duration_s[, ...])     | Time every word of the authored `text` on the audio `words` were heard in.                                              |
 | [`cues_for`](#braidio.cues_for)(script, timeline, \*[, max_chars])        | Subtitle cues for `script` as laid out by `timeline`.                                                                   |
 | [`format_srt`](#braidio.format_srt)(cues)                                   | Render `cues` as an SRT document.                                                                                       |
 | [`narration_segments`](#braidio.narration_segments)(script)                         | All narration (default text) of a script, as sentence-level segments.                                                   |
@@ -83,6 +84,7 @@ in the *Hamilton* repo — braidio has its own #18 about something else.
 | [`TagMismatch`](#braidio.TagMismatch)(index, before, after)                 | A beat whose text changed by more than audio tags.                                                                 |
 | [`Cue`](#braidio.Cue)(start_s, end_s, text)                         | One subtitle: `[start_s, end_s)` and the text shown.                                                               |
 | [`Alignment`](#braidio.Alignment)(timeline, cues, unmatched, ...)         | What [`align_script()`](#braidio.align_script) measured.                                     |
+| [`TimedWord`](#braidio.TimedWord)(text, start_s, end_s[, measured])       | One authored word and where it is spoken in its audio, in seconds.                                                 |
 | [`Script`](#braidio.Script)(title, id_slug[, beats])                   | An ordered production script.                                                                                      |
 | [`Narration`](#braidio.Narration)(text[, style, published_text, ...])     | A spoken narration beat (authored, synthesized by TTS).                                                            |
 | [`SegmentBeat`](#braidio.SegmentBeat)(reference[, label, rights, ...])      | A span of source media to weave in, addressed by an opaque `reference`.                                            |
@@ -689,6 +691,16 @@ Resolve `reference` to a segment, or `None` when it names nothing known.
 * **Return type:**
   [`ResolvedSegment`](braidio.sources.html.md#braidio.sources.ResolvedSegment) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+### *class* braidio.TimedWord(text, start_s, end_s, measured=True)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One authored word and where it is spoken in its audio, in seconds.
+
+`measured` is `False` when the recogniser heard nothing that matches the word:
+its times are then spread between its neighbours’, good enough to place a picture
+and not to cut on.
+
 ### *class* braidio.TimelineBreakdown(beats=tuple(), title='', settings=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
@@ -890,7 +902,7 @@ Align the authored `script_or_text` to the measured `words` of its audio.
   An [`Alignment`](#braidio.Alignment).
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – `unit` unknown; no text or no usable words; `words` out
-      of order (an un-offset track) or running past `duration_s`; or no
+      of order (an un-offset track) or running well past `duration_s`; or no
       authored word matched a heard one (wrong audio, or `normalize`
       drops everything).
 
@@ -1606,6 +1618,34 @@ read aloud; leaves colons that are part of the sentence untouched.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### braidio.time_words(text, words, \*, duration_s, normalize=<function tokens>, min_matched=0.5)
+
+Time every word of the authored `text` on the audio `words` were heard in.
+
+`words` and `normalize` are as in [`align_script()`](#braidio.align_script); `duration_s` is the
+audio’s length. The authored spelling is kept. `[tags]` and `<break/>` markup is
+not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
+before it. The words come in order, never overlap, and stay inside the audio. A word
+is what stands between spaces, so a language written without them is not timed word by
+word.
+
+```pycon
+>>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
+...          {"text": "ask", "start": 0.6, "end": 0.9}]
+>>> for w in time_words("[softly] I did — ask!", heard, duration_s=1.0):
+...     print(w.text, w.start_s, w.end_s, w.measured)
+I 0.1 0.2 True
+did — 0.2 0.6 False
+ask! 0.6 0.9 True
+```
+
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order or well
+      past `duration_s`; or fewer than `min_matched` of the authored words were
+      heard (0 to 1; likely the wrong audio).
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](braidio.align.html.md#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### braidio.tts_cost_usd(text, `*`, model_id=None)
 

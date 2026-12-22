@@ -9,6 +9,7 @@ braidio.align
    .. autosummary::
    
       align_script
+      time_words
       tokens
    
    .. rubric:: Classes
@@ -16,4 +17,5 @@ braidio.align
    .. autosummary::
    
       Alignment
+      TimedWord
    

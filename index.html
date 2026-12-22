@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=1604d0da"></script>
+    <script src="_static/documentation_options.js?v=79f5c40e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.163" />
+  <meta name="docsearch:version" content="0.0.165" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -487,6 +487,10 @@
 </table>
 </div>
 </section>
+<section id="where-each-word-of-a-take-is-spoken">
+<h3>Where each word of a take is spoken<a class="headerlink" href="#where-each-word-of-a-take-is-spoken" title="Link to this heading">#</a></h3>
+<p>A narration take in a woven project knows its length and nothing of its inside. <code class="docutils literal notranslate"><span class="pre">braidio.transforms.time_take(project,</span> <span class="pre">beat,</span> <span class="pre">words)</span></code> records where each word of the line is spoken: <code class="docutils literal notranslate"><span class="pre">words</span></code> is what a recogniser or forced aligner heard in the take (<code class="docutils literal notranslate"><span class="pre">{&quot;text&quot;,</span> <span class="pre">&quot;start&quot;,</span> <span class="pre">&quot;end&quot;}</span></code>), or a function of the audio’s path that returns it. The record keeps the authored words, marks the ones nobody heard with <code class="docutils literal notranslate"><span class="pre">measured=False</span></code>, and changes nothing already made: no render is rewritten and the mix stays fresh. <code class="docutils literal notranslate"><span class="pre">take_timing(project,</span> <span class="pre">beat)</span></code> reads it back. Without a project, <code class="docutils literal notranslate"><span class="pre">braidio.time_words(text,</span> <span class="pre">words,</span> <span class="pre">duration_s=...)</span></code> is the same alignment as a plain function.</p>
+</section>
 <section id="a-conversation-as-addressable-lines">
 <h3>A conversation as addressable lines<a class="headerlink" href="#a-conversation-as-addressable-lines" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">braidio.render_dialogue_lines(turns,</span> <span class="pre">cast,</span> <span class="pre">out_path=...)</span></code> voices a multi-speaker exchange in one Text-to-Dialogue pass (so the cross-turn prosody is kept) and returns a <code class="docutils literal notranslate"><span class="pre">DialogueTake</span></code>: the deliverable, a lossless FLAC master, and one timed <code class="docutils literal notranslate"><span class="pre">DialogueLine</span></code> per turn. <code class="docutils literal notranslate"><span class="pre">braidio.rerender_line(take,</span> <span class="pre">index,</span> <span class="pre">text=...)</span></code> re-voices one turn alone and splices it into the master (<code class="docutils literal notranslate"><span class="pre">mixing.splice</span></code>), so only that line’s characters are billed and the other lines do not degrade; <code class="docutils literal notranslate"><span class="pre">braidio.line_cost(take,</span> <span class="pre">index)</span></code> quotes it first. A take round-trips through <code class="docutils literal notranslate"><span class="pre">to_dict</span></code> / <code class="docutils literal notranslate"><span class="pre">from_dict</span></code>. Edits of one take must be serialized by the caller (last writer wins). The voicing is a seam: <code class="docutils literal notranslate"><span class="pre">synthesize=</span></code> takes any <code class="docutils literal notranslate"><span class="pre">LineSynthesizer</span></code>.</p>
@@ -611,7 +615,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 03:29 UTC from <a href="https://github.com/reeleehq/braidio/commit/3594c08c326867d290d3e4c9973829e2cad208a6">3594c08</a> (main) · braidio 0.0.163 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 04:24 UTC from <a href="https://github.com/reeleehq/braidio/commit/821ce14ce2009cad56674b8cb4bb3a2d15944e8c">821ce14</a> (main) · braidio 0.0.165 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -656,6 +660,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parametrize-anything">Parametrize anything</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#timed-pauses-and-the-model">Timed pauses and the model</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cost-tracking">Cost tracking</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#where-each-word-of-a-take-is-spoken">Where each word of a take is spoken</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-conversation-as-addressable-lines">A conversation as addressable lines</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#any-voice-backend-speak">Any voice backend (<code class="docutils literal notranslate"><span class="pre">speak=</span></code>)</a></li>
 </ul>

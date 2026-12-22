@@ -11,7 +11,8 @@ it: ElevenLabs Scribe, Whisper, a forced aligner), while the words that appear i
 a caption stay the **authored** ones. Only the *times* are measured; a recogniser
 that heard “mate” for «Matte.» never reaches a subtitle.
 
-The one entry point is [`align_script()`](#braidio.align.align_script):
+The entry point for a whole script is [`align_script()`](#braidio.align.align_script); [`time_words()`](#braidio.align.time_words) times
+one text word by word (one take of one beat):
 
 ```default
 alignment = align_script(script_or_text, words)
@@ -59,12 +60,14 @@ ownership and where a chunk nothing matched is placed.
 
 | [`align_script`](#braidio.align.align_script)(script_or_text, words, \*[, ...])   | Align the authored `script_or_text` to the measured `words` of its audio.   |
 |---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`time_words`](#braidio.align.time_words)(text, words, \*, duration_s[, ...])   | Time every word of the authored `text` on the audio `words` were heard in.  |
 | [`tokens`](#braidio.align.tokens)(text)                                     | Comparable tokens of `text`: lowercase, accents folded, letters and digits. |
 
 ### Classes
 
 | [`Alignment`](#braidio.align.Alignment)(timeline, cues, unmatched, ...)   | What [`align_script()`](#braidio.align.align_script) measured.   |
 |----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`TimedWord`](#braidio.align.TimedWord)(text, start_s, end_s[, measured]) | One authored word and where it is spoken in its audio, in seconds.               |
 
 ### *class* braidio.align.Alignment(timeline, cues, unmatched, matched, total)
 
@@ -80,6 +83,16 @@ times, never overlapping. `unmatched`: the chunks no heard word matched,
 whose times were interpolated. `matched` / `total`: authored tokens a
 heard word matched, over all of them: gate on `matched / total` before
 trusting the times of audio you are unsure belongs to this text.
+
+### *class* braidio.align.TimedWord(text, start_s, end_s, measured=True)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One authored word and where it is spoken in its audio, in seconds.
+
+`measured` is `False` when the recogniser heard nothing that matches the word:
+its times are then spread between its neighbours’, good enough to place a picture
+and not to cut on.
 
 ### braidio.align.align_script(script_or_text, words, \*, duration_s=None, unit='paragraph', max_chars=84, normalize=<function tokens>, title='')
 
@@ -107,9 +120,37 @@ Align the authored `script_or_text` to the measured `words` of its audio.
   An [`Alignment`](#braidio.align.Alignment).
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – `unit` unknown; no text or no usable words; `words` out
-      of order (an un-offset track) or running past `duration_s`; or no
+      of order (an un-offset track) or running well past `duration_s`; or no
       authored word matched a heard one (wrong audio, or `normalize`
       drops everything).
+
+### braidio.align.time_words(text, words, \*, duration_s, normalize=<function tokens>, min_matched=0.5)
+
+Time every word of the authored `text` on the audio `words` were heard in.
+
+`words` and `normalize` are as in [`align_script()`](#braidio.align.align_script); `duration_s` is the
+audio’s length. The authored spelling is kept. `[tags]` and `<break/>` markup is
+not spoken, so it has no word, and a mark standing alone (”—”) stays with the word
+before it. The words come in order, never overlap, and stay inside the audio. A word
+is what stands between spaces, so a language written without them is not timed word by
+word.
+
+```pycon
+>>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
+...          {"text": "ask", "start": 0.6, "end": 0.9}]
+>>> for w in time_words("[softly] I did — ask!", heard, duration_s=1.0):
+...     print(w.text, w.start_s, w.end_s, w.measured)
+I 0.1 0.2 True
+did — 0.2 0.6 False
+ask! 0.6 0.9 True
+```
+
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – no words in `text` or none heard; heard words out of order or well
+      past `duration_s`; or fewer than `min_matched` of the authored words were
+      heard (0 to 1; likely the wrong audio).
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`TimedWord`](#braidio.align.TimedWord), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### braidio.align.tokens(text)
 

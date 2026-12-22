@@ -60,7 +60,8 @@ def time_take(
     project changes or reads stale. Timing the same take again replaces its record.
 
     Raises ``ValueError`` when the take no longer says the beat's current words, or
-    when the heard words are not of this audio.
+    when the heard words are not of this audio (not on its clock, or fewer than half of
+    the line's words among them: :func:`braidio.align.time_words`).
     """
     node = _narration_beat(project, beat)
     take = _current_take(project, node)
@@ -86,7 +87,7 @@ def time_take(
         body=body,
         body_schema_uri=TAKE_TIMING_V1,
         provenance=_content_provenance(
-            take["artifact_id"], generated_by=TIME_TAKE, activity="alignment"
+            take["artifact_id"], generated_by=TIME_TAKE, activity="derive"
         ),
     )
     if current is not None:

@@ -170,6 +170,26 @@ def test_words_of_another_audio_are_refused(project):
     assert tier(project, "take-timings") == []
 
 
+def test_the_same_recording_after_a_text_edit_is_not_timed_by_the_old_words(
+    project, tmp_path
+):
+    recording = tmp_path / "me.wav"
+    recording.write_bytes(b"A PERSON")
+    replace_take(project, 0, recording)
+    old = time_take(project, 0, HEARD)
+    weave_lines(project, "The bridge closed early.", NEXT)
+    again = replace_take(project, 0, recording)
+    assert again.body["artifact_id"] == old.body["artifact_id"]
+    assert take_timing(project, 0) is None
+
+
+def test_the_record_says_which_audio_it_came_from(project):
+    timing = time_take(project, 0, HEARD)
+    assert timing.provenance.activity == "derive"
+    (source,) = timing.provenance.was_derived_from
+    assert timing.body["artifact_id"] in str(source)
+
+
 # --- the pure half ----------------------------------------------------------------
 
 
@@ -183,6 +203,42 @@ def test_words_stay_in_order_inside_the_audio_whatever_was_heard():
     edges = [t for w in got for t in (w.start_s, w.end_s)]
     assert edges == sorted(edges) and 0 <= edges[0] and edges[-1] <= 3.0
     assert (got[3].start_s, got[3].end_s) == (1.0, 2.0)  # both halves of the word
+
+
+def test_the_first_and_last_words_are_timed_to_the_audio_s_ends_when_unheard():
+    got = time_words("Well, it opened early then.", heard("it", "opened", "early"), duration_s=2.0)
+    assert (got[0].start_s, got[-1].end_s, got[-1].measured) == (0.0, 2.0, False)
+
+
+def test_a_word_may_overrun_the_audio_by_a_rounding_and_no_more():
+    def words(end):
+        return [{"text": "the", "start": 0, "end": end}, {"text": "end", "start": 1, "end": 2}]
+
+    got = time_words("The end", words(1) + [{"text": "uh", "start": 2, "end": 4.004}], duration_s=4.0)
+    assert got[-1].end_s == 2.0
+    late = [{"text": "end", "start": 3.5, "end": 4.004}]
+    assert time_words("End", late, duration_s=4.0)[0].end_s == 4.0
+    with pytest.raises(ValueError, match="clock"):  # not the last word, and it says which
+        time_words("The end", words(9.0), duration_s=4.0)
+
+
+def test_spread_words_do_not_cross_their_measured_neighbours():
+    """The aligner rounds what it spreads to the microsecond and not what it measured."""
+    third = 1 / 3
+    said = [
+        {"text": "a", "start": 0.0, "end": third},
+        {"text": "z", "start": 2 * third, "end": 1.0 + third},
+    ]
+    got = time_words("a b z c", said, duration_s=1.4 + third / 7)
+    edges = [t for w in got for t in (w.start_s, w.end_s)]
+    assert edges == sorted(edges) and edges[-1] <= 1.4 + third / 7
+
+
+def test_audio_that_shares_a_word_with_the_text_is_not_its_audio():
+    text = "The bridge opened early on Monday."
+    with pytest.raises(ValueError, match="1 of the 6"):
+        time_words(text, heard("the", "cat", "sat"), duration_s=2.0)
+    assert time_words(text, heard("the"), duration_s=2.0, min_matched=0)[0].measured
 
 
 def test_a_leading_mark_joins_the_first_word():

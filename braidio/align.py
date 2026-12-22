@@ -54,7 +54,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -360,7 +360,11 @@ def _timed_and_unscripted(
 
     # Matched by index first: overlapping words are timed apart, so a matched word's own
     # times can fall outside the ones it was given
-    matched = set(aligned.anchors.values())
+    matched = {
+        j
+        for k, first in aligned.anchors.items()
+        for j in _pieces_heard(normalize(authored[k]), spoken, first, normalize)
+    }
 
     def is_scripted(k: int, middle: float) -> bool:
         return k in matched or any(w.start_s <= middle <= w.end_s for w in timed)
@@ -371,6 +375,20 @@ def _timed_and_unscripted(
         if not is_scripted(k, (start + end) / 2)
     )
     return tuple(timed), tuple(unscripted)
+
+
+def _pieces_heard(pieces, spoken, first: int, normalize) -> Iterator[int]:
+    """Where ``pieces`` of one authored word ("twenty-five") were heard, from ``first`` on."""
+    left = list(pieces)
+    for k in range(first, len(spoken)):
+        before = len(left)
+        for token in normalize(spoken[k][0]):
+            if left and token == left[0]:
+                left.pop(0)
+        if len(left) < before:
+            yield k
+        if not left:
+            return
 
 
 _NOTHING_MATCHED = (

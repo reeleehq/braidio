@@ -2664,32 +2664,3 @@ def test_a_project_without_narration_is_not_re_mixed_by_an_env_change(
 
 def _no_synthesis(*args, **kwargs):
     raise AssertionError("nothing should be synthesized")
-
-
-def test_a_recorded_voice_pool_survives_a_bare_reweave(
-    project, script_and_source, patched_synthesis, monkeypatch
-):
-    from braidio.weave_config import WeaveConfig
-
-    script, source = script_and_source
-    monkeypatch.delenv("BRAIDIO_TTS_VOICE", raising=False)
-    pool = WeaveConfig(voices=("p1", "p2"))
-    first = braidio.weave_project(project, script, source=source, config=pool)
-    monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceA")
-    monkeypatch.setattr(braidio, "narrate", _no_synthesis)
-    assert braidio.weave_project(project, script, source=source).id == first.id
-
-
-def test_a_config_naming_no_voice_keeps_the_recorded_one(
-    project, script_and_source, patched_synthesis, monkeypatch
-):
-    from braidio.weave_config import WeaveConfig
-
-    script, source = script_and_source
-    config = WeaveConfig()
-    monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceA")
-    first = braidio.weave_project(project, script, source=source, config=config)
-    monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceB")
-    monkeypatch.setattr(braidio, "narrate", _no_synthesis)
-    again = braidio.weave_project(project, script, source=source, config=config)
-    assert again.id == first.id

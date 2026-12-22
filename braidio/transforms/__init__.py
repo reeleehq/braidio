@@ -323,11 +323,10 @@ def resolve_config(
     ``warn=False`` silences the warning for a delivery that was not applied
     (a quote that reports it itself).
 
-    The narration voice (or voice pool) is kept too, with or without
-    ``config=``: a weave that names none keeps the recorded one, and before
-    anything is rendered one the environment names (``BRAIDIO_TTS_VOICE``) is
-    recorded if there is none (braidio#172). A project first rendered with no
-    voice named anywhere records none, and still follows the environment.
+    The narration voice is kept too, unless ``config=`` is passed: before
+    anything is rendered, one the environment names (``BRAIDIO_TTS_VOICE``)
+    is recorded when nothing else names a voice or casts a pool of them; after
+    that, a weave that names none keeps the recorded one (braidio#172).
     """
     import nw
 
@@ -341,8 +340,9 @@ def resolve_config(
     recorded = dict(nodes[0].body.get("config", {})) if nodes else {}
 
     def with_voice(resolved):
-        kept_voice = _with_recorded_voice(resolved, recorded)
-        return _with_env_voice(kept_voice) if unrendered else kept_voice
+        if unrendered:
+            return _with_env_voice(resolved)
+        return _with_recorded_voice(resolved, recorded)
 
     if unvoiced and (delivery, config, fmt) == (None, None, None) and fallback_delivery:
         # Nothing names a voice: use the fallback (by default what the fast
@@ -355,7 +355,7 @@ def resolve_config(
         return with_voice(format_config(voice_id=voice_id, delivery=fallback))
     resolved = format_config(fmt, config=config, voice_id=voice_id, delivery=delivery)
     if config is not None:
-        return with_voice(resolved)
+        return resolved
     if unvoiced:
         return with_voice(resolved)
     kept = {key: recorded[key] for key in VOICE_KEYS if key in recorded}
@@ -380,27 +380,18 @@ def _names_voice(config) -> bool:
 
 
 def _with_recorded_voice(config, recorded: dict):
-    """``config`` with the ``recorded`` weave-config's narration voice or voice
-    pool, when it says nothing about voices itself.
+    """``config`` with the ``recorded`` weave-config's narration voice, when it
+    says nothing about voices itself.
 
     >>> _with_recorded_voice(None, {"narration_voice": "v1"}).narration_voice
     'v1'
-    >>> _with_recorded_voice(None, {"voices": ["a", "b"]}).voices
-    ('a', 'b')
     >>> _with_recorded_voice(None, {}) is None
     True
     """
-    if _names_voice(config):
+    voice = recorded.get("narration_voice")
+    if not voice or _names_voice(config):
         return config
-    past = WeaveConfig.from_snapshot(recorded)
-    if not _names_voice(past):
-        return config
-    return (config or WeaveConfig()).with_(
-        narration_voice=past.narration_voice,
-        voices=tuple(past.voices),
-        pool_label=past.pool_label,
-        voice_seed=past.voice_seed,
-    )
+    return (config or WeaveConfig()).with_(narration_voice=voice)
 
 
 def _with_env_voice(config):

@@ -169,6 +169,10 @@ annotations and the entry for the live version carried **zero**, while the live
 recording's circumstances were the whole reason the episode existed. Ask
 per recording: who made it, when, and what was happening.
 
+## Words
+
+**For a song's lyrics, Genius annotations or synced (LRC) timing, use `songsrc` (`pip install songsrc`; read its skill) rather than typing the words by hand.**
+
 ## Images
 
 **`illustration` is the fleet's image-finding package — use it rather than

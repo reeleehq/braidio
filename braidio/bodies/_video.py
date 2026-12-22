@@ -247,7 +247,6 @@ class StillBodyV1(BaseModel):
         return data
 
 
-
 class VideoPanelBodyV1(BaseModel):
     """A still shown over an interval of the episode, with an authored move.
 

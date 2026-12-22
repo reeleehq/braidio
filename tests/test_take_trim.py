@@ -372,6 +372,24 @@ def test_it_does_even_when_the_trim_between_them_is_gone(project, tmp_path):
     assert [o.id for o in overrides(project)] == [again.id]
 
 
+def test_it_does_for_trims_that_name_only_the_take_right_before_them(project, tmp_path):
+    """As braidio 0.0.166 wrote them."""
+    replace_take(project, 0, tones(tmp_path / "me.wav"))
+    time_take(project, 0, heard(LINE))
+    trim_take(project, 0, SHORT)
+    weave(project, SHORT)
+    last = trim_take(project, 0, "Opened early.")
+    named = last.provenance.was_derived_from
+    assert len(named) == 3  # itself, the trim, the recording
+    provenance = last.provenance.model_copy(update={"was_derived_from": named[:2]})
+    older = last.model_copy(update={"provenance": provenance})
+    project.graph.remove_annotation(last.id)
+    project.graph.add_annotation(older)
+    weave(project, LINE)
+    again = replace_take(project, 0, tones(tmp_path / "again.wav", PITCHES[::-1]))
+    assert [o.id for o in overrides(project)] == [again.id]
+
+
 def test_a_trim_that_waits_can_be_removed_by_its_words(project, tmp_path):
     mine = replace_take(project, 0, tones(tmp_path / "me.wav"))
     time_take(project, 0, heard(LINE))

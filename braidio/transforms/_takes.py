@@ -271,9 +271,9 @@ def restore_take(
 
     That is the one made for the beat's current words. One made for others (the recording a
     :func:`~braidio.transforms.trim_take` was cut from, a trim still waiting) stays, and
-    speaks when the script says its words. ``text`` names other words to remove the one made
-    for, such as a trim you no longer want; ``every_wording=True`` removes them all, and
-    returns the last.
+    speaks when the script says its words. ``text=`` removes the one made
+    for those words instead (a trim you no longer want), when there is one;
+    ``every_wording=True`` removes them all, and returns the last.
 
     The next re-weave synthesizes the beat again — a cache hit, at no cost,
     while its earlier TTS render is still fresh. The recording's file stays
@@ -323,7 +323,14 @@ def _overrides_saying(project, beat_id: str, digest: str) -> list[Annotation]:
 
 def _trims_of(project, beat_id: str, artifact_id: str) -> list[Annotation]:
     """A beat's overrides that were cut from the take ``artifact_id``, or from one that was."""
-    return [o for o in _overrides_of(project, beat_id) if artifact_id in _cut_from(o)]
+    overrides = _overrides_of(project, beat_id)
+    found: list[Annotation] = []
+    sources = {artifact_id}
+    while sources:  # a trim made by braidio 0.0.166 names only the take right before it
+        cut = [o for o in overrides if o not in found and sources & set(_cut_from(o))]
+        found += cut
+        sources = {o.body["artifact_id"] for o in cut}
+    return found
 
 
 def _cut_from(override: Annotation) -> list[str]:

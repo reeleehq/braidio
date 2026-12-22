@@ -352,8 +352,9 @@ class TakeOverrideBodyV1(BaseModel):
     cache can hand the recording to another beat, and no TTS node can
     displace it.
 
-    One per beat (identity: ``beat_id``); a second replacement rewrites it
-    under the same id. ``text_digest`` is the SHA-256 of the beat text the
+    One per beat and the words it says (identity: ``beat_id`` and ``text_digest``);
+    a second replacement rewrites it under the same id, and a trim adds one for the
+    shorter text the script will say next. ``text_digest`` is the SHA-256 of the beat text the
     recording says: an override whose digest no longer matches the beat's
     current text is ignored, so editing the words brings back synthesis.
     """
@@ -413,6 +414,9 @@ class TakeTimingBodyV1(BaseModel):
     )
     words: tuple[TimedWordV1, ...] = Field(
         ..., min_length=1, description="Every spoken word of the text, in order."
+    )
+    unscripted: tuple[TimedWordV1, ...] = Field(
+        (), description="What was heard between them and is not in the text, in order."
     )
 
 

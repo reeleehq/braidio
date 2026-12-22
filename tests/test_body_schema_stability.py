@@ -534,6 +534,7 @@ PINNED: dict[str, dict] = {
             "artifact_id": 'string(pattern="^[0-9a-f]{64}$")',
             "text_digest": 'string(pattern="^[0-9a-f]{64}$")',
             "words": "array<TimedWordV1>(minItems=1)",
+            "unscripted": "array<TimedWordV1> = []",
         },
     },
 }

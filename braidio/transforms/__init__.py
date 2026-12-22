@@ -116,6 +116,7 @@ from braidio.transforms._takes import (
     take_override_for,
 )
 from braidio.transforms._take_timing import take_timing, time_take
+from braidio.transforms._take_trim import preview_trim, trim_take
 from braidio.transforms._video_panels import (
     Pick,
     as_pick,
@@ -183,6 +184,8 @@ __all__ = [
     "take_override_for",
     "take_timing",
     "time_take",
+    "preview_trim",
+    "trim_take",
     "UPLOAD_CACHE_KEY_PREFIX",
     "mint_seed",
     "panels_for_episode",

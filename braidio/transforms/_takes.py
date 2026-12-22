@@ -18,6 +18,9 @@ displace it on a config round-trip. ``upload:<artifact_id>`` cannot equal any
 computed key, the same bargain as the importer's
 :data:`~braidio.importing.IMPORTED_CACHE_KEY_PREFIX`.
 
+A beat has one override for the words it says; a trim adds one for the shorter text the
+script will say next, and leaves the first where it was.
+
 What keeps, and what drops, an override:
 
 - **editing the beat's text drops it, by design.** The override records a
@@ -32,8 +35,8 @@ What keeps, and what drops, an override:
   the recording speaks again only if those words come back to that position.
 - **whitespace does not matter.** The digest is of the normalized words, so
   re-flowing a line keeps its recording.
-- :func:`restore_take` removes the override; the next re-weave synthesizes
-  the beat again (a cache hit when its TTS render is still fresh).
+- :func:`restore_take` removes the override for the current words; the next
+  re-weave synthesizes the beat again (a cache hit when its TTS render is still fresh).
 
 The verbs:
 
@@ -43,7 +46,9 @@ The verbs:
 - :func:`replace_take` — validates the recording, copies it into the project
   by content (``data/takes/<artifact_id><suffix>``) and writes the beat's
   override;
-- :func:`restore_take` — removes it.
+- :func:`restore_take` — removes the one for the current words;
+- :func:`~braidio.transforms.trim_take` (``_take_trim.py``) — cuts words out of the take
+  the beat has, and records the result for the words that are left.
 
 Scope: narration beats of a project braidio wove. A dialogue exchange is not
 a narration beat, and an imported production's mix is not exactly the sum of
@@ -81,6 +86,8 @@ from braidio.transforms._common import (
 TAKES_SUBDIR = ("data", "takes")
 #: The ``was_generated_by`` of a take-override node and of its recording.
 REPLACE_TAKE = "braidio:replace_take"
+#: The ``was_generated_by`` of a trimmed take and of its override (``_take_trim.py``).
+TRIM_TAKE = "braidio:trim_take"
 #: Who a take-override is attributed to (what ingest's authored nodes say).
 _ATTRIBUTED_TO = "agent:braidio"
 #: Prefix of a narration render's ``cache_key`` when it is spoken by a
@@ -119,18 +126,15 @@ def take_override_for(project, beat: Annotation) -> Optional[Annotation]:
     text; one recorded against other words is ignored (it no longer says what
     the beat says). Read by ``narration_render.tts`` at plan time.
     """
-    overrides = _overrides_of(project, str(beat.body.get("beat_id")))
+    overrides = _overrides_now(project, beat)
     if len(overrides) > 1:
         raise ValueError(
-            f"expected at most one {TIER_TAKE_OVERRIDE!r} node for beat "
+            f"expected at most one {TIER_TAKE_OVERRIDE!r} node for the words of beat "
             f"{beat.body.get('beat_id')!r}, found {len(overrides)}: an override "
-            "is identified by its beat — run restore_take on it, then "
-            "replace_take again"
+            "is identified by its beat and the words it says — run restore_take on "
+            "it, then replace_take again"
         )
-    if not overrides:
-        return None
-    current = text_digest(beat.body.get("text", "") or "")
-    return overrides[0] if overrides[0].body.get("text_digest") == current else None
+    return overrides[0] if overrides else None
 
 
 @dataclass(frozen=True)
@@ -183,8 +187,9 @@ def replace_take(project, beat, recording) -> Annotation:
     The recording must be playable audio with a positive duration. It is
     copied into the project by content (``data/takes/<artifact_id><suffix>``),
     so the take does not depend on where it was uploaded from, and recorded
-    against the beat's current text. A beat that already has an override has
-    it rewritten under the same id (one override per beat). Nothing is heard
+    against the beat's current text. An override the beat already has for these words is
+    rewritten under the same id, and a trim still waiting that was cut from the take this
+    one replaces goes with it; a recording made for other words stays. Nothing is heard
     until the project is re-woven: run ``weave_project`` again with the same
     script (:func:`preview_take` says what will move).
     """
@@ -199,15 +204,50 @@ def replace_take(project, beat, recording) -> Annotation:
         was_attributed_to=_ATTRIBUTED_TO,
     ).asset_id
     dst = _store_recording(project, src, artifact_id=artifact_id)
-    body = TakeOverrideBodyV1(
-        beat_id=str(node.body["beat_id"]),
+    beat_id = str(node.body["beat_id"])
+    replaced = _overrides_now(project, node)
+    old = {o.body["artifact_id"] for o in replaced} or _woven_artifacts(project, node)
+    return _write_override(
+        project,
+        beat_id=beat_id,
         artifact_id=artifact_id,
-        url=file_url(dst),
-        duration_s=duration,
-        text_digest=text_digest(node.body.get("text", "") or ""),
-    ).model_dump(mode="json")
+        copy=dst,
+        duration=duration,
+        digest=text_digest(node.body.get("text", "") or ""),
+        replacing=[
+            *replaced,
+            *(o for a in old - {artifact_id} for o in _trims_of(project, beat_id, a)),
+        ],
+        provenance=_content_provenance(
+            artifact_id, generated_by=REPLACE_TAKE, activity="import"
+        ),
+    )
 
-    current = _overrides_of(project, body["beat_id"])
+
+def _write_override(
+    project,
+    *,
+    beat_id: str,
+    artifact_id: str,
+    copy: Path,
+    duration: float,
+    digest: str,
+    replacing: list[Annotation],
+    provenance,
+) -> Annotation:
+    """Record that recording ``copy`` speaks the words ``digest`` names for a beat.
+
+    The overrides ``replacing`` go, the new one under the first's id; one that already
+    says exactly this is returned as it is.
+    """
+    body = TakeOverrideBodyV1(
+        beat_id=beat_id,
+        artifact_id=artifact_id,
+        url=file_url(copy),
+        duration_s=duration,
+        text_digest=digest,
+    ).model_dump(mode="json")
+    current = replacing
     if len(current) == 1 and current[0].body == body:
         return current[0]  # the same recording again: not rewritten, not re-dated
     ann = Annotation(
@@ -216,9 +256,7 @@ def replace_take(project, beat, recording) -> Annotation:
         reference=current[0].reference if current else node_ref(TIER_TAKE_OVERRIDE),
         body=body,
         body_schema_uri=TAKE_OVERRIDE_V1,
-        provenance=_content_provenance(
-            artifact_id, generated_by=REPLACE_TAKE, activity="import"
-        ),
+        provenance=provenance,
     )
     for old in current:
         project.graph.remove_annotation(old.id)
@@ -226,14 +264,28 @@ def replace_take(project, beat, recording) -> Annotation:
     return ann
 
 
-def restore_take(project, beat) -> Optional[Annotation]:
-    """Remove ``beat``'s take-override; return it (``None``: it had none).
+def restore_take(project, beat, *, every_wording: bool = False) -> Optional[Annotation]:
+    """Remove the take-override that speaks ``beat`` now; return it (``None``: it had none).
+
+    That is the one made for the beat's current words. One made for others (the recording a
+    :func:`~braidio.transforms.trim_take` was cut from, a trim still waiting) stays, and
+    speaks when the script says its words. ``every_wording=True`` removes them all, and
+    returns the last.
 
     The next re-weave synthesizes the beat again — a cache hit, at no cost,
     while its earlier TTS render is still fresh. The recording's file stays
     in ``data/takes``: other overrides may name the same bytes.
     """
-    removed = _overrides_of(project, _as_beat_id(beat))
+    beat_id = _as_beat_id(beat)
+    if every_wording:
+        removed = _overrides_of(project, beat_id)
+    else:
+        removed = [
+            o
+            for b in _beats(project)
+            if str(b.body.get("beat_id")) == beat_id
+            for o in _overrides_now(project, b)
+        ]
     for ann in removed:
         project.graph.remove_annotation(ann.id)
     return removed[-1] if removed else None
@@ -247,12 +299,64 @@ def _overrides_of(project, beat_id: str) -> list[Annotation]:
     return [a for a in _all_overrides(project) if str(a.body.get("beat_id")) == beat_id]
 
 
-def _narration_beat(project, beat) -> Annotation:
-    """The ``narrative-beat`` node of ``beat``; ``ValueError`` names the ones there are."""
+def _overrides_now(project, beat: Annotation) -> list[Annotation]:
+    """The overrides of narration ``beat`` made for the words it says now."""
+    digest = text_digest(beat.body.get("text", "") or "")
+    return _overrides_saying(project, str(beat.body.get("beat_id")), digest)
+
+
+def _overrides_saying(project, beat_id: str, digest: str) -> list[Annotation]:
+    """The overrides of a beat made for the words ``digest`` names."""
+    return [
+        o
+        for o in _overrides_of(project, beat_id)
+        if o.body.get("text_digest") == digest
+    ]
+
+
+def _trims_of(project, beat_id: str, artifact_id: str) -> list[Annotation]:
+    """A beat's overrides that were cut from the take ``artifact_id``, or from one that was."""
+    trims = [
+        o
+        for o in _overrides_of(project, beat_id)
+        if o.provenance.was_generated_by == TRIM_TAKE
+    ]
+    found: list[Annotation] = []
+    sources = {artifact_id}
+    while sources:
+        cut = [
+            o
+            for o in trims
+            if o not in found and sources & set(o.provenance.was_derived_from[1:])
+        ]
+        found += cut
+        sources = {o.body["artifact_id"] for o in cut}
+    return found
+
+
+def _woven_artifacts(project, beat: Annotation) -> set[str]:
+    """The take that says ``beat``'s current words in the current mix, as an artifact id.
+
+    Empty when there is no mix yet, or its take is out of date.
+    """
     import nw
 
+    in_mix = _take_in_mix(project, beat)
+    if in_mix is None or in_mix[1].id not in nw.fresh_ids(project):
+        return set()
+    return {in_mix[1].body["artifact_id"]}
+
+
+def _beats(project) -> list[Annotation]:
+    import nw
+
+    return nw.annotations_at_tier(project.root, TIER_NARRATIVE_BEAT)
+
+
+def _narration_beat(project, beat) -> Annotation:
+    """The ``narrative-beat`` node of ``beat``; ``ValueError`` names the ones there are."""
     wanted = _as_beat_id(beat)
-    beats = nw.annotations_at_tier(project.root, TIER_NARRATIVE_BEAT)
+    beats = _beats(project)
     hits = [a for a in beats if a.body.get("beat_id") == wanted]
     if not hits:
         known = sorted(a.body.get("beat_id", "?") for a in beats)
@@ -298,15 +402,23 @@ def _heard_take(project, beat: Annotation) -> tuple[Annotation, Annotation]:
     ``ordered_member_ids``, never "the last render derived from the beat": a
     beat's history holds takes no current mix plays.
     """
+    in_mix = _take_in_mix(project, beat)
+    if in_mix is None:
+        raise ValueError(
+            f"narration beat {beat.body.get('beat_id')!r} is in no woven mix yet: "
+            "weave the project first"
+        )
+    return in_mix
+
+
+def _take_in_mix(project, beat: Annotation) -> Optional[tuple[Annotation, Annotation]]:
+    """What :func:`_heard_take` returns, or ``None`` when no mix plays the beat."""
     episode = project.current_episode()
     takes = {str(t.id): t for t in _takes_of(project, beat)}
     for member in (episode.body.get("ordered_member_ids") or ()) if episode else ():
         if str(member) in takes:
             return episode, takes[str(member)]
-    raise ValueError(
-        f"narration beat {beat.body.get('beat_id')!r} is in no woven mix yet: "
-        "weave the project first"
-    )
+    return None
 
 
 _CURRENT = object()  # "find the current episode yourself"
@@ -682,14 +794,16 @@ def _store_recording(project, src: Path, *, artifact_id: str) -> Path:
     return dst
 
 
-def _content_provenance(artifact_id: str, *, generated_by: str, activity: str):
-    """The provenance of a node derived from a take's bytes alone."""
+def _content_provenance(
+    artifact_id: str, *others: str, generated_by: str, activity: str
+):
+    """The provenance of a node derived from a take's bytes alone (and ``others``')."""
     from lacing import Provenance, RationalTime
 
     return Provenance(
         was_generated_by=generated_by,
         was_attributed_to=_ATTRIBUTED_TO,
-        was_derived_from=[artifact_id],
+        was_derived_from=[artifact_id, *others],
         generated_at_time=RationalTime.now(),
         activity=activity,
     )

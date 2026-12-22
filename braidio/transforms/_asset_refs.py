@@ -16,8 +16,9 @@ Declared:
   ``weave_to_episode.default`` takes this schema as an input, so only
   ``episode-render/v1`` gains the edge. The sting and bed bytes are hashed but not
   registered in any artifact store: the edge names content, not a stored blob.
-- ``take-override/v1`` → ``artifact_id``. One writer
-  (``_takes.replace_take``), which stores ``Artifact.from_path(recording).asset_id``,
+- ``take-override/v1`` → ``artifact_id``. Two writers
+  (``_takes.replace_take``, ``_take_trim.trim_take``), which store
+  ``Artifact.from_path(recording).asset_id``,
   and the body schema itself refuses anything but 64 lowercase hex. Only
   ``narration_render.tts`` takes this schema as an input, so a narration render
   spoken by an uploaded recording names the recording's bytes in its provenance

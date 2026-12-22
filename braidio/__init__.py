@@ -210,7 +210,16 @@ from braidio.captions import (  # noqa: F401
 )
 
 # --- time an authored script on audio braidio did not render (measured words) ---
-from braidio.align import Alignment, TimedWord, align_script, time_words  # noqa: F401
+from braidio.align import (  # noqa: F401
+    Alignment,
+    TimedWord,
+    align_script,
+    time_words,
+    unscripted_words,
+)
+
+# --- trim a take by its text: which spans of the audio go ---
+from braidio.take_trim import TextTrim, plan_trim  # noqa: F401
 
 # --- markdown document -> narration beats (read-aloud) ---
 from braidio.markdown_script import (  # noqa: F401
@@ -405,7 +414,10 @@ __all__ = [
     "Alignment",
     "align_script",
     "time_words",
+    "unscripted_words",
     "TimedWord",
+    "TextTrim",
+    "plan_trim",
     "cues_for",
     "format_srt",
     # script

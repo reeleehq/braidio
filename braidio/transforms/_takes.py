@@ -337,7 +337,8 @@ def _cut_from(override: Annotation) -> list[str]:
     """The takes a trim was cut from, nearest first, back to the one that was whole.
 
     Each trim names them all, so it is known for a cut of a recording even when the trim
-    between the two is gone. Empty for an override that is no trim.
+    between the two is gone. (One made by braidio 0.0.166, or cut from such a trim, may name
+    fewer.) Empty for an override that is no trim.
     """
     if override.provenance.was_generated_by != TRIM_TAKE:
         return []

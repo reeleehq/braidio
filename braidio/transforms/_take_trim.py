@@ -41,7 +41,9 @@ from braidio.transforms._takes import (
     TRIM_TAKE,
     _ATTRIBUTED_TO,
     _content_provenance,
+    _cut_from,
     _narration_beat,
+    _overrides_of,
     _overrides_saying,
     _recording_duration,
     _refuse_imported,
@@ -89,6 +91,14 @@ def trim_take(project, beat, text: str) -> Annotation:
         copy = _store_recording(project, shorter, artifact_id=artifact_id)
     digest = text_digest(text)
     beat_id = str(node.body["beat_id"])
+    earlier = next(  # what the take was itself cut from, when it is a trim
+        (
+            _cut_from(o)
+            for o in _overrides_of(project, beat_id)
+            if o.body["artifact_id"] == take["artifact_id"]
+        ),
+        [],
+    )
     override = _write_override(
         project,
         beat_id=beat_id,
@@ -107,6 +117,7 @@ def trim_take(project, beat, text: str) -> Annotation:
         provenance=_content_provenance(
             artifact_id,
             take["artifact_id"],
+            *earlier,
             generated_by=TRIM_TAKE,
             activity="derive",
         ),
@@ -134,7 +145,8 @@ def _planned(project, beat, text: str) -> tuple[Annotation, dict, Path, TextTrim
     ):
         raise ValueError(
             f"narration beat {beat_id!r} already has a recording that says {text!r}: "
-            "weave the script with these words to hear it"
+            "weave the script with these words to hear it, or remove it with "
+            "restore_take(..., text=...)"
         )
     timing = _timing_of(project, take["artifact_id"], said)
     if timing is None:

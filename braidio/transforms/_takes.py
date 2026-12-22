@@ -264,21 +264,28 @@ def _write_override(
     return ann
 
 
-def restore_take(project, beat, *, every_wording: bool = False) -> Optional[Annotation]:
+def restore_take(
+    project, beat, *, text: Optional[str] = None, every_wording: bool = False
+) -> Optional[Annotation]:
     """Remove the take-override that speaks ``beat`` now; return it (``None``: it had none).
 
     That is the one made for the beat's current words. One made for others (the recording a
     :func:`~braidio.transforms.trim_take` was cut from, a trim still waiting) stays, and
-    speaks when the script says its words. ``every_wording=True`` removes them all, and
+    speaks when the script says its words. ``text`` names other words to remove the one made
+    for, such as a trim you no longer want; ``every_wording=True`` removes them all, and
     returns the last.
 
     The next re-weave synthesizes the beat again — a cache hit, at no cost,
     while its earlier TTS render is still fresh. The recording's file stays
     in ``data/takes``: other overrides may name the same bytes.
     """
+    if text is not None and every_wording:
+        raise ValueError("text= names one wording and every_wording= all: give one")
     beat_id = _as_beat_id(beat)
     if every_wording:
         removed = _overrides_of(project, beat_id)
+    elif text is not None:
+        removed = _overrides_saying(project, beat_id, text_digest(text))
     else:
         removed = [
             o
@@ -316,22 +323,18 @@ def _overrides_saying(project, beat_id: str, digest: str) -> list[Annotation]:
 
 def _trims_of(project, beat_id: str, artifact_id: str) -> list[Annotation]:
     """A beat's overrides that were cut from the take ``artifact_id``, or from one that was."""
-    trims = [
-        o
-        for o in _overrides_of(project, beat_id)
-        if o.provenance.was_generated_by == TRIM_TAKE
-    ]
-    found: list[Annotation] = []
-    sources = {artifact_id}
-    while sources:
-        cut = [
-            o
-            for o in trims
-            if o not in found and sources & set(o.provenance.was_derived_from[1:])
-        ]
-        found += cut
-        sources = {o.body["artifact_id"] for o in cut}
-    return found
+    return [o for o in _overrides_of(project, beat_id) if artifact_id in _cut_from(o)]
+
+
+def _cut_from(override: Annotation) -> list[str]:
+    """The takes a trim was cut from, nearest first, back to the one that was whole.
+
+    Each trim names them all, so it is known for a cut of a recording even when the trim
+    between the two is gone. Empty for an override that is no trim.
+    """
+    if override.provenance.was_generated_by != TRIM_TAKE:
+        return []
+    return list(override.provenance.was_derived_from[1:])
 
 
 def _woven_artifacts(project, beat: Annotation) -> set[str]:

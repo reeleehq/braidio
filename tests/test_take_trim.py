@@ -134,6 +134,29 @@ def test_a_word_heard_as_another_or_with_a_slip_is_no_ad_lib():
     assert braidio.unscripted_words("in 1910 a", words, duration_s=1.5) == ()
 
 
+def test_the_pieces_of_one_word_are_no_ad_lib_however_they_overlap():
+    words = [
+        {"text": "twenty", "start": 0.3, "end": 0.6},
+        {"text": "five", "start": 0.3, "end": 0.29},  # a slip back before "twenty"
+        {"text": "boats", "start": 0.8, "end": 1.1},
+        {"text": "five", "start": 1.3, "end": 1.5},
+    ]
+    extra = braidio.unscripted_words("Twenty-five boats", words, duration_s=1.6)
+    assert [(w.text, w.start_s) for w in extra] == [("five", 1.3)]
+
+
+def test_an_um_that_runs_out_of_a_cut_is_timed_from_the_join():
+    words = [TimedWord("So", 0.0, 0.4), TimedWord("we", 0.6, 1.0), TimedWord("left", 1.0, 1.5)]
+    um = TimedWord("um", 0.9, 1.4)  # said over "left", from before the cut ends
+    cut = plan_trim(words, "we left", duration_s=2.0, unscripted=[um])
+    assert cut.cuts == ((0.0, 0.5),)
+    assert (cut.unscripted[0].start_s, cut.unscripted[0].end_s) == pytest.approx((0.4, 0.9))
+    cut = plan_trim(words, "So left", duration_s=2.0, unscripted=[um])
+    assert cut.cuts == ((pytest.approx(0.5), 1.0),)
+    (left,) = cut.unscripted
+    assert (left.start_s, left.end_s) == pytest.approx((0.5, 0.9))
+
+
 # --- in a project ---------------------------------------------------------------------
 
 nw = pytest.importorskip("nw")
@@ -335,6 +358,29 @@ def test_recording_a_line_again_drops_a_trim_of_its_trim_too(project, tmp_path):
     weave(project, LINE)
     again = replace_take(project, 0, tones(tmp_path / "again.wav", PITCHES[::-1]))
     assert [o.id for o in overrides(project)] == [again.id]
+
+
+def test_it_does_even_when_the_trim_between_them_is_gone(project, tmp_path):
+    replace_take(project, 0, tones(tmp_path / "me.wav"))
+    time_take(project, 0, heard(LINE))
+    trim_take(project, 0, SHORT)
+    weave(project, SHORT)
+    trim_take(project, 0, "Opened early.")
+    restore_take(project, 0)
+    weave(project, LINE)
+    again = replace_take(project, 0, tones(tmp_path / "again.wav", PITCHES[::-1]))
+    assert [o.id for o in overrides(project)] == [again.id]
+
+
+def test_a_trim_that_waits_can_be_removed_by_its_words(project, tmp_path):
+    mine = replace_take(project, 0, tones(tmp_path / "me.wav"))
+    time_take(project, 0, heard(LINE))
+    trim = trim_take(project, 0, SHORT)
+    assert restore_take(project, 0, text="Never said.") is None
+    assert restore_take(project, 0, text=SHORT).id == trim.id
+    assert [o.id for o in overrides(project)] == [mine.id]
+    with pytest.raises(ValueError, match="give one"):
+        restore_take(project, 0, text=SHORT, every_wording=True)
 
 
 def test_a_trim_of_a_take_that_is_not_replaced_stays(project, tmp_path, monkeypatch):

@@ -109,13 +109,13 @@ def plan_trim(
     def is_cut(word: TimedWord) -> bool:
         return any(start <= _middle(word) <= end for start, end in cuts)
 
+    def moved(t: float) -> float:
+        """Where the moment ``t`` of the take is on the shorter one."""
+        return t - sum(max(min(end, t) - start, 0.0) for start, end in cuts)
+
     def shifted(word: TimedWord, spelled: str) -> TimedWord:
-        before = sum(end - start for start, end in cuts if end <= word.start_s)
         return replace(
-            word,
-            text=spelled,
-            start_s=max(word.start_s - before, 0.0),
-            end_s=max(word.end_s - before, 0.0),
+            word, text=spelled, start_s=moved(word.start_s), end_s=moved(word.end_s)
         )
 
     return TextTrim(

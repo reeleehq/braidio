@@ -94,6 +94,7 @@ class StillRecord(BaseModel):
     author: Optional[str] = None
     author_url: Optional[str] = None
     cacheable: Optional[bool] = None
+    license_conditions: Optional[list[str]] = None
     # --- the editorial decision ---
     labelled: bool
     subject: Optional[str] = None

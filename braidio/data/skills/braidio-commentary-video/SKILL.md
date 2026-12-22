@@ -433,7 +433,7 @@ lives in the project graph instead, as four `lacing` bodies on the
 
 | Body | What it is | The interval |
 |---|---|---|
-| `still/v1` | an image + its **rights** (the seven `illustration.RIGHTS_FIELDS`, same names) + its **editorial label** (`labelled`, `subject`) + an optional `crop` | none |
+| `still/v1` | an image + its **rights** (`illustration.RIGHTS_FIELDS`, same names) + its **editorial label** (`labelled`, `subject`) + an optional `crop` | none |
 | `video-panel/v1` | a still shown over a span, with an **authored** move (`move`, `zoom`, `focus`, `seed`, or an explicit `path`) — or, with `footage`, recorded video played as a straight cut (the still is its poster) | a `MediaRef` on the episode audio |
 | `video-cut/v1` | a rendered mp4 — `stage="motion"` (frames) or `"delivered"` (text composited) — with `panel_ids`, `audio_artifact_id`, `profile`, `published` | none |
 | `label-track/v1` | a timed card that is not per-still: `title` / `context` / `tag` / `note` | a `MediaRef` on the episode audio |

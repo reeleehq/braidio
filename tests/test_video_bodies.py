@@ -294,3 +294,13 @@ def test_rect_must_lie_inside_the_unit_square():
     with pytest.raises(ValueError):
         RectV1(x=0.5, y=0.0, w=0.6, h=0.5)
     assert RectV1(x=0.5, y=0.0, w=0.5, h=1.0).w == 0.5
+
+
+def test_unrecorded_licence_conditions_are_left_out_of_the_body():
+    """An older braidio forbids extra keys: ``None`` must not reach the wire."""
+    from braidio.bodies import StillBodyV1
+
+    assert "license_conditions" not in StillBodyV1(**_still()).model_dump(mode="json")
+    for conditions in ([], ["no-standalone-resale"]):
+        body = StillBodyV1(**_still(license_conditions=conditions))
+        assert body.model_dump(mode="json")["license_conditions"] == conditions

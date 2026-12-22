@@ -204,12 +204,12 @@ mcp = ["fastmcp", "py2mcp>=0.1.9", "pypdf", "dol>=0.3.57", "lacing>=0.0.89", "nw
 # GATE — an unrecognised code fails the import rather than being written — so
 # the dependency is load-bearing, not a convenience.
 #
-# illustration>=0.0.11: `illustration.licensing.normalize_license` +
+# illustration>=0.0.55: `license_conditions` in RIGHTS_FIELDS; `illustration.licensing.normalize_license` +
 # `LICENSE_ALIASES`. Verified by reading the PUBLISHED 0.0.11 sdist, not the
 # changelog — the same wads caveat noted for nw and burns above (the version
 # bump lands in a commit AFTER the feature, so the git log reads one release
 # early).
-importing = ["illustration>=0.0.11", "lacing>=0.0.89", "nw>=0.0.168", "falaw"]
+importing = ["illustration>=0.0.55", "lacing>=0.0.89", "nw>=0.0.168", "falaw"]
 
 # Packaging. The two shipped skills live at braidio/data/skills/<name>/ with
 # relative symlinks from .claude/skills/. hatchling walks the tree with

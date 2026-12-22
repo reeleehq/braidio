@@ -1169,6 +1169,7 @@ def _import_into_project(
             author=still.author,
             author_url=still.author_url,
             cacheable=still.cacheable,
+            license_conditions=still.license_conditions,
             labelled=still.labelled,
             subject=still.subject,
             about=still.about,

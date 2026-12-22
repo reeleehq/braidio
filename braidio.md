@@ -1,4 +1,4 @@
-> built 2026-12-22 21:24 UTC from 53055fd (main) · braidio 0.0.168. Details: build_info.json
+> built 2026-12-22 22:44 UTC from 4f26659 (main) · braidio 0.0.169. Details: build_info.json
 
 # index.html.md
 
@@ -102,7 +102,7 @@ ElevenLabs TTS is braidio’s only spend (everything else is local ffmpeg). `bra
 | Env var                        | Meaning                                                                                                                                    |
 |--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
 | `BRAIDIO_TTS_USD_PER_1K_CHARS` | USD per 1000 characters. Unset → a conservative default; `none` → mark spend *unpriced* (character counts still reported, dollars `None`). |
-| `BRAIDIO_TTS_VOICE`            | Default ElevenLabs voice id for narration.                                                                                                 |
+| `BRAIDIO_TTS_VOICE`            | Default ElevenLabs voice id for narration. A project records it at its first weave; later changes apply to new projects.                   |
 | `ELEVENLABS_API_KEY`           | The key synthesis bills when a render is given no `api_key=`.                                                                              |
 
 ### Where each word of a take is spoken
@@ -7302,7 +7302,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 21:24 UTC** from commit 53055fd on branch main, for **braidio 0.0.168** (from pyproject.toml).
+This documentation was built on **2026-12-22 22:44 UTC** from commit 4f26659 on branch main, for **braidio 0.0.169** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7311,9 +7311,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 53055fdef27d0fa477ab3b2a8195802ee3711f9d |
+| Commit              | 4f266595740ed9c473c5ff73d4e0f7386a66cf32 |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.168                                  |
+| Tags at this commit | 0.0.169                                  |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/braidio      |
 
@@ -7322,9 +7322,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/braidio                                                              |
-| Run          | 51172263843                                                                   |
+| Run          | 51187905942                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 7c70a1efec77a712cce2395c249e29433ede86bd (in the history of the built commit) |
+| Event commit | 971d5f3bb01b595321ac7bf67f435ab7c401c7d7 (in the history of the built commit) |
 
 ## Tools
 
@@ -7349,13 +7349,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.168, the same as the documented version.
+Latest release: 0.0.169, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 53055fdef27d0fa477ab3b2a8195802ee3711f9d
+git checkout 4f266595740ed9c473c5ff73d4e0f7386a66cf32
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

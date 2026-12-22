@@ -216,7 +216,9 @@ def replace_take(project, beat, recording) -> Annotation:
         reference=current[0].reference if current else node_ref(TIER_TAKE_OVERRIDE),
         body=body,
         body_schema_uri=TAKE_OVERRIDE_V1,
-        provenance=_upload_provenance(artifact_id),
+        provenance=_content_provenance(
+            artifact_id, generated_by=REPLACE_TAKE, activity="import"
+        ),
     )
     for old in current:
         project.graph.remove_annotation(old.id)
@@ -680,14 +682,14 @@ def _store_recording(project, src: Path, *, artifact_id: str) -> Path:
     return dst
 
 
-def _upload_provenance(artifact_id: str):
-    """An authored node's provenance, derived from the recording's bytes alone."""
+def _content_provenance(artifact_id: str, *, generated_by: str, activity: str):
+    """The provenance of a node derived from a take's bytes alone."""
     from lacing import Provenance, RationalTime
 
     return Provenance(
-        was_generated_by=REPLACE_TAKE,
+        was_generated_by=generated_by,
         was_attributed_to=_ATTRIBUTED_TO,
         was_derived_from=[artifact_id],
         generated_at_time=RationalTime.now(),
-        activity="import",
+        activity=activity,
     )

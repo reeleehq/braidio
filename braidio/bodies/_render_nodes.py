@@ -27,6 +27,7 @@ DIALOGUE_RENDER_V1 = "annot://schema/dialogue-render/v1"
 SEGMENT_EXTRACTION_V1 = "annot://schema/segment-extraction/v1"
 EPISODE_RENDER_V1 = "annot://schema/episode-render/v1"
 TAKE_OVERRIDE_V1 = "annot://schema/take-override/v1"
+TAKE_TIMING_V1 = "annot://schema/take-timing/v1"
 
 #: A lacing asset id: the lowercase hex SHA-256 of a file's bytes.
 _ASSET_ID_PATTERN = r"^[0-9a-f]{64}$"
@@ -373,6 +374,45 @@ class TakeOverrideBodyV1(BaseModel):
     )
 
 
+class TimedWordV1(BaseModel):
+    """One authored word and where it is spoken in the take (a carrier, no URI)."""
+
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    text: str = Field(..., description="The word as authored, its punctuation too.")
+    start_s: float = Field(..., ge=0, description="Seconds into the take.")
+    end_s: float = Field(..., ge=0, description="Seconds into the take.")
+    measured: bool = Field(
+        True, description="False: not heard, its times are spread between neighbours'."
+    )
+
+
+class TakeTimingBodyV1(BaseModel):
+    """Where each word of a narration take is spoken (braidio#86).
+
+    About **bytes**, not about a render: identified by the audio it times and the words
+    it was aligned to, and derived from that audio alone. So a take can be timed at any
+    moment without rewriting its render, which would re-stale the mix and everything
+    pinned to it, and a render of the same audio finds the timing already made.
+    """
+
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    artifact_id: str = Field(
+        ...,
+        pattern=_ASSET_ID_PATTERN,
+        description="lacing Artifact asset_id (SHA-256) of the audio timed.",
+    )
+    text_digest: str = Field(
+        ...,
+        pattern=_ASSET_ID_PATTERN,
+        description="SHA-256 of the beat text the words were aligned to.",
+    )
+    words: tuple[TimedWordV1, ...] = Field(
+        ..., min_length=1, description="Every spoken word of the text, in order."
+    )
+
+
 RENDER_SCHEMAS: dict[str, type[BaseModel]] = {
     WEAVE_CONFIG_V1: WeaveConfigBodyV1,
     PRODUCTION_STRUCTURE_V1: ProductionStructureBodyV1,
@@ -385,6 +425,7 @@ RENDER_SCHEMAS: dict[str, type[BaseModel]] = {
     SEGMENT_EXTRACTION_V1: SegmentExtractionBodyV1,
     EPISODE_RENDER_V1: EpisodeRenderBodyV1,
     TAKE_OVERRIDE_V1: TakeOverrideBodyV1,
+    TAKE_TIMING_V1: TakeTimingBodyV1,
 }
 
 for _uri, _model in RENDER_SCHEMAS.items():

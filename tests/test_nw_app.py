@@ -43,6 +43,8 @@ EXPECTED_SCHEMA_URIS = frozenset(
         "annot://schema/label-track/v1",
         # a person's recording standing in for a narration take (braidio#86)
         "annot://schema/take-override/v1",
+        # where each word of a take is spoken (braidio#86)
+        "annot://schema/take-timing/v1",
     }
 )
 

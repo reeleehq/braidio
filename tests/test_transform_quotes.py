@@ -34,34 +34,10 @@ def test_every_braidio_transform_that_executes_declares_quote_or_is_known_free()
         checked.append(name)
         if cls.quote is BaseTransform.quote and name not in NO_PROVIDER_SPEND:
             undeclared.append(name)
-    assert {"narration_render.tts", "dialogue_render.tts"} <= set(checked)  # the walk saw them
+    assert {"narration_render.tts", "dialogue_render.tts"} <= set(
+        checked
+    )  # the walk saw them
     assert undeclared == [], (
         f"{undeclared} override execute but declare no quote: a host would price "
         "them as free. Declare quote(), or list the name in NO_PROVIDER_SPEND."
     )
-
-
-def test_a_backend_with_no_rate_quotes_unknown_not_free():
-    from braidio.transforms._quote import PlannedPrices
-
-    prices = PlannedPrices()
-    import uuid
-
-    a, b = uuid.uuid4(), uuid.uuid4()
-    prices.remember(a, 0.5)
-    prices.remember(b, None)  # an unregistered backend: unpriced
-    assert prices.total([a]) == 0.5
-    assert prices.total([a, b]) is None
-    assert prices.total([uuid.uuid4()]) is None  # never planned here
-
-
-def test_the_memory_is_bounded():
-    import uuid
-
-    from braidio.transforms._quote import PlannedPrices
-
-    prices = PlannedPrices(maxsize=2)
-    ids = [uuid.uuid4() for _ in range(3)]
-    for i in ids:
-        prices.remember(i, 1.0)
-    assert prices.total([ids[0]]) is None and prices.total(ids[1:]) == 2.0

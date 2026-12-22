@@ -48,7 +48,7 @@ from braidio.bodies._render_nodes import (
 )
 from braidio.conversation import ConversationCast
 from braidio.cost import backend_cost_usd
-from braidio.transforms._quote import PlannedPrices
+from braidio.transforms._quote import quote_fields, quote_skeletons
 from braidio.tts import voice_for
 from braidio.transforms._common import (
     settle_take,
@@ -126,22 +126,21 @@ class DialogueRenderTTS(BaseTransform):
     input_kinds = (DIALOGUE_BEAT_V1, DIALOGUE_CAST_V1)
     output_kind = DIALOGUE_RENDER_V1
 
-    def __init__(self):
-        self._prices = PlannedPrices()
-
     def quote(self, skeletons, *, params=None):
         """What ``execute`` pays the voice provider, outside the (empty) Plan: the
-        joined turn text's rate (unknown for a skeleton this instance did not plan,
+        joined turn text's rate (unknown for a body that records no characters,
         or a backend with no rate)."""
-        return self._prices.total(s.id for s in skeletons)
+        return quote_skeletons(skeletons)
 
     def plan(
         self, project, inputs: TransformInputs, *, params=None
     ) -> tuple[Plan, tuple[Annotation, ...]]:
         beat = inputs.primary[0]
         cast_node = singleton(project, TIER_DIALOGUE_CAST)
-        cache_key = _dialogue_cache_key(
-            self, _turns(beat), _cast(cast_node), tts=cast_node.body.get("tts")
+        turns, cast, tts = _turns(beat), _cast(cast_node), cast_node.body.get("tts")
+        body = DialogueRenderBodyV1(
+            cache_key=_dialogue_cache_key(self, turns, cast, tts=tts),
+            **quote_fields(_billable_text(turns), tts=tts, model_id=cast.model_id),
         )
 
         full = TransformInputs(
@@ -151,18 +150,9 @@ class DialogueRenderTTS(BaseTransform):
             id=uuid.uuid4(),
             tier=TIER_DIALOGUE_RENDER,
             reference=beat.reference,
-            body=DialogueRenderBodyV1(cache_key=cache_key).model_dump(),
+            body=body.model_dump(),
             body_schema_uri=DIALOGUE_RENDER_V1,
             provenance=derive_provenance(self, full, attributed_to="agent:braidio"),
-        )
-        cast = _cast(cast_node)
-        self._prices.remember(
-            skeleton.id,
-            backend_cost_usd(
-                _billable_text(_turns(beat)),
-                tts=cast_node.body.get("tts"),
-                model_id=cast.model_id,
-            ),
         )
         return Plan(calls=()), (skeleton,)
 

@@ -159,9 +159,13 @@ class TTSBackend:
 
     def cost_usd(self, text: str) -> float | None:
         """The spend for ``text`` at this backend's rate (``None``: unpriced)."""
+        return self.chars_cost_usd(len(text))
+
+    def chars_cost_usd(self, chars: int) -> float | None:
+        """The spend for ``chars`` characters at this backend's rate."""
         if self.usd_per_1k_chars is None:
             return None
-        return len(text) / 1000 * self.usd_per_1k_chars
+        return chars / 1000 * self.usd_per_1k_chars
 
 
 _TTS_BACKENDS: dict[str, TTSBackend] = {}

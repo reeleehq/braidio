@@ -1814,8 +1814,17 @@ def test_a_revert_reuses_the_original_take_without_synthesis(
     assert reverted.body["ordered_member_ids"][0] == first.body["ordered_member_ids"][0]
 
 
+@pytest.fixture
+def legacy_env_voice(monkeypatch):
+    """A project from before braidio#172: its environment voice was never recorded
+    in the weave-config, so an env flip still flips its voice (braidio#169)."""
+    import braidio.transforms as _t
+
+    monkeypatch.setattr(_t, "_with_env_voice", lambda config: config)
+
+
 def test_a_voice_flip_and_back_weaves_in_the_voice_the_voice_stage_chose(
-    project, script_and_source, patched_synthesis, monkeypatch
+    legacy_env_voice, project, script_and_source, patched_synthesis, monkeypatch
 ):
     """braidio#169: the default voice comes from the environment, which no
     node records, so after A→B→A both voice-assignments are FRESH. The
@@ -2357,7 +2366,7 @@ def test_a_noop_reweave_walks_freshness_once(
 
 
 def test_after_a_voice_flip_and_back_the_status_names_the_episode_the_weave_returned(
-    project, script_and_source, patched_synthesis, monkeypatch
+    legacy_env_voice, project, script_and_source, patched_synthesis, monkeypatch
 ):
     """braidio#172: an environment voice is in no node, so after A→B→A both
     mixes read fresh. The project's current episode is the one voiced as a
@@ -2378,7 +2387,7 @@ def test_after_a_voice_flip_and_back_the_status_names_the_episode_the_weave_retu
 
 
 def test_the_status_after_a_voice_change_walks_freshness_once(
-    project, script_and_source, patched_synthesis, monkeypatch
+    legacy_env_voice, project, script_and_source, patched_synthesis, monkeypatch
 ):
     """Two fresh mixes make current_episode plan the voice stage per beat; it
     does so inside one freshness pass, so a status poll is one walk."""
@@ -2397,15 +2406,16 @@ def test_the_status_after_a_voice_change_walks_freshness_once(
 
 
 def test_a_voice_never_woven_names_the_newest_fresh_mix(
-    project, script_and_source, patched_synthesis, monkeypatch
+    legacy_env_voice, project, script_and_source, patched_synthesis, monkeypatch
 ):
     script, source = script_and_source
     monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceA")
-    braidio.weave_project(project, script, source=source)
+    a = braidio.weave_project(project, script, source=source)
     monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceB")
     b = braidio.weave_project(project, script, source=source)
     monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceC")  # no mix is voiced so
     assert project.current_episode().id == b.id
+    assert a.id != b.id
 
 
 def test_segment_with_non_binary_exact_timings_weaves(
@@ -2624,3 +2634,33 @@ def test_an_unregistered_source_still_reads_and_keys_by_its_path(tmp_path):
     }
     with pytest.raises(FileNotFoundError, match="gone.mp3"):
         source_media_path(tmp_path, gone)
+
+
+def test_the_env_voice_of_the_first_weave_survives_an_env_flip(
+    project, script_and_source, patched_synthesis, monkeypatch
+):
+    """braidio#172: recorded at the first weave, so a flip re-weaves nothing."""
+    script, source = script_and_source
+    monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceA")
+    first = braidio.weave_project(project, script, source=source)
+    monkeypatch.setenv("BRAIDIO_TTS_VOICE", "voiceB")
+    monkeypatch.setattr(braidio, "narrate", _no_synthesis)
+    assert braidio.weave_project(project, script, source=source).id == first.id
+
+
+def test_a_project_without_narration_is_not_re_mixed_by_an_env_change(
+    project, script_and_source, patched_synthesis, monkeypatch
+):
+    """braidio#172: it has episodes and no narration renders, so it is not new."""
+    script, source = script_and_source
+    clip_only = braidio.Script(title="Clip", id_slug="clip", beats=[script.beats[1]])
+    monkeypatch.delenv("BRAIDIO_TTS_VOICE", raising=False)
+    first = braidio.weave_project(project, clip_only, source=source)
+    for voice in ("voiceA", "voiceB"):
+        monkeypatch.setenv("BRAIDIO_TTS_VOICE", voice)
+        again = braidio.weave_project(project, clip_only, source=source)
+        assert again.id == first.id
+
+
+def _no_synthesis(*args, **kwargs):
+    raise AssertionError("nothing should be synthesized")

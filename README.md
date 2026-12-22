@@ -98,7 +98,7 @@ ElevenLabs TTS is braidio's only spend (everything else is local ffmpeg). `braid
 | Env var | Meaning |
 |---|---|
 | `BRAIDIO_TTS_USD_PER_1K_CHARS` | USD per 1000 characters. Unset → a conservative default; `none` → mark spend *unpriced* (character counts still reported, dollars `None`). |
-| `BRAIDIO_TTS_VOICE` | Default ElevenLabs voice id for narration. |
+| `BRAIDIO_TTS_VOICE` | Default ElevenLabs voice id for narration. A project records it at its first weave; later changes apply to new projects. |
 | `ELEVENLABS_API_KEY` | The key synthesis bills when a render is given no `api_key=`. |
 
 ### Where each word of a take is spoken

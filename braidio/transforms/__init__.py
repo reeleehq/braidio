@@ -322,10 +322,28 @@ def resolve_config(
     ``None`` to keep the bare :class:`~braidio.weave_config.WeaveConfig`.
     ``warn=False`` silences the warning for a delivery that was not applied
     (a quote that reports it itself).
+
+    The narration voice is kept too, unless ``config=`` is passed: before
+    anything is rendered, one the environment names (``BRAIDIO_TTS_VOICE``)
+    is recorded when nothing else names a voice or casts a pool of them; after
+    that, a weave that names none keeps the recorded one (braidio#172).
     """
     import nw
 
     unvoiced = not nw.annotations_at_tier(project.root, "narration-renders")
+    # nothing rendered at all: a segment- or dialogue-only project has episodes
+    # and no narration renders, and re-recording its config would re-mix it
+    unrendered = unvoiced and not nw.annotations_at_tier(
+        project.root, TIER_EPISODE_RENDER
+    )
+    nodes = nw.annotations_at_tier(project.root, "weave-configs")
+    recorded = dict(nodes[0].body.get("config", {})) if nodes else {}
+
+    def with_voice(resolved):
+        if unrendered:
+            return _with_env_voice(resolved)
+        return _with_recorded_voice(resolved, recorded)
+
     if unvoiced and (delivery, config, fmt) == (None, None, None) and fallback_delivery:
         # Nothing names a voice: use the fallback (by default what the fast
         # path resolves), so one script is voiced alike on both paths
@@ -334,20 +352,14 @@ def resolve_config(
         fallback = (
             fallback_delivery() if callable(fallback_delivery) else fallback_delivery
         )
-        return _with_env_voice(format_config(voice_id=voice_id, delivery=fallback))
+        return with_voice(format_config(voice_id=voice_id, delivery=fallback))
     resolved = format_config(fmt, config=config, voice_id=voice_id, delivery=delivery)
-    if unvoiced and config is None:
-        return _with_env_voice(resolved)
-    if config is not None or unvoiced:
+    if config is not None:
         return resolved
-    nodes = nw.annotations_at_tier(project.root, "weave-configs")
-    recorded = dict(nodes[0].body.get("config", {})) if nodes else {}
+    if unvoiced:
+        return with_voice(resolved)
     kept = {key: recorded[key] for key in VOICE_KEYS if key in recorded}
-    if recorded.get("narration_voice") and not (resolved and resolved.narration_voice):
-        # Nothing names a voice this time: the one recorded at the first weave (the
-        # environment's then) stays, so a later env flip rewrites nothing (braidio#172).
-        kept["narration_voice"] = recorded["narration_voice"]
-    final = (resolved or WeaveConfig()).with_(**kept)
+    final = with_voice((resolved or WeaveConfig()).with_(**kept))
     if warn and delivery is not None and _voice_of(final) != _voice_of(resolved):
         import warnings
 
@@ -362,21 +374,41 @@ def resolve_config(
     return final
 
 
+def _names_voice(config) -> bool:
+    """Whether ``config`` says who narrates: one voice, or a pool to cast from."""
+    return config is not None and bool(config.narration_voice or config.casts_voices)
+
+
+def _with_recorded_voice(config, recorded: dict):
+    """``config`` with the ``recorded`` weave-config's narration voice, when it
+    says nothing about voices itself.
+
+    >>> _with_recorded_voice(None, {"narration_voice": "v1"}).narration_voice
+    'v1'
+    >>> _with_recorded_voice(None, {}) is None
+    True
+    """
+    voice = recorded.get("narration_voice")
+    if not voice or _names_voice(config):
+        return config
+    return (config or WeaveConfig()).with_(narration_voice=voice)
+
+
 def _with_env_voice(config):
     """``config`` with the narration voice the environment names recorded in it,
-    when it names none (braidio#172).
+    when it says nothing about voices itself (braidio#172).
 
-    Only a project's first weave reaches here (nothing is rendered yet, so nothing
-    re-bills): the voice then lives in the weave-config node, and flipping
-    ``BRAIDIO_TTS_VOICE`` later cannot leave two 'current' episodes. A project that
-    already has narration renders is never rewritten.
+    Only for a project with nothing rendered yet (so nothing re-bills): the voice
+    then lives in the weave-config node, and flipping ``BRAIDIO_TTS_VOICE``
+    later does not change it.
 
     >>> import os
-    >>> os.environ["BRAIDIO_TTS_VOICE"] = "v1"
-    >>> _with_env_voice(None).narration_voice
+    >>> from unittest import mock
+    >>> with mock.patch.dict(os.environ, {"BRAIDIO_TTS_VOICE": "v1"}):
+    ...     _with_env_voice(None).narration_voice
     'v1'
-    >>> del os.environ["BRAIDIO_TTS_VOICE"]
-    >>> _with_env_voice(None) is None
+    >>> with mock.patch.dict(os.environ, {"BRAIDIO_TTS_VOICE": ""}):
+    ...     _with_env_voice(None) is None
     True
     """
     import os
@@ -384,7 +416,7 @@ def _with_env_voice(config):
     from braidio.tts import VOICE_ENV_VAR
 
     env_voice = os.environ.get(VOICE_ENV_VAR)
-    if not env_voice or (config is not None and config.narration_voice):
+    if not env_voice or _names_voice(config):
         return config
     return (config or WeaveConfig()).with_(narration_voice=env_voice)
 
@@ -453,7 +485,8 @@ def weave_project(
     beat's own voice, else ``voice_id``, else the format's ``narration_voice``,
     else the config's pool. It is recorded in the weave-config, so changing it
     re-stales (and re-bills) every narration render that did not name its own
-    voice. Left unset it writes nothing (reeleehq/braidio#115).
+    voice. Left unset, a project keeps the voice it recorded before, and a new
+    one records the environment's, if any (reeleehq/braidio#115, #172).
 
     ``delivery`` (a :class:`~braidio.delivery.Delivery` or its name) is what
     the narrator speaks with when the caller names one without a format: it

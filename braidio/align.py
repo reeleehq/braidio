@@ -9,7 +9,8 @@ it: ElevenLabs Scribe, Whisper, a forced aligner), while the words that appear i
 a caption stay the **authored** ones. Only the *times* are measured; a recogniser
 that heard "mate" for «Matte.» never reaches a subtitle.
 
-The one entry point is :func:`align_script`::
+The entry point for a whole script is :func:`align_script`; :func:`time_words` times
+one text word by word (one take of one beat)::
 
     alignment = align_script(script_or_text, words)
     alignment.timeline          # plugs into braidio.video.plan_spans
@@ -61,7 +62,7 @@ from braidio.captions import Cue, _wrap
 from braidio.script import Dialogue, Narration, Script
 from braidio.timeline import TimelineBreakdown, build_timeline
 
-__all__ = ["Alignment", "align_script", "tokens"]
+__all__ = ["Alignment", "TimedWord", "align_script", "time_words", "tokens"]
 
 #: Timeline beat granularities :func:`align_script` knows.
 UNITS = ("paragraph", "beat")
@@ -88,6 +89,15 @@ _MISSED_MAX_S = 2.0
 
 #: Word-list entry types that are not speech (Scribe's ``spacing`` / ``audio_event``).
 _NON_SPEECH = frozenset({"spacing", "audio_event"})
+
+#: A heard word may end this far (s) past the audio, and is cut there: recognisers round,
+#: and a file's stated length is not always its decoded one. Further is another clock.
+_CLOCK_SLACK_S = 0.1
+
+#: The least share of the authored words that must have been heard for the audio to be
+#: taken as theirs. Two texts share a "the"; accepting the wrong recording puts every
+#: later cut in the wrong place, refusing a bad transcript costs one more try.
+DFLT_MIN_MATCHED = 0.5
 
 #: Beat kind recorded on the timeline.
 _KIND = "narration"
@@ -164,20 +174,13 @@ def align_script(
 
     Raises:
         ValueError: ``unit`` unknown; no text or no usable words; ``words`` out
-            of order (an un-offset track) or running past ``duration_s``; or no
+            of order (an un-offset track) or running well past ``duration_s``; or no
             authored word matched a heard one (wrong audio, or ``normalize``
             drops everything).
     """
     if unit not in UNITS:
         raise ValueError(f"unit must be one of {UNITS}, got {unit!r}")
-    spoken = _speech(words)
-    if not spoken:
-        raise ValueError("align_script needs at least one word with a start and end")
-    if duration_s is not None and spoken[-1][2] > duration_s:
-        raise ValueError(
-            f"the last word ends at {spoken[-1][2]}s, past duration_s={duration_s}: "
-            "these words are not on this audio's clock"
-        )
+    spoken = _heard(words, duration_s=duration_s)
     units = _units(script_or_text, unit)
     chunks = [  # (unit index, caption text)
         (i, piece)
@@ -195,10 +198,7 @@ def align_script(
         end_s=duration_s,
     )
     if not matched:
-        raise ValueError(
-            "no authored word matched a heard one: are these the words of this "
-            "audio, and does `normalize` keep this script's alphabet?"
-        )
+        raise ValueError(_NOTHING_MATCHED)
     cues = _non_overlapping(
         [Cue(s, e, piece) for (_, piece), (s, e) in zip(chunks, spans)]
     )
@@ -210,6 +210,112 @@ def align_script(
         title=title,
     )
     return Alignment(timeline, tuple(cues), tuple(unmatched), matched, total)
+
+
+@dataclass(frozen=True)
+class TimedWord:
+    """One authored word and where it is spoken in its audio, in seconds.
+
+    ``measured`` is ``False`` when the recogniser heard nothing that matches the word:
+    its times are then spread between its neighbours', good enough to place a picture
+    and not to cut on.
+    """
+
+    text: str
+    start_s: float
+    end_s: float
+    measured: bool = True
+
+
+def time_words(
+    text: str,
+    words: Iterable[Mapping[str, Any]],
+    *,
+    duration_s: float,
+    normalize: Callable[[str], list[str]] = tokens,
+    min_matched: float = DFLT_MIN_MATCHED,
+) -> tuple[TimedWord, ...]:
+    """Time every word of the authored ``text`` on the audio ``words`` were heard in.
+
+    ``words`` and ``normalize`` are as in :func:`align_script`; ``duration_s`` is the
+    audio's length. The authored spelling is kept. ``[tags]`` and ``<break/>`` markup is
+    not spoken, so it has no word, and a mark standing alone ("—") stays with the word
+    before it. The words come in order, never overlap, and stay inside the audio. A word
+    is what stands between spaces, so a language written without them is not timed word by
+    word.
+
+    >>> heard = [{"text": "I", "start": 0.1, "end": 0.2},
+    ...          {"text": "ask", "start": 0.6, "end": 0.9}]
+    >>> for w in time_words("[softly] I did — ask!", heard, duration_s=1.0):
+    ...     print(w.text, w.start_s, w.end_s, w.measured)
+    I 0.1 0.2 True
+    did — 0.2 0.6 False
+    ask! 0.6 0.9 True
+
+    Raises:
+        ValueError: no words in ``text`` or none heard; heard words out of order or well
+            past ``duration_s``; or fewer than ``min_matched`` of the authored words were
+            heard (0 to 1; likely the wrong audio).
+    """
+    from mixing.transcript import align_words
+
+    authored: list[str] = []
+    for word in _clean(text).split():
+        if normalize(word) or not authored:
+            authored.append(word)
+        else:
+            authored[-1] += f" {word}"
+    if len(authored) > 1 and not normalize(authored[0]):
+        authored[:2] = [" ".join(authored[:2])]
+    if not any(normalize(word) for word in authored):
+        raise ValueError("the text has no word to time")
+    spoken = _heard(words, duration_s=duration_s)
+    aligned = align_words(
+        authored,
+        spoken,
+        bounds=(0.0, duration_s),
+        normalize=lambda word: " ".join(normalize(word)),
+        split=lambda word: normalize(word),
+    )
+    heard = len(aligned.anchors)
+    if not heard:
+        raise ValueError(_NOTHING_MATCHED)
+    if heard < min_matched * len(authored):
+        raise ValueError(
+            f"only {heard} of the {len(authored)} authored words matched a heard one: is "
+            "this the audio of this text? (min_matched= accepts fewer)"
+        )
+    timed: list[TimedWord] = []
+    at = 0.0  # the aligner rounds the times it spreads, so neighbours can cross by a hair
+    for k, (word, start, end) in enumerate(aligned.words):
+        start = min(max(start, at), duration_s)
+        at = min(max(end, start), duration_s)
+        timed.append(TimedWord(word, start, at, measured=k in aligned.anchors))
+    return tuple(timed)
+
+
+_NOTHING_MATCHED = (
+    "no authored word matched a heard one: are these the words of this "
+    "audio, does `normalize` keep this script's alphabet, and is the text written "
+    "with spaces between its words?"
+)
+
+
+def _heard(words, *, duration_s: float | None) -> list[tuple[str, float, float]]:
+    """The spoken entries of ``words`` inside the audio, refused when not on its clock."""
+    spoken = _speech(words)
+    if not spoken:
+        raise ValueError("aligning needs at least one word with a start and end")
+    if duration_s is None:
+        return spoken
+    text, start, end = max(spoken, key=lambda word: max(word[1:]))
+    end = max(start, end)
+    if end > duration_s + _CLOCK_SLACK_S:
+        raise ValueError(
+            f"{text!r} ends at {end}s, past duration_s={duration_s}: "
+            "these words are not on this audio's clock"
+        )
+    return [(w, min(s, duration_s), min(e, duration_s)) for w, s, e in spoken]
 
 
 def _speech(words) -> list[tuple[str, float, float]]:

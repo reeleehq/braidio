@@ -31,6 +31,8 @@ Deliberately NOT declared (each is a decision, not an omission):
 - ``source-media/v1.artifact_id`` — a real content id since braidio#153, but only
   on nodes ingested with ``register_sources=True``; most source nodes lack it, and
   declaring it is left until a provenance consumer needs the source edge.
+- ``take-timing/v1.artifact_id`` — a bare asset id, but no Transform takes the
+  schema as an input, so there is no edge to write.
 - ``production-structure/v1.sting_url`` / ``bed_url`` — ``file://`` locators.
 - The render bodies' ``artifact_id`` (narration, dialogue, segment-extraction,
   episode-render), ``still/v1.artifact_id`` and ``video-cut/v1``'s

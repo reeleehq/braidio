@@ -183,7 +183,7 @@ the full reasoning; these are the four a caller gets wrong.
 
 ## Body schemas are a federation contract
 
-`braidio/bodies/` registers 22 lacing body-schema URIs (7 domain, 11 render,
+`braidio/bodies/` registers 23 lacing body-schema URIs (7 domain, 12 render,
 4 video — see `braidio.bodies.SCHEMA_URIS`). These are **on the wire**: the nw pipeline
 persists them in project graphs, and both deployed MCP connectors read and
 write them live. Renaming a URI, or renaming, removing, retyping, or

@@ -55,6 +55,7 @@ from braidio.transforms._common import (
     TIER_DIALOGUE_BEAT,
     TIER_SCENE_BREAK,
     TIER_TAKE_OVERRIDE,
+    TIER_TAKE_TIMING,
     TIER_AUDIO_CLIP,
     TIER_VOICE_ASSIGNMENT,
     TIER_NARRATION_RENDER,
@@ -114,6 +115,7 @@ from braidio.transforms._takes import (
     restore_take,
     take_override_for,
 )
+from braidio.transforms._take_timing import take_timing, time_take
 from braidio.transforms._video_panels import (
     Pick,
     as_pick,
@@ -179,6 +181,8 @@ __all__ = [
     "replace_take",
     "restore_take",
     "take_override_for",
+    "take_timing",
+    "time_take",
     "UPLOAD_CACHE_KEY_PREFIX",
     "mint_seed",
     "panels_for_episode",
@@ -209,6 +213,7 @@ __all__ = [
     "TIER_DIALOGUE_BEAT",
     "TIER_SCENE_BREAK",
     "TIER_TAKE_OVERRIDE",
+    "TIER_TAKE_TIMING",
     "TIER_AUDIO_CLIP",
     "TIER_VOICE_ASSIGNMENT",
     "TIER_NARRATION_RENDER",

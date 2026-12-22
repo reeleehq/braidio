@@ -206,3 +206,9 @@ def test_a_long_track_with_a_refrain_matches_exactly():
     a = align_script("\n\n".join(paragraphs), _words(spec))
     assert a.matched == a.total == 240 and a.unmatched == ()
     assert len(a.timeline.beats) == 30
+
+
+def test_a_last_word_that_overruns_by_a_rounding_is_cut_at_the_end_of_the_audio():
+    words = _words([("the", 3.0, 3.5), ("end", 3.5, 4.05)])
+    a = align_script("The end.", words, duration_s=4.0)
+    assert a.cues[-1].end_s == a.timeline.duration == 4.0

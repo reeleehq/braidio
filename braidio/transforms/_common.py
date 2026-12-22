@@ -37,6 +37,7 @@ TIER_NARRATIVE_BEAT = "narrative-beats"
 TIER_DIALOGUE_BEAT = "dialogue-beats"
 TIER_SCENE_BREAK = "scene-breaks"
 TIER_TAKE_OVERRIDE = "take-overrides"
+TIER_TAKE_TIMING = "take-timings"
 TIER_AUDIO_CLIP = "audio-clips"
 TIER_VOICE_ASSIGNMENT = "voice-assignments"
 TIER_NARRATION_RENDER = "narration-renders"
@@ -105,7 +106,8 @@ SINGLETON_TIERS = frozenset(
 #: are never touched by ingest. Nor is :data:`TIER_TAKE_OVERRIDE`: a person's
 #: recording is authored by ``replace_take``, not by the script, so a script
 #: re-ingest must leave it alone (braidio#86). Its identity is still its
-#: ``beat_id`` (:func:`node_identity`), one override per beat.
+#: ``beat_id`` (:func:`node_identity`), one override per beat. Nor is
+#: :data:`TIER_TAKE_TIMING`, which is about a take's audio.
 AUTHORING_TIERS = (
     TIER_WEAVE_CONFIG,
     TIER_PRODUCTION_STRUCTURE,
@@ -174,7 +176,8 @@ def beat_ordinal(beat: Annotation) -> int:
 #: :data:`QUOTED_TIERS` alone: elsewhere (a dialogue cast) a ``model_id`` is a decision.
 #: Nothing they hold reaches the audio beyond what the ``cache_key`` already names, so
 #: they are no part of the planned value: a render written before they existed
-#: (braidio#281) still equals today's skeleton and is reused, not billed again.
+#: (braidio#281) still equals today's skeleton and is reused, rather than doubled by a
+#: second node that re-mixes the episode.
 QUOTE_KEYS = frozenset({"billable_chars", "tts", "model_id"})
 QUOTED_TIERS = frozenset({TIER_NARRATION_RENDER, TIER_DIALOGUE_RENDER})
 

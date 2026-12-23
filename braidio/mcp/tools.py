@@ -25,6 +25,7 @@ import braidio  # attr access (braidio.narrate, ...) so tests can monkeypatch
 from fastmcp.exceptions import ToolError
 
 from braidio import commentary_rules as rules
+from braidio.filenames import check_plain_name
 from braidio.mcp._helpers import (
     script_from_json,
     script_to_json,
@@ -538,8 +539,9 @@ def upload_asset(
         ctype, src = None, "inline"
     else:
         raise ToolError("provide either `uri` or `data_b64`")
-    try:  # before anything is stored: a page or an archive is never media
+    try:  # before anything is stored: a page, an archive or a playlist is never media
         _docs.refuse_page_or_archive(data, uri=uri)
+        _docs.refuse_playlist(data)
     except ValueError as exc:
         raise ToolError(str(exc)) from exc
 
@@ -651,10 +653,35 @@ def download_audio(url: str, name: str | None = None) -> dict:
 
 def _resolve_source(source: dict | None):
     """Build a segment source, resolving a ``source.asset_id`` (an uploaded
-    :class:`dol.ContentRef`) to its server-local ``asset_path`` for weave/render."""
-    if source and source.get("asset_id") and not source.get("asset_path"):
-        source = {**source, "asset_path": _workspace().asset_path(source["asset_id"])}
-    return source_from_json(source)
+    :class:`dol.ContentRef`) to its server-local ``asset_path`` for weave/render.
+
+    A ``source.asset_path`` the caller wrote is theirs to use only when
+    :meth:`Workspace.own_media_path` says so."""
+    if not source:
+        return None
+    ws = _workspace()
+    if source.get("asset_path"):
+        try:
+            path = _one_recording(ws.own_media_path(source["asset_path"]))
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+    elif source.get("asset_id"):
+        path = _resolve_asset(ws, source["asset_id"])
+    else:
+        raise ToolError(
+            "a source needs its media: asset_id (from upload_asset or download_audio), "
+            "or asset_path"
+        )
+    return source_from_json({**source, "asset_path": path})
+
+
+def _one_recording(path: str) -> str:
+    """``path``, refused when the file is a playlist (:func:`_docs.refuse_playlist`)."""
+    from braidio.mcp import _docs
+
+    with open(path, "rb") as f:
+        _docs.refuse_playlist(f.read(_docs.PROBED_BYTES))
+    return path
 
 
 def _resolve_asset(ws: Workspace, asset_id: str | None) -> str | None:
@@ -669,10 +696,24 @@ def _resolve_asset(ws: Workspace, asset_id: str | None) -> str | None:
         return None
     if asset_id == "":
         raise ToolError("asset id must not be empty")
-    return ws.asset_path(asset_id)
+    path = ws.asset_path(asset_id)
+    try:
+        return _one_recording(path)
+    except ValueError as exc:
+        raise ToolError(f"asset {asset_id!r}: {exc}") from exc
 
 
 # --- [COSTED] renders (spend ElevenLabs money) ------------------------------
+
+
+def _render_stem(scr, name: str | None) -> str:
+    """What a one-shot render is called: ``name``, else the script's ``id_slug``,
+    which must be a plain file name either way (its parts are named after it)."""
+    try:
+        check_plain_name(scr.id_slug, what="id_slug")
+    except ValueError as exc:
+        raise ToolError(str(exc)) from exc
+    return name or scr.id_slug
 
 
 def _work_dir(ws: Workspace, name: str) -> str:
@@ -683,16 +724,15 @@ def _work_dir(ws: Workspace, name: str) -> str:
 def _check_source(scr, source) -> None:
     """Fail early if a script needs segment media but no ``source`` was given.
 
-    A segment source references a **server-accessible** ``asset_path``; a remote
-    caller can only weave clips whose media already lives on the server (retrieval /
-    upload of media is a connector concern — reeleehq/braidio#10).
+    A segment source references media in the caller's library or workspace
+    (:func:`_resolve_source`; braidio#10).
     """
     from braidio import SegmentBeat
 
     if source is None and any(isinstance(b, SegmentBeat) for b in scr.beats):
         raise ToolError(
             "this script has segment beats but no `source`; provide a source (timed "
-            "lines + a server-accessible asset_path) or use a narration-only script"
+            "lines + the asset_id of uploaded media) or use a narration-only script"
         )
 
 
@@ -890,7 +930,7 @@ def render_production(
     src = _resolve_source(source)
     _check_source(scr, src)
     ws = _workspace()
-    stem = name or scr.id_slug
+    stem = _render_stem(scr, name)
     out = ws.render_path(stem)
     bed_path = _resolve_asset(ws, bed_asset_id)
     sting_path = _resolve_asset(ws, sting_asset_id)
@@ -938,7 +978,7 @@ def render_format(
     src = _resolve_source(source)
     _check_source(scr, src)
     ws = _workspace()
-    stem = name or scr.id_slug
+    stem = _render_stem(scr, name)
     bed_path = _resolve_asset(ws, bed_asset_id)
     sting_path = _resolve_asset(ws, sting_asset_id)
     application = braidio.describe_asset_application(

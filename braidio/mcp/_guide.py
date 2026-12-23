@@ -119,7 +119,7 @@ def capabilities() -> dict:
         },
         "script_shape": {
             "title": "string",
-            "id_slug": "short stable id, e.g. '01'",
+            "id_slug": "short stable id, a plain file name, e.g. '01'",
             "beats": [
                 {"type": "narration", "text": "spoken commentary you author"},
                 {
@@ -139,7 +139,7 @@ def capabilities() -> dict:
             "credits — call estimate_cost first.",
             "Segment beats need a `source` (timed lines + audio): upload the media "
             "with upload_asset and pass its itemId as `source.asset_id`, or point "
-            "`source.asset_path` at a server-local file. A narration-only script "
+            "`source.asset_path` at a file in your own workspace. A narration-only script "
             "needs no source.",
             "A scene_break beat marks a section boundary (put one between a "
             "debate's phases or a panel's rounds). Upload a bed/sting instrumental "

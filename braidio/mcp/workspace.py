@@ -24,14 +24,39 @@ from pathlib import Path
 import nw
 from nw.paths import check_path_segment
 
+from braidio.filenames import check_plain_name
+
 #: Env var overriding the braidio data root (where per-user projects/renders live).
 DATA_HOME_ENV_VAR = "BRAIDIO_DATA_HOME"
+
+#: Env var listing the folders (``os.pathsep``-separated) whose media every caller of
+#: this server may name by path, beside their own workspace. Unset: none.
+MEDIA_DIRS_ENV_VAR = "BRAIDIO_MEDIA_DIRS"
 
 
 def data_root() -> Path:
     """The braidio data root: ``$BRAIDIO_DATA_HOME`` or ``~/.local/share/braidio``."""
     override = os.environ.get(DATA_HOME_ENV_VAR)
     return Path(override) if override else Path.home() / ".local" / "share" / "braidio"
+
+
+def shared_media_dirs() -> list[Path]:
+    """The folders the operator listed in ``$BRAIDIO_MEDIA_DIRS`` (default: none).
+
+    Absolute ones (``~`` is expanded), apart from the data root; any other entry is
+    ignored."""
+    listed = os.environ.get(MEDIA_DIRS_ENV_VAR, "").split(os.pathsep)
+    dirs = [Path(os.path.expanduser(d.strip())) for d in listed]
+    home = data_root().resolve()
+
+    def apart(d: Path) -> bool:
+        try:
+            real = d.resolve()
+        except (OSError, RuntimeError):  # a link that leads back to itself
+            return False
+        return not (home.is_relative_to(real) or real.is_relative_to(home))
+
+    return [d for d in dirs if d.is_absolute() and apart(d)]
 
 
 @dataclass(frozen=True)
@@ -144,6 +169,7 @@ class Workspace:
         scan can only see names that exist when IT runs).
         """
         stem = check_path_segment(name.strip(), what="render name")
+        check_plain_name(stem, what="render name")  # its length, before any spend
         from braidio.downloads import _media_exists, _stem_for_assigned_title
 
         holder = _stem_for_assigned_title(self.renders_dir, stem.casefold())
@@ -206,3 +232,29 @@ class Workspace:
         if key not in self.content_store():
             raise FileNotFoundError(f"no asset {asset_id!r} for {self.email}")
         return str(self.assets_dir / key)
+
+    def own_media_path(self, path: str) -> str:
+        """``path`` resolved, when it is a file this caller may name by path: one in
+        their own assets or renders, in the ``data`` folder of one of their projects,
+        or in a folder the operator listed (:func:`shared_media_dirs`). Anything else
+        is refused, with one message."""
+        refusal = ValueError(
+            "invalid asset_path: it must be a media file in your own workspace, or in "
+            f"a folder this server lists in ${MEDIA_DIRS_ENV_VAR}; upload the file with "
+            "upload_asset and pass its itemId as asset_id"
+        )
+        if not isinstance(path, str) or not Path(path).is_absolute():
+            raise refusal
+        dirs = [self.assets_dir, self.renders_dir, *shared_media_dirs()]
+        try:
+            real = Path(path).resolve()
+            projects = self.projects_dir.resolve()
+            allowed = any(real.is_relative_to(d.resolve()) for d in dirs) or (
+                real.is_relative_to(projects)
+                and real.relative_to(projects).parts[1:2] == ("data",)
+            )
+            if allowed and real.is_file():
+                return str(real)
+        except (OSError, ValueError, RuntimeError):  # NUL, a symlink loop, ...
+            pass
+        raise refusal

@@ -103,9 +103,19 @@ def _require_ffmpeg() -> None:
 
 def duration_s(path: str | Path) -> float:
     """The media duration in seconds, read with ``ffprobe``."""
+    from braidio.media_input import media_input
+
     _require_ffmpeg()
     r = subprocess.run(
-        ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", str(path)],
+        [
+            "ffprobe",
+            "-v",
+            "quiet",
+            "-print_format",
+            "json",
+            "-show_format",
+            *media_input(path),
+        ],
         capture_output=True,
         text=True,
         check=True,
@@ -137,6 +147,8 @@ def extract_padded(
     - the fades are **adaptive** — capped to a fraction of the clip so they never
       swallow it (a 1.5 s clip gets ~0.3 s fades, not 0.5 s + 0.8 s).
     """
+    from braidio.media_input import media_input
+
     _require_ffmpeg()
     start = max(0.0, start_s - pre_roll_s)
     end = end_s + post_roll_s
@@ -156,8 +168,7 @@ def extract_padded(
             "-y",
             "-ss",
             f"{start:.3f}",
-            "-i",
-            str(asset_path),
+            *media_input(asset_path),
             # audio only: a podcast file often carries its cover as an attached
             # picture, which ffmpeg would map into the output; after a seek no
             # picture packet arrives, the output ends after a quarter of a second,
@@ -438,6 +449,8 @@ def weave_timeline(
     lossless (FLAC); a bed that peaks above full scale at that level is clipped
     there, where the mix's limiter would have held it.
     """
+    from braidio.media_input import media_input
+
     _require_ffmpeg()
     if not items:
         raise ValueError("weave_timeline needs at least one item")
@@ -462,7 +475,7 @@ def weave_timeline(
     # Build one amix graph: (duck →) delay each input to its start, then sum.
     inputs: list[str] = []
     for it in items:
-        inputs += ["-i", it.path]
+        inputs += media_input(it.path)
     filters: list[str] = []
     labels: list[str] = []
     for i, (start, it) in enumerate(zip(starts, items)):

@@ -27,6 +27,7 @@ from mixing import concatenate_audio
 from braidio.conversation import DEFAULT_CAST, ConversationCast
 from braidio.defaults import default_delivery
 from braidio.delivery import Delivery
+from braidio.filenames import check_plain_name, file_label
 from braidio.pacing import NarrationTurn, plan_turns
 from voxy.pauses import has_pause_markup, plan_sections
 from braidio.rights import (
@@ -377,6 +378,8 @@ def render_production(
     for a backend with its own cache or its own one-pass dialogue
     (braidio#199).
     """
+    # every file below is named after the slug: refused before anything is paid for
+    check_plain_name(script.id_slug, what="id_slug")
     if sound_design is not None:
         sound_design.require()  # before any voice is paid for
     # the voice: an explicit `speak`, else the config's registered one, else
@@ -466,7 +469,7 @@ def render_production(
             )
             beat_stem = (
                 Path(tts_dir)
-                / f"{script.id_slug}-{profile.value}-{delivery.name}-beat{i:02d}"
+                / f"{script.id_slug}-{profile.value}-{file_label(delivery.name)}-beat{i:02d}"
             )
             # Intra-beat pacing — empty plan (the default `segmentation_unit=
             # "beat"`) keeps the historical one-call-per-beat path untouched.

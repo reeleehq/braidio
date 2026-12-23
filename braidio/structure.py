@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from braidio.leveling import DEFAULT_TRUE_PEAK_DB, level_part
+from braidio.media_input import media_input
 from braidio.script import SCENE_MARKERS, SceneBreak, SegmentBeat
 
 # A sting is levelled to the production target, then sat this far under the
@@ -160,7 +161,7 @@ def prepare_sting(
 
     def _ffmpeg(src: Path, af: str, dst: Path, *extra: str) -> Path:
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(src), "-af", af, *extra, str(dst)],
+            ["ffmpeg", "-y", *media_input(src), "-af", af, *extra, str(dst)],
             check=True,
             capture_output=True,
         )

@@ -510,6 +510,26 @@ def resolve_voice_id(voice_id: str | None = None) -> str:
     return voice_id or os.environ.get(VOICE_ENV_VAR) or DEFAULT_VOICE_ID
 
 
+_VOICE_ID = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def check_voice_id(voice_id: str) -> str:
+    """``voice_id``, refused unless it has the form of an ElevenLabs id.
+
+    >>> check_voice_id("JBFqnCBsd6RMkjVDRZzb")
+    'JBFqnCBsd6RMkjVDRZzb'
+    >>> check_voice_id("George (warm)")
+    Traceback (most recent call last):
+        ...
+    ValueError: invalid voice_id: 'George (warm)' is not an ElevenLabs voice id
+    """
+    if not isinstance(voice_id, str) or not _VOICE_ID.fullmatch(voice_id):
+        raise ValueError(
+            f"invalid voice_id: {voice_id!r} is not an ElevenLabs voice id"
+        )
+    return voice_id
+
+
 def narrate(
     text: str,
     out_path: str | Path,
@@ -544,7 +564,7 @@ def narrate(
     """
     audio, was_cached = text_to_speech(
         text,
-        resolve_voice_id(voice_id),
+        check_voice_id(resolve_voice_id(voice_id)),
         api_key=api_key,
         model_id=model_id,
         output_format=output_format,

@@ -34,6 +34,8 @@ from pathlib import Path
 from collections.abc import Mapping
 from typing import Protocol, runtime_checkable
 
+from braidio.media_input import media_input
+
 _WS_RE = re.compile(r"\s+")
 _PUNCT_RE = re.compile(r"[^\w\s]")
 
@@ -284,8 +286,7 @@ def cut_quote(
             "-y",
             "-ss",
             f"{start:.3f}",
-            "-i",
-            str(audio_path),
+            *media_input(audio_path),
             "-t",
             f"{dur:.3f}",
             "-af",

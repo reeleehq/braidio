@@ -43,6 +43,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
+from braidio.media_input import media_input
+
 #: Sidecar suffix recording what a prepared canvas was made from.
 _STAMP_SUFFIX = ".src"
 
@@ -688,7 +690,7 @@ def _probe_duration(path) -> float:
 
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "csv=p=0", str(path)],
+         "-of", "csv=p=0", *media_input(path)],
         capture_output=True, text=True, check=True,
     ).stdout  # fmt: skip
     return float(out.strip())
@@ -790,7 +792,7 @@ def segment_argv(
     # a second of slack: the tail is held by tpad and cut by trim anyway
     return [
         ffmpeg, "-v", "error", "-y",
-        "-ss", f"{in_s:.3f}", "-t", f"{frames / fps + 1.0:.3f}", "-i", str(source),
+        "-ss", f"{in_s:.3f}", "-t", f"{frames / fps + 1.0:.3f}", *media_input(source),
         "-vf", chain, "-an", "-r", str(fps),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", str(out_path),
     ]  # fmt: skip
@@ -814,7 +816,7 @@ def concat_argv(
     """
     return [
         ffmpeg, "-v", "error", "-y",
-        "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(audio_path),
+        "-f", "concat", "-safe", "0", "-i", str(listing), *media_input(audio_path),
         "-map", "0:v", "-map", "1:a",
         "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
         "-pix_fmt", "yuv420p",

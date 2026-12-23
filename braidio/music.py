@@ -27,6 +27,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from braidio.media_input import media_input
+
 # Bed gain (dB under the mixed voice) by a Format's music_bed intensity.
 # None means "no bed" for that intensity.
 BED_GAIN_BY_INTENSITY: dict[str, float | None] = {
@@ -181,8 +183,7 @@ def _render_bed_span(
             "ffmpeg",
             "-y",
             *pre_input,
-            "-i",
-            str(bed.asset_path),
+            *media_input(bed.asset_path),
             "-t",
             f"{length:.3f}",
             "-af",

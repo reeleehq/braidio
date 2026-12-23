@@ -310,6 +310,7 @@ behind a named function.
 | `BRAIDIO_TTS_VOICE` (`tts.VOICE_ENV_VAR`) | default ElevenLabs voice id for narration |
 | `BRAIDIO_DIALOGUE_CACHE_DIR` (`tts.DIALOGUE_CACHE_ENV_KEY`) | on-disk cache dir for Text-to-Dialogue takes |
 | `BRAIDIO_DATA_HOME` (`mcp.workspace.DATA_HOME_ENV_VAR`) | data root for per-user projects/renders/assets (default `~/.local/share/braidio`) |
+| `BRAIDIO_MEDIA_DIRS` (`mcp.workspace.MEDIA_DIRS_ENV_VAR`) | folders (`os.pathsep`-separated) whose media any caller may name in `source.asset_path`, beside their own workspace. Unset → none |
 | `BRAIDIO_AUDIO_MAX_BYTES`, `BRAIDIO_AUDIO_MAX_DURATION_S` | bounds on `download_audio` server-side fetches |
 | `ELEVENLABS_API_KEY` / `ELEVEN_API_KEY` | resolved by `mixing` / the elevenlabs client when no `api_key=` is threaded |
 
@@ -517,6 +518,8 @@ assertion deliberately and say why in the commit.
 - Never add a costed tool to `FREE_TOOLS`, and never let a paid path skip the
   metering middleware.
 - Never wrap a `mixing`/ffmpeg call in a broad `except` — see above.
+- Never hand ffmpeg or ffprobe a caller's file with a bare `-i`: use
+  `braidio.media_input.media_input(path)`, once per input.
 - Never move an optional-dep import (`lacing`, `nw`, `fastmcp`) to module top
   level in the functional core, and never let `braidio.genre` import
   `braidio.mcp` eagerly.
@@ -524,7 +527,9 @@ assertion deliberately and say why in the commit.
   and assets belong under the data root (`BRAIDIO_DATA_HOME`), because a
   deploy's `rsync --delete` would erase anything inside the app dir.
 - Never bypass `Workspace`'s path validation: tools take a `project_id`, never a
-  path, so one caller can't reach another's data.
+  path, so one caller can't reach another's data. The one path a tool takes,
+  `source.asset_path`, goes through `Workspace.own_media_path`; a name that ends up
+  in a file name goes through `braidio.filenames`.
 - Never ship music/media in the package — a `MusicBed` asset is always supplied
   by the caller.
 - Never change `narrate` / `render_dialogue` / `ConversationCast` signatures

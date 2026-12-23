@@ -21,6 +21,7 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from braidio.filenames import file_label
 from braidio.tts import text_to_dialogue, voice_for
 
 # Curated conversational voices (casual, not narrator).
@@ -187,7 +188,7 @@ def render_turns_sequential(
     for i, (role, text) in enumerate(turns):
         raw = synthesize(
             text,
-            work / f"turn{i:02d}-{role}.mp3",
+            work / f"turn{i:02d}-{file_label(role)}.mp3",
             api_key=api_key,
             voice_id=cast.roles[role],
             model_id=cast.model_id,

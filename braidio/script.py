@@ -154,7 +154,7 @@ class Script:
     """An ordered production script."""
 
     title: str
-    id_slug: str  # stable id for this production (e.g. "01"); no media semantics
+    id_slug: str  # stable id (e.g. "01"), a plain file name: it names the files
     beats: list[Beat] = field(default_factory=list)
 
 

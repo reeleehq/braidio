@@ -34,6 +34,7 @@ from typing import NamedTuple
 
 import io
 import ipaddress
+import re
 import urllib.parse
 from html.parser import HTMLParser
 
@@ -250,6 +251,31 @@ def refuse_page_or_archive(
             assert_content_kind(head, expect_kind=kind, url=uri)
         except ContentKindMismatch as err:
             raise ValueError(str(err)) from err
+
+
+#: How much of a file is looked at: twice what ffmpeg reads to name its format.
+PROBED_BYTES = 2 << 20
+
+#: What marks a playlist or manifest (HLS, ffmpeg's concat script, DASH), in any case
+#: and wherever it stands: text that names media files.
+_PLAYLIST_MARK = re.compile(
+    rb"#EXTM3U|ffconcat version|dash:profile|profile:dash", re.IGNORECASE
+)
+
+
+def refuse_playlist(data: bytes) -> None:
+    """``ValueError`` when ``data`` is a playlist: it names media, it holds none.
+
+    >>> refuse_playlist(b"ID3 ...")
+    >>> refuse_playlist(b"#EXTM3U\\na.mp3")
+    Traceback (most recent call last):
+        ...
+    ValueError: this is a playlist, not media: upload the audio or video file itself
+    """
+    if _PLAYLIST_MARK.search(data, 0, PROBED_BYTES):
+        raise ValueError(
+            "this is a playlist, not media: upload the audio or video file itself"
+        )
 
 
 def refuse_archive_document(data: bytes) -> None:

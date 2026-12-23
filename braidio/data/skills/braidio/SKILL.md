@@ -328,7 +328,7 @@ MCP, in order:
    them.
 2. Pass the source alongside the script:
    `{"asset_id": "<itemId>", "lines": [{"index": 0, "start_s": 0.0, "end_s": 4.2, "text": "…"}]}`
-   (a server-local path goes in `asset_path` instead).
+   (a file already in your own workspace, or in a folder the server lists in `BRAIDIO_MEDIA_DIRS`, goes in `asset_path` instead).
 3. Each `SegmentBeat.reference` is matched against those lines by token-F1, so a
    paraphrase or a partial quote still resolves. `find_segment(lines, quote)` is
    free — use it to check a reference resolves before paying for a render.

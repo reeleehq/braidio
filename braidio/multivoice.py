@@ -25,6 +25,7 @@ from pathlib import Path
 from mixing import concatenate_audio
 
 from braidio.conversation import concat_with_gaps
+from braidio.filenames import file_label
 from braidio.leveling import DEFAULT_TARGET_LUFS, level_part
 from braidio.tts import voice_for
 
@@ -174,7 +175,7 @@ def render_multivoice(
         speed = round(speed_base + rng.uniform(-speed_jitter, speed_jitter), 3)
         raw = synthesize(
             turn,
-            work / f"turn{i:03d}-{v.name}.mp3",
+            work / f"turn{i:03d}-{file_label(v.name)}.mp3",
             api_key=api_key,
             voice_id=v.id,
             model_id=model_id,

@@ -72,6 +72,7 @@ def script_from_json(payload: Mapping[str, Any]):
     ``TypeError`` rather than being silently dropped.
     """
     from braidio import Script, Narration, SegmentBeat, Dialogue, SceneBreak
+    from braidio.tts import check_voice_id
 
     builders = {
         "narration": Narration,
@@ -89,6 +90,8 @@ def script_from_json(payload: Mapping[str, Any]):
             )
         if kind == "dialogue":
             spec["turns"] = tuple((r, t) for r, t in spec.get("turns", ()))
+        if kind == "narration" and spec.get("voice"):
+            check_voice_id(spec["voice"])  # now, not after earlier beats are paid for
         beats.append(builders[kind](**spec))
     return Script(title=payload["title"], id_slug=payload["id_slug"], beats=beats)
 

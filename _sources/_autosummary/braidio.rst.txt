@@ -131,6 +131,7 @@
    delivery
    dialogue_lines
    downloads
+   filenames
    formats
    genre
    genre_ops
@@ -140,6 +141,7 @@
    leveling
    markdown_script
    mcp
+   media_input
    multivoice
    music
    pacing

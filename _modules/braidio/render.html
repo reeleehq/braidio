@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=a617eda6"></script>
+    <script src="../../_static/documentation_options.js?v=45338af4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.169" />
+  <meta name="docsearch:version" content="0.0.170" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -744,6 +744,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.conversation</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_CAST</span><span class="p">,</span> <span class="n">ConversationCast</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.defaults</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_delivery</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.delivery</span><span class="w"> </span><span class="kn">import</span> <span class="n">Delivery</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidio.filenames</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_plain_name</span><span class="p">,</span> <span class="n">file_label</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.pacing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NarrationTurn</span><span class="p">,</span> <span class="n">plan_turns</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">voxy.pauses</span><span class="w"> </span><span class="kn">import</span> <span class="n">has_pause_markup</span><span class="p">,</span> <span class="n">plan_sections</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidio.rights</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -1102,6 +1103,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    for a backend with its own cache or its own one-pass dialogue</span>
 <span class="sd">    (braidio#199).</span>
 <span class="sd">    """</span>
+    <span class="c1"># every file below is named after the slug: refused before anything is paid for</span>
+    <span class="n">check_plain_name</span><span class="p">(</span><span class="n">script</span><span class="o">.</span><span class="n">id_slug</span><span class="p">,</span> <span class="n">what</span><span class="o">=</span><span class="s2">"id_slug"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">sound_design</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">sound_design</span><span class="o">.</span><span class="n">require</span><span class="p">()</span>  <span class="c1"># before any voice is paid for</span>
     <span class="c1"># the voice: an explicit `speak`, else the config's registered one, else</span>
@@ -1191,7 +1194,7 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
             <span class="n">beat_stem</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="n">Path</span><span class="p">(</span><span class="n">tts_dir</span><span class="p">)</span>
-                <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">script</span><span class="o">.</span><span class="n">id_slug</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">delivery</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">-beat</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span>
+                <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">script</span><span class="o">.</span><span class="n">id_slug</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">file_label</span><span class="p">(</span><span class="n">delivery</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">-beat</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
             <span class="c1"># Intra-beat pacing — empty plan (the default `segmentation_unit=</span>
             <span class="c1"># "beat"`) keeps the historical one-call-per-beat path untouched.</span>

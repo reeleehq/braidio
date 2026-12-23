@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=a617eda6"></script>
+    <script src="../../_static/documentation_options.js?v=45338af4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.169" />
+  <meta name="docsearch:version" content="0.0.170" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1299,6 +1299,29 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="n">_VOICE_ID</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-Za-z0-9_-]+"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="check_voice_id">
+<a class="viewcode-back" href="../../_autosummary/braidio.tts.html#braidio.check_voice_id">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_voice_id</span><span class="p">(</span><span class="n">voice_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``voice_id``, refused unless it has the form of an ElevenLabs id.</span>
+
+<span class="sd">    &gt;&gt;&gt; check_voice_id("JBFqnCBsd6RMkjVDRZzb")</span>
+<span class="sd">    'JBFqnCBsd6RMkjVDRZzb'</span>
+<span class="sd">    &gt;&gt;&gt; check_voice_id("George (warm)")</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">        ...</span>
+<span class="sd">    ValueError: invalid voice_id: 'George (warm)' is not an ElevenLabs voice id</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">voice_id</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_VOICE_ID</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">voice_id</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"invalid voice_id: </span><span class="si">{</span><span class="n">voice_id</span><span class="si">!r}</span><span class="s2"> is not an ElevenLabs voice id"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">voice_id</span></div>
+
+
+
 <div class="viewcode-block" id="narrate">
 <a class="viewcode-back" href="../../_autosummary/braidio.tts.html#braidio.narrate">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">narrate</span><span class="p">(</span>
@@ -1335,7 +1358,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="n">audio</span><span class="p">,</span> <span class="n">was_cached</span> <span class="o">=</span> <span class="n">text_to_speech</span><span class="p">(</span>
         <span class="n">text</span><span class="p">,</span>
-        <span class="n">resolve_voice_id</span><span class="p">(</span><span class="n">voice_id</span><span class="p">),</span>
+        <span class="n">check_voice_id</span><span class="p">(</span><span class="n">resolve_voice_id</span><span class="p">(</span><span class="n">voice_id</span><span class="p">)),</span>
         <span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">,</span>
         <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span>
         <span class="n">output_format</span><span class="o">=</span><span class="n">output_format</span><span class="p">,</span>

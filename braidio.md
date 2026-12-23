@@ -1,4 +1,4 @@
-> built 2026-12-22 22:44 UTC from 4f26659 (main) · braidio 0.0.169. Details: build_info.json
+> built 2026-12-23 00:45 UTC from a973aa3 (main) · braidio 0.0.170. Details: build_info.json
 
 # index.html.md
 
@@ -2045,11 +2045,13 @@ there, where the mix’s limiter would have held it.
 | [`defaults`](_autosummary/braidio.defaults.html.md#module-braidio.defaults)                 | User-overridable, persisted defaults for how braidio renders a voice.                                      |
 | [`delivery`](_autosummary/braidio.delivery.html.md#module-braidio.delivery)                 | Narration *delivery* presets — model + voice settings (issue #10, expressiveness).                         |
 | [`dialogue_lines`](_autosummary/braidio.dialogue_lines.html.md#module-braidio.dialogue_lines)     | Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.                               |
+| [`filenames`](_autosummary/braidio.filenames.html.md#module-braidio.filenames)               | Names that become file names: the one rule for what a plain name is.                                       |
 | [`formats`](_autosummary/braidio.formats.html.md#module-braidio.formats)                   | Ready-made **format templates** — high-quality presets under standard names.                               |
 | [`jsonio`](_autosummary/braidio.jsonio.html.md#module-braidio.jsonio)                     | JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).                         |
 | [`kinds`](_autosummary/braidio.kinds.html.md#module-braidio.kinds)                       | Production kinds braidio defines.                                                                          |
 | [`leveling`](_autosummary/braidio.leveling.html.md#module-braidio.leveling)                 | Level one spoken part to a loudness target with a single measured gain.                                    |
 | [`markdown_script`](_autosummary/braidio.markdown_script.html.md#module-braidio.markdown_script)   | Markdown → narration beats, for reading a written document aloud.                                          |
+| [`media_input`](_autosummary/braidio.media_input.html.md#module-braidio.media_input)           | How braidio hands a media file to ffmpeg or ffprobe: as sound or video, nothing else.                      |
 | [`multivoice`](_autosummary/braidio.multivoice.html.md#module-braidio.multivoice)             | Multi-voice narration: cycle a pool of voices across segments (issue #10).                                 |
 | [`music`](_autosummary/braidio.music.html.md#module-braidio.music)                       | Music bed — an instrumental underscore laid under the whole production, ducked.                            |
 | [`pacing`](_autosummary/braidio.pacing.html.md#module-braidio.pacing)                     | Intra-beat narration pacing — how one narration beat becomes spoken *turns*.                               |
@@ -3395,6 +3397,72 @@ for this line’s characters only, and cached like any dialogue call.
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes), [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`DialogueSegment`](_autosummary/braidio.tts.html.md#braidio.tts.DialogueSegment)], [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
 
+# _autosummary/braidio.filenames.html.md
+
+# braidio.filenames
+
+Names that become file names: the one rule for what a plain name is.
+
+A script’s `id_slug`, a speaker’s role and a voice’s name all end up in the names
+of the files a render writes. [`check_plain_name()`](_autosummary/braidio.filenames.html.md#braidio.filenames.check_plain_name) refuses a name that is not a
+single file name (for a name its author chose and can change); [`file_label()`](_autosummary/braidio.filenames.html.md#braidio.filenames.file_label)
+turns any text into one (for a label that only decorates a numbered file).
+
+The rule is `nw.paths.check_path_segment`’s, which the project ids and render names
+follow, plus a length and no control characters. It is stated again here because
+braidio’s functional core runs without `nw`; `tests/test_plain_names.py` compares
+the two.
+
+### Module Attributes
+
+| [`MAX_NAME_BYTES`](_autosummary/braidio.filenames.html.md#braidio.filenames.MAX_NAME_BYTES)   | a file name holds 255, and a render adds the profile, the delivery and the part's number to it.   |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+
+### Functions
+
+| [`check_plain_name`](_autosummary/braidio.filenames.html.md#braidio.filenames.check_plain_name)(value, \*[, what])   | `value`, refused unless it is a plain file name: some text, not `.` or `..`, with no `/`, `\`, `:` or control character, of at most [`MAX_NAME_BYTES`](_autosummary/braidio.filenames.html.md#braidio.filenames.MAX_NAME_BYTES).   |
+|----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`file_label`](_autosummary/braidio.filenames.html.md#braidio.filenames.file_label)(value)                     | `value` as a piece of a file name: every other run of characters is a `-`.                                                                                                                             |
+
+### braidio.filenames.MAX_NAME_BYTES *= 150*
+
+a file name holds 255, and a render adds
+the profile, the delivery and the part’s number to it.
+
+* **Type:**
+  The longest plain name, in UTF-8 bytes
+
+### braidio.filenames.check_plain_name(value, `*`, what='name')
+
+`value`, refused unless it is a plain file name: some text, not `.` or
+`..`, with no `/`, `\`, `:` or control character, of at most
+[`MAX_NAME_BYTES`](_autosummary/braidio.filenames.html.md#braidio.filenames.MAX_NAME_BYTES). Returned unchanged.
+
+```pycon
+>>> check_plain_name("ep-01", what="id_slug")
+'ep-01'
+>>> check_plain_name("season 1/ep 1", what="id_slug")
+Traceback (most recent call last):
+    ...
+ValueError: invalid id_slug: 'season 1/ep 1' is not a plain file name (no '/', '\\' or ':')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### braidio.filenames.file_label(value)
+
+`value` as a piece of a file name: every other run of characters is a `-`.
+
+```pycon
+>>> file_label("Ana"), file_label("Host / Guest"), file_label("?")
+('Ana', 'Host-Guest', 'x')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+
 # _autosummary/braidio.formats.html.md
 
 # braidio.formats
@@ -3794,6 +3862,48 @@ tagging changed nothing but tags.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`TagMismatch`](_autosummary/braidio.markdown_script.html.md#braidio.markdown_script.TagMismatch)]
+
+
+# _autosummary/braidio.media_input.html.md
+
+# braidio.media_input
+
+How braidio hands a media file to ffmpeg or ffprobe: as sound or video, nothing else.
+
+ffmpeg finds a file’s format from its content, and some formats (HLS, ffmpeg’s concat
+script, DASH) are lists of other files. A source, a bed or a sting is one recording, so
+[`media_input()`](_autosummary/braidio.media_input.html.md#braidio.media_input.media_input) names the formats a recording comes in and ffmpeg refuses the rest.
+
+### Module Attributes
+
+| [`MEDIA_FORMATS`](_autosummary/braidio.media_input.html.md#braidio.media_input.MEDIA_FORMATS)   | containers of sound or video.   |
+|------------------------------------------------------------------|---------------------------------|
+
+### Functions
+
+| [`media_input`](_autosummary/braidio.media_input.html.md#braidio.media_input.media_input)(path)   | The ffmpeg (or ffprobe) arguments that open `path` as one recording.   |
+|----------------------------------------------------------------------|------------------------------------------------------------------------|
+
+### braidio.media_input.MEDIA_FORMATS *= 'aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,dv,eac3,flac,flv,gif,ivf,loas,matroska,mlp,mov,mp3,mpc,mpc8,mpeg,mpegts,mxf,nut,ogg,rm,tak,truehd,tta,voc,w64,wav,webm,wv,yuv4mpegpipe'*
+
+containers of sound or video.
+`yb.download.bounded.MEDIA_FORMATS` is this list without the two that hold no
+sound (`ivf`, `yuv4mpegpipe`): change both.
+
+* **Type:**
+  ffmpeg’s names of the formats a recording comes in
+
+### braidio.media_input.media_input(path)
+
+The ffmpeg (or ffprobe) arguments that open `path` as one recording.
+
+```pycon
+>>> media_input("talk.mp3")[-2:]
+['-i', 'talk.mp3']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 
 # _autosummary/braidio.multivoice.html.md
@@ -5897,8 +6007,9 @@ what the renderers call.
 
 ### Functions
 
-| [`narrate`](_autosummary/braidio.tts.html.md#braidio.tts.narrate)(text, out_path, \*[, api_key, ...])        | Synthesize `text` to `out_path` (mp3).                                                                                                    |
+| [`check_voice_id`](_autosummary/braidio.tts.html.md#braidio.tts.check_voice_id)(voice_id)                           | `voice_id`, refused unless it has the form of an ElevenLabs id.                                                                           |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| [`narrate`](_autosummary/braidio.tts.html.md#braidio.tts.narrate)(text, out_path, \*[, api_key, ...])        | Synthesize `text` to `out_path` (mp3).                                                                                                    |
 | [`narrator_from_speak`](_autosummary/braidio.tts.html.md#braidio.tts.narrator_from_speak)(speak, \*[, strip_tags])       | A [`narrate()`](_autosummary/braidio.tts.html.md#braidio.tts.narrate)-shaped synthesizer that speaks through `speak`.                              |
 | [`register_tts`](_autosummary/braidio.tts.html.md#braidio.tts.register_tts)(name[, speak, voice, ...])            | Register `speak` as the voice backend `name` (replacing any before).                                                                      |
 | [`register_voxy_voice`](_autosummary/braidio.tts.html.md#braidio.tts.register_voxy_voice)(name, \*[, usd_per_1k_chars])  | Register a [`VoxyVoice`](_autosummary/braidio.tts.html.md#braidio.tts.VoxyVoice) as the voice backend `name`.                                        |
@@ -6097,6 +6208,22 @@ Render the dialogue `turns` with the `cast` to `out_path`.
 run on every new take before it is cached; `"rate"` (default) is
 `voxy.speaking_rate_check` (a hosted engine once returned 29 s of breath
 for a sentence), `None` disables, a callable `(speech, text) -> problem | None`
+
+### braidio.tts.check_voice_id(voice_id)
+
+`voice_id`, refused unless it has the form of an ElevenLabs id.
+
+```pycon
+>>> check_voice_id("JBFqnCBsd6RMkjVDRZzb")
+'JBFqnCBsd6RMkjVDRZzb'
+>>> check_voice_id("George (warm)")
+Traceback (most recent call last):
+    ...
+ValueError: invalid voice_id: 'George (warm)' is not an ElevenLabs voice id
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### braidio.tts.narrate(text, out_path, `*`, api_key=None, voice_id=None, model_id='eleven_v3', voice_settings=None, output_format='mp3_44100_128', refresh=False, return_cache_status=False, language_code=None)
 
@@ -7302,7 +7429,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 22:44 UTC** from commit 4f26659 on branch main, for **braidio 0.0.169** (from pyproject.toml).
+This documentation was built on **2026-12-23 00:45 UTC** from commit a973aa3 on branch main, for **braidio 0.0.170** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7311,9 +7438,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4f266595740ed9c473c5ff73d4e0f7386a66cf32 |
+| Commit              | a973aa326b15da7ce04a318709de8d072073949d |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.169                                  |
+| Tags at this commit | 0.0.170                                  |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/braidio      |
 
@@ -7322,9 +7449,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/braidio                                                              |
-| Run          | 51187905942                                                                   |
+| Run          | 51210274792                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 971d5f3bb01b595321ac7bf67f435ab7c401c7d7 (in the history of the built commit) |
+| Event commit | 119851b575728b585e82dd83e98431fd97a6d758 (in the history of the built commit) |
 
 ## Tools
 
@@ -7349,13 +7476,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.169, the same as the documented version.
+Latest release: 0.0.170, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout 4f266595740ed9c473c5ff73d4e0f7386a66cf32
+git checkout a973aa326b15da7ce04a318709de8d072073949d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

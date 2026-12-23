@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a617eda6"></script>
+    <script src="../_static/documentation_options.js?v=45338af4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.169" />
+  <meta name="docsearch:version" content="0.0.170" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -329,11 +329,13 @@
 <li class="toctree-l2"><a class="reference internal" href="braidio.defaults.html">braidio.defaults</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.delivery.html">braidio.delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.dialogue_lines.html">braidio.dialogue_lines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.filenames.html">braidio.filenames</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.formats.html">braidio.formats</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.jsonio.html">braidio.jsonio</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.kinds.html">braidio.kinds</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.leveling.html">braidio.leveling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.markdown_script.html">braidio.markdown_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.media_input.html">braidio.media_input</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.multivoice.html">braidio.multivoice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.music.html">braidio.music</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.pacing.html">braidio.pacing</a></li>
@@ -455,40 +457,43 @@ what the renderers call.</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.narrate" title="braidio.tts.narrate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">narrate</span></code></a>(text, out_path, *[, api_key, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.check_voice_id" title="braidio.tts.check_voice_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_voice_id</span></code></a>(voice_id)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">voice_id</span></code>, refused unless it has the form of an ElevenLabs id.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.narrate" title="braidio.tts.narrate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">narrate</span></code></a>(text, out_path, *[, api_key, ...])</p></td>
 <td><p>Synthesize <code class="docutils literal notranslate"><span class="pre">text</span></code> to <code class="docutils literal notranslate"><span class="pre">out_path</span></code> (mp3).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.narrator_from_speak" title="braidio.tts.narrator_from_speak"><code class="xref py py-obj docutils literal notranslate"><span class="pre">narrator_from_speak</span></code></a>(speak, *[, strip_tags])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.narrator_from_speak" title="braidio.tts.narrator_from_speak"><code class="xref py py-obj docutils literal notranslate"><span class="pre">narrator_from_speak</span></code></a>(speak, *[, strip_tags])</p></td>
 <td><p>A <a class="reference internal" href="#braidio.tts.narrate" title="braidio.tts.narrate"><code class="xref py py-func docutils literal notranslate"><span class="pre">narrate()</span></code></a>-shaped synthesizer that speaks through <code class="docutils literal notranslate"><span class="pre">speak</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.register_tts" title="braidio.tts.register_tts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_tts</span></code></a>(name[, speak, voice, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.register_tts" title="braidio.tts.register_tts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_tts</span></code></a>(name[, speak, voice, ...])</p></td>
 <td><p>Register <code class="docutils literal notranslate"><span class="pre">speak</span></code> as the voice backend <code class="docutils literal notranslate"><span class="pre">name</span></code> (replacing any before).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.register_voxy_voice" title="braidio.tts.register_voxy_voice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_voxy_voice</span></code></a>(name, *[, usd_per_1k_chars])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.register_voxy_voice" title="braidio.tts.register_voxy_voice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_voxy_voice</span></code></a>(name, *[, usd_per_1k_chars])</p></td>
 <td><p>Register a <a class="reference internal" href="#braidio.tts.VoxyVoice" title="braidio.tts.VoxyVoice"><code class="xref py py-class docutils literal notranslate"><span class="pre">VoxyVoice</span></code></a> as the voice backend <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.resolve_voice_id" title="braidio.tts.resolve_voice_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_voice_id</span></code></a>([voice_id])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.resolve_voice_id" title="braidio.tts.resolve_voice_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_voice_id</span></code></a>([voice_id])</p></td>
 <td><p>Voice id from arg → <code class="xref py py-data docutils literal notranslate"><span class="pre">VOICE_ENV_VAR</span></code> env → default.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.text_to_dialogue" title="braidio.tts.text_to_dialogue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_to_dialogue</span></code></a>(turns, *[, model_id, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.text_to_dialogue" title="braidio.tts.text_to_dialogue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_to_dialogue</span></code></a>(turns, *[, model_id, ...])</p></td>
 <td><p>Synthesize a multi-speaker exchange in ONE pass (ElevenLabs Text-to-Dialogue).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.text_to_dialogue_with_timestamps" title="braidio.tts.text_to_dialogue_with_timestamps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_to_dialogue_with_timestamps</span></code></a>(turns, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.text_to_dialogue_with_timestamps" title="braidio.tts.text_to_dialogue_with_timestamps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_to_dialogue_with_timestamps</span></code></a>(turns, *[, ...])</p></td>
 <td><p><a class="reference internal" href="#braidio.tts.text_to_dialogue" title="braidio.tts.text_to_dialogue"><code class="xref py py-func docutils literal notranslate"><span class="pre">text_to_dialogue()</span></code></a>, plus <em>when</em> each input is spoken in the take.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.tts_backend" title="braidio.tts.tts_backend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts_backend</span></code></a>(name)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.tts_backend" title="braidio.tts.tts_backend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts_backend</span></code></a>(name)</p></td>
 <td><p>The backend registered as <code class="docutils literal notranslate"><span class="pre">name</span></code>; <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> naming the registered ones.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.tts_name" title="braidio.tts.tts_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts_name</span></code></a>(speak)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.tts_name" title="braidio.tts.tts_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tts_name</span></code></a>(speak)</p></td>
 <td><p>The voice backend a render used, as its settings record names it.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.unregister_tts" title="braidio.tts.unregister_tts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unregister_tts</span></code></a>(name)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.unregister_tts" title="braidio.tts.unregister_tts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unregister_tts</span></code></a>(name)</p></td>
 <td><p>Remove the backend registered as <code class="docutils literal notranslate"><span class="pre">name</span></code>; returns it, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.voice_for" title="braidio.tts.voice_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_for</span></code></a>([tts, speak, voice])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.voice_for" title="braidio.tts.voice_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_for</span></code></a>([tts, speak, voice])</p></td>
 <td><p>The voice a render speaks with: a ready <code class="docutils literal notranslate"><span class="pre">voice</span></code> wins, then an explicit <code class="docutils literal notranslate"><span class="pre">speak</span></code>, then the registered backend <code class="docutils literal notranslate"><span class="pre">tts</span></code> names, then ElevenLabs.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#braidio.tts.voice_native_break_s" title="braidio.tts.voice_native_break_s"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_native_break_s</span></code></a>(voice, model_id)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#braidio.tts.voice_native_break_s" title="braidio.tts.voice_native_break_s"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_native_break_s</span></code></a>(voice, model_id)</p></td>
 <td><p>The longest SSML <code class="docutils literal notranslate"><span class="pre">&lt;break&gt;</span></code> <code class="docutils literal notranslate"><span class="pre">voice</span></code> renders itself on <code class="docutils literal notranslate"><span class="pre">model_id</span></code>.</p></td>
 </tr>
 </tbody>
@@ -753,6 +758,25 @@ before caching (<code class="docutils literal notranslate"><span class="pre">val
 for a sentence), <code class="docutils literal notranslate"><span class="pre">None</span></code> disables, a callable <code class="docutils literal notranslate"><span class="pre">(speech,</span> <span class="pre">text)</span> <span class="pre">-&gt;</span> <span class="pre">problem</span> <span class="pre">|</span> <span class="pre">None</span></code></p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidio.tts.check_voice_id">
+<span class="sig-prename descclassname"><span class="pre">braidio.tts.</span></span><span class="sig-name descname"><span class="pre">check_voice_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">voice_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/tts.html#check_voice_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.tts.check_voice_id" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">voice_id</span></code>, refused unless it has the form of an ElevenLabs id.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">check_voice_id</span><span class="p">(</span><span class="s2">"JBFqnCBsd6RMkjVDRZzb"</span><span class="p">)</span>
+<span class="go">'JBFqnCBsd6RMkjVDRZzb'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_voice_id</span><span class="p">(</span><span class="s2">"George (warm)"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="w">    </span><span class="o">...</span>
+<span class="gr">ValueError</span>: <span class="n">invalid voice_id: 'George (warm)' is not an ElevenLabs voice id</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -1074,6 +1098,7 @@ Any other voice: none, so every break becomes real silence between turns.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.tts.VoxyVoice.validate"><code class="docutils literal notranslate"><span class="pre">VoxyVoice.validate</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.tts.check_voice_id"><code class="docutils literal notranslate"><span class="pre">check_voice_id()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.tts.narrate"><code class="docutils literal notranslate"><span class="pre">narrate()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.tts.narrator_from_speak"><code class="docutils literal notranslate"><span class="pre">narrator_from_speak()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#braidio.tts.register_tts"><code class="docutils literal notranslate"><span class="pre">register_tts()</span></code></a></li>

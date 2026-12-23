@@ -16,11 +16,13 @@
 - [braidio.defaults](_autosummary/braidio.defaults.html.md): User-overridable, persisted defaults for how braidio renders a voice.
 - [braidio.delivery](_autosummary/braidio.delivery.html.md): Narration delivery presets — model + voice settings (issue #10, expressiveness).
 - [braidio.dialogue_lines](_autosummary/braidio.dialogue_lines.html.md): Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.
+- [braidio.filenames](_autosummary/braidio.filenames.html.md): Names that become file names: the one rule for what a plain name is.
 - [braidio.formats](_autosummary/braidio.formats.html.md): Ready-made format templates — high-quality presets under standard names.
 - [braidio.jsonio](_autosummary/braidio.jsonio.html.md): JSON (de)serialization helpers for braidio’s wire surfaces (MCP tools, genre ops).
 - [braidio.kinds](_autosummary/braidio.kinds.html.md): Production kinds braidio defines. Pure (no optional deps).
 - [braidio.leveling](_autosummary/braidio.leveling.html.md): Level one spoken part to a loudness target with a single measured gain.
 - [braidio.markdown_script](_autosummary/braidio.markdown_script.html.md): Markdown → narration beats, for reading a written document aloud.
+- [braidio.media_input](_autosummary/braidio.media_input.html.md): How braidio hands a media file to ffmpeg or ffprobe: as sound or video, nothing else.
 - [braidio.multivoice](_autosummary/braidio.multivoice.html.md): Multi-voice narration: cycle a pool of voices across segments (issue #10).
 - [braidio.music](_autosummary/braidio.music.html.md): Music bed — an instrumental underscore laid under the whole production, ducked.
 - [braidio.pacing](_autosummary/braidio.pacing.html.md): Intra-beat narration pacing — how one narration beat becomes spoken turns.
@@ -43,7 +45,7 @@
 - [braidio.weave_config](_autosummary/braidio.weave_config.html.md): WeaveConfig — every editing choice for weaving narration + segments (#20).
 - [braidio.wire_limits](_autosummary/braidio.wire_limits.html.md): Constants the MCP tools and the genre ops both enforce: one definition each.
 - [For AI agents](ai-agents.html.md): braidio ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 22:44 UTC from commit 4f26659 on branch main, for braidio...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 00:45 UTC from commit a973aa3 on branch main, for braidio...
 
 ## Optional
 

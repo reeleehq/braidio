@@ -17,6 +17,7 @@ braidio.tts
 
    .. autosummary::
    
+      check_voice_id
       narrate
       narrator_from_speak
       register_tts

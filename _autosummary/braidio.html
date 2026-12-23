@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a617eda6"></script>
+    <script src="../_static/documentation_options.js?v=45338af4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.169" />
+  <meta name="docsearch:version" content="0.0.170" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -329,11 +329,13 @@
 <li class="toctree-l2"><a class="reference internal" href="braidio.defaults.html">braidio.defaults</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.delivery.html">braidio.delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.dialogue_lines.html">braidio.dialogue_lines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.filenames.html">braidio.filenames</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.formats.html">braidio.formats</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.jsonio.html">braidio.jsonio</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.kinds.html">braidio.kinds</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.leveling.html">braidio.leveling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.markdown_script.html">braidio.markdown_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braidio.media_input.html">braidio.media_input</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.multivoice.html">braidio.multivoice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.music.html">braidio.music</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braidio.pacing.html">braidio.pacing</a></li>
@@ -2796,20 +2798,26 @@ there, where the mix’s limiter would have held it.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="braidio.dialogue_lines.html#module-braidio.dialogue_lines" title="braidio.dialogue_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dialogue_lines</span></code></a></p></td>
 <td><p>Addressable dialogue lines (braidio#145): one take, every turn re-voiceable.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.formats.html#module-braidio.formats" title="braidio.formats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">formats</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.filenames.html#module-braidio.filenames" title="braidio.filenames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filenames</span></code></a></p></td>
+<td><p>Names that become file names: the one rule for what a plain name is.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.formats.html#module-braidio.formats" title="braidio.formats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">formats</span></code></a></p></td>
 <td><p>Ready-made <strong>format templates</strong> — high-quality presets under standard names.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="braidio.jsonio.html#module-braidio.jsonio" title="braidio.jsonio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jsonio</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.jsonio.html#module-braidio.jsonio" title="braidio.jsonio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jsonio</span></code></a></p></td>
 <td><p>JSON (de)serialization helpers for braidio's wire surfaces (MCP tools, genre ops).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.kinds.html#module-braidio.kinds" title="braidio.kinds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kinds</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.kinds.html#module-braidio.kinds" title="braidio.kinds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kinds</span></code></a></p></td>
 <td><p>Production kinds braidio defines.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="braidio.leveling.html#module-braidio.leveling" title="braidio.leveling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">leveling</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.leveling.html#module-braidio.leveling" title="braidio.leveling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">leveling</span></code></a></p></td>
 <td><p>Level one spoken part to a loudness target with a single measured gain.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="braidio.markdown_script.html#module-braidio.markdown_script" title="braidio.markdown_script"><code class="xref py py-obj docutils literal notranslate"><span class="pre">markdown_script</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="braidio.markdown_script.html#module-braidio.markdown_script" title="braidio.markdown_script"><code class="xref py py-obj docutils literal notranslate"><span class="pre">markdown_script</span></code></a></p></td>
 <td><p>Markdown → narration beats, for reading a written document aloud.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="braidio.media_input.html#module-braidio.media_input" title="braidio.media_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">media_input</span></code></a></p></td>
+<td><p>How braidio hands a media file to ffmpeg or ffprobe: as sound or video, nothing else.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="braidio.multivoice.html#module-braidio.multivoice" title="braidio.multivoice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multivoice</span></code></a></p></td>
 <td><p>Multi-voice narration: cycle a pool of voices across segments (issue #10).</p></td>

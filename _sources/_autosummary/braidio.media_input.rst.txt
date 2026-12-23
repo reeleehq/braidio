@@ -1,0 +1,18 @@
+braidio.media\_input
+====================
+
+.. automodule:: braidio.media_input
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MEDIA_FORMATS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      media_input
+   

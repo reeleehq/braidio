@@ -26,8 +26,9 @@ what the renderers call.
 
 ### Functions
 
-| [`narrate`](#braidio.tts.narrate)(text, out_path, \*[, api_key, ...])        | Synthesize `text` to `out_path` (mp3).                                                                                                    |
+| [`check_voice_id`](#braidio.tts.check_voice_id)(voice_id)                           | `voice_id`, refused unless it has the form of an ElevenLabs id.                                                                           |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| [`narrate`](#braidio.tts.narrate)(text, out_path, \*[, api_key, ...])        | Synthesize `text` to `out_path` (mp3).                                                                                                    |
 | [`narrator_from_speak`](#braidio.tts.narrator_from_speak)(speak, \*[, strip_tags])       | A [`narrate()`](#braidio.tts.narrate)-shaped synthesizer that speaks through `speak`.                              |
 | [`register_tts`](#braidio.tts.register_tts)(name[, speak, voice, ...])            | Register `speak` as the voice backend `name` (replacing any before).                                                                      |
 | [`register_voxy_voice`](#braidio.tts.register_voxy_voice)(name, \*[, usd_per_1k_chars])  | Register a [`VoxyVoice`](#braidio.tts.VoxyVoice) as the voice backend `name`.                                        |
@@ -226,6 +227,22 @@ Render the dialogue `turns` with the `cast` to `out_path`.
 run on every new take before it is cached; `"rate"` (default) is
 `voxy.speaking_rate_check` (a hosted engine once returned 29 s of breath
 for a sentence), `None` disables, a callable `(speech, text) -> problem | None`
+
+### braidio.tts.check_voice_id(voice_id)
+
+`voice_id`, refused unless it has the form of an ElevenLabs id.
+
+```pycon
+>>> check_voice_id("JBFqnCBsd6RMkjVDRZzb")
+'JBFqnCBsd6RMkjVDRZzb'
+>>> check_voice_id("George (warm)")
+Traceback (most recent call last):
+    ...
+ValueError: invalid voice_id: 'George (warm)' is not an ElevenLabs voice id
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### braidio.tts.narrate(text, out_path, `*`, api_key=None, voice_id=None, model_id='eleven_v3', voice_settings=None, output_format='mp3_44100_128', refresh=False, return_cache_status=False, language_code=None)
 

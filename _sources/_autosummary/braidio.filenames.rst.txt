@@ -1,0 +1,19 @@
+braidio.filenames
+=================
+
+.. automodule:: braidio.filenames
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MAX_NAME_BYTES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check_plain_name
+      file_label
+   

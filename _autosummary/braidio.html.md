@@ -216,8 +216,8 @@ language_code="fr")`.
 
 #### supports_speed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
 
-Whether the model honors `voice_settings["speed"]`. \*\*False for eleven
-v3\*\*, which has no speed control at all (“Speed is not available for the
+Whether the model honors `voice_settings["speed"]`. **False for eleven
+v3**, which has no speed control at all (“Speed is not available for the
 Eleven v3 model”), so sending one there is undefined. The paced narration
 path ([`braidio.pacing`](braidio.pacing.html.md#module-braidio.pacing)) reads this: on a speedless model it plans no
 speed and varies tempo through real inter-turn silence, punctuation and
@@ -408,8 +408,8 @@ register change (e.g. a book-read entering after a conversation), so it
 doesn’t feel glued to the previous speaker.
 
 `voice` and `voice_settings` are per-beat overrides so one timeline can
-carry contrasting roles — e.g. a lively *presenter* and a graver \*book
-narrator\* (different voice, and/or a different delivery preset’s
+carry contrasting roles — e.g. a lively *presenter* and a graver *book
+narrator* (different voice, and/or a different delivery preset’s
 `voice_settings`). Both fall back to the render’s production-level defaults
 when `None`.
 
@@ -1709,8 +1709,8 @@ is `None` only when [`usd_per_1k_chars()`](#braidio.usd_per_1k_chars) is unprice
 What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
 
 The arguments are those of [`time_words()`](#braidio.time_words), whose words these fall between. A pause
-with one of these in it is no pause, so a cut has to know of them. A word heard \*in
-place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+with one of these in it is no pause, so a cut has to know of them. A word heard *in
+place of* a scripted one (“nineteen” for “19”) is that word, not one of these.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},

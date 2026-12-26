@@ -4,8 +4,8 @@ Intra-beat narration pacing — how one narration beat becomes spoken *turns*.
 
 A narration beat used to be exactly one TTS call: one prosodic arc, one speed,
 and no silence anywhere inside it. That is the mechanical read — a human varies
-tempo within a paragraph and pauses \*proportionally to how strongly a boundary
-closes\* (a paragraph break is not a comma).
+tempo within a paragraph and pauses *proportionally to how strongly a boundary
+closes* (a paragraph break is not a comma).
 
 This module is the pure, deterministic planner for that. It takes the beat’s
 text and the pacing knobs off a [`WeaveConfig`](braidio.weave_config.html.md#braidio.weave_config.WeaveConfig) and

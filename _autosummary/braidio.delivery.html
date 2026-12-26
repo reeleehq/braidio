@@ -483,8 +483,8 @@ consistency); <code class="docutils literal notranslate"><span class="pre">eleve
 <dl class="py attribute">
 <dt class="sig sig-object py" id="braidio.delivery.Delivery.supports_speed">
 <span class="sig-name descname"><span class="pre">supports_speed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#braidio.delivery.Delivery.supports_speed" title="Link to this definition">#</a></dt>
-<dd><p>Whether the model honors <code class="docutils literal notranslate"><span class="pre">voice_settings[&quot;speed&quot;]</span></code>. **False for eleven
-v3**, which has no speed control at all (“Speed is not available for the
+<dd><p>Whether the model honors <code class="docutils literal notranslate"><span class="pre">voice_settings[&quot;speed&quot;]</span></code>. <strong>False for eleven
+v3</strong>, which has no speed control at all (“Speed is not available for the
 Eleven v3 model”), so sending one there is undefined. The paced narration
 path (<a class="reference internal" href="braidio.pacing.html#module-braidio.pacing" title="braidio.pacing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidio.pacing</span></code></a>) reads this: on a speedless model it plans no
 speed and varies tempo through real inter-turn silence, punctuation and

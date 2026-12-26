@@ -853,8 +853,8 @@ it become <code class="docutils literal notranslate"><span class="pre">None</spa
 <dl class="py attribute">
 <dt class="sig sig-object py" id="braidio.Delivery.supports_speed">
 <span class="sig-name descname"><span class="pre">supports_speed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#braidio.Delivery.supports_speed" title="Link to this definition">#</a></dt>
-<dd><p>Whether the model honors <code class="docutils literal notranslate"><span class="pre">voice_settings[&quot;speed&quot;]</span></code>. **False for eleven
-v3**, which has no speed control at all (“Speed is not available for the
+<dd><p>Whether the model honors <code class="docutils literal notranslate"><span class="pre">voice_settings[&quot;speed&quot;]</span></code>. <strong>False for eleven
+v3</strong>, which has no speed control at all (“Speed is not available for the
 Eleven v3 model”), so sending one there is undefined. The paced narration
 path (<a class="reference internal" href="braidio.pacing.html#module-braidio.pacing" title="braidio.pacing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidio.pacing</span></code></a>) reads this: on a speedless model it plans no
 speed and varies tempo through real inter-turn silence, punctuation and
@@ -1095,8 +1095,8 @@ voice (<code class="docutils literal notranslate"><span class="pre">BDUF</span><
 register change (e.g. a book-read entering after a conversation), so it
 doesn’t feel glued to the previous speaker.</p>
 <p><code class="docutils literal notranslate"><span class="pre">voice</span></code> and <code class="docutils literal notranslate"><span class="pre">voice_settings</span></code> are per-beat overrides so one timeline can
-carry contrasting roles — e.g. a lively <em>presenter</em> and a graver *book
-narrator* (different voice, and/or a different delivery preset’s
+carry contrasting roles — e.g. a lively <em>presenter</em> and a graver <em>book
+narrator</em> (different voice, and/or a different delivery preset’s
 <code class="docutils literal notranslate"><span class="pre">voice_settings</span></code>). Both fall back to the render’s production-level defaults
 when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="field-list simple">
@@ -2665,8 +2665,8 @@ is <code class="docutils literal notranslate"><span class="pre">None</span></cod
 <span class="sig-prename descclassname"><span class="pre">braidio.</span></span><span class="sig-name descname"><span class="pre">unscripted_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tokens&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/braidio/align.html#unscripted_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#braidio.unscripted_words" title="Link to this definition">#</a></dt>
 <dd><p>What was heard between the words of <code class="docutils literal notranslate"><span class="pre">text</span></code> and is not in it: an “um”, an ad-lib.</p>
 <p>The arguments are those of <a class="reference internal" href="#braidio.time_words" title="braidio.time_words"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_words()</span></code></a>, whose words these fall between. A pause
-with one of these in it is no pause, so a cut has to know of them. A word heard *in
-place of* a scripted one (“nineteen” for “19”) is that word, not one of these.</p>
+with one of these in it is no pause, so a cut has to know of them. A word heard <em>in
+place of</em> a scripted one (“nineteen” for “19”) is that word, not one of these.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">heard</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"I"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">},</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"um"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span>
 <span class="gp">... </span>         <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">unscripted_words</span><span class="p">(</span><span class="s2">"I ask"</span><span class="p">,</span> <span class="n">heard</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>

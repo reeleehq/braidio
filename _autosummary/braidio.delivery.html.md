@@ -44,8 +44,8 @@ language_code="fr")`.
 
 #### supports_speed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
 
-Whether the model honors `voice_settings["speed"]`. \*\*False for eleven
-v3\*\*, which has no speed control at all (“Speed is not available for the
+Whether the model honors `voice_settings["speed"]`. **False for eleven
+v3**, which has no speed control at all (“Speed is not available for the
 Eleven v3 model”), so sending one there is undefined. The paced narration
 path ([`braidio.pacing`](braidio.pacing.html.md#module-braidio.pacing)) reads this: on a speedless model it plans no
 speed and varies tempo through real inter-turn silence, punctuation and

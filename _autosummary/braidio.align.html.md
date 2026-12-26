@@ -189,8 +189,8 @@ Comparable tokens of `text`: lowercase, accents folded, letters and digits.
 What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
 
 The arguments are those of [`time_words()`](#braidio.align.time_words), whose words these fall between. A pause
-with one of these in it is no pause, so a cut has to know of them. A word heard \*in
-place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+with one of these in it is no pause, so a cut has to know of them. A word heard *in
+place of* a scripted one (“nineteen” for “19”) is that word, not one of these.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},

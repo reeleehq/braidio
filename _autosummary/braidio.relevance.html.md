@@ -18,8 +18,8 @@ judge) embeds the text once per span, not once per candidate.
 The default, [`lexical_relevance()`](#braidio.relevance.lexical_relevance), needs nothing installed: the share of a
 still’s naming words (`subject`, `title`, `key`) that the anchor text
 actually says. It is deliberately literal — it cannot see that a studio console
-suits “Tom Wilson booked a rhythm section” — so a low score means \*the words do
-not name this picture\*, which is the question a disclaimer or a decorative role
+suits “Tom Wilson booked a rhythm section” — so a low score means *the words do
+not name this picture*, which is the question a disclaimer or a decorative role
 has to answer, not a verdict that the picture is bad.
 
 ### Examples

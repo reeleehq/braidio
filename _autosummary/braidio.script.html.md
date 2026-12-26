@@ -57,8 +57,8 @@ register change (e.g. a book-read entering after a conversation), so it
 doesn’t feel glued to the previous speaker.
 
 `voice` and `voice_settings` are per-beat overrides so one timeline can
-carry contrasting roles — e.g. a lively *presenter* and a graver \*book
-narrator\* (different voice, and/or a different delivery preset’s
+carry contrasting roles — e.g. a lively *presenter* and a graver *book
+narrator* (different voice, and/or a different delivery preset’s
 `voice_settings`). Both fall back to the render’s production-level defaults
 when `None`.
 

@@ -13,12 +13,12 @@ just works, and advanced users still compose the primitives directly.
 
 The taxonomy + recipes are in
 `misc/docs/research/commentary-formats-and-styles.md`. The organizing rule:
-\*\*the talk is the spine; narration bridges and source clips are optional
-“illustration” layers\*\* attached to it.
+**the talk is the spine; narration bridges and source clips are optional
+“illustration” layers** attached to it.
 
 What a [`Format`](#braidio.formats.Format) drives at render time: the dialogue **cast**
-(role→voice), the **narration voice + delivery**, the \*\*clip weave/duck +
-loudness\*\* (`WeaveConfig`), and the **structural music**
+(role→voice), the **narration voice + delivery**, the **clip weave/duck +
+loudness** (`WeaveConfig`), and the **structural music**
 ([`MusicStructure`](braidio.structure.html.md#braidio.structure.MusicStructure)) — whether a
 `SceneBreak` beat plays a sting, and whether the bed drops out under exhibits
 (fade-to-spotlight). Per-clip placement renders too — set it on each

@@ -427,8 +427,8 @@
 <p>Intra-beat narration pacing — how one narration beat becomes spoken <em>turns</em>.</p>
 <p>A narration beat used to be exactly one TTS call: one prosodic arc, one speed,
 and no silence anywhere inside it. That is the mechanical read — a human varies
-tempo within a paragraph and pauses *proportionally to how strongly a boundary
-closes* (a paragraph break is not a comma).</p>
+tempo within a paragraph and pauses <em>proportionally to how strongly a boundary
+closes</em> (a paragraph break is not a comma).</p>
 <p>This module is the pure, deterministic planner for that. It takes the beat’s
 text and the pacing knobs off a <a class="reference internal" href="braidio.weave_config.html#braidio.weave_config.WeaveConfig" title="braidio.weave_config.WeaveConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">WeaveConfig</span></code></a> and
 returns a list of <a class="reference internal" href="#braidio.pacing.NarrationTurn" title="braidio.pacing.NarrationTurn"><code class="xref py py-class docutils literal notranslate"><span class="pre">NarrationTurn</span></code></a> — what to synthesize, how fast, and how

@@ -1,4 +1,4 @@
-> built 2026-12-23 00:45 UTC from a973aa3 (main) · braidio 0.0.170. Details: build_info.json
+> built 2026-12-26 13:36 UTC from c9f20fd (main) · braidio 0.0.170. Details: build_info.json
 
 # index.html.md
 
@@ -56,7 +56,7 @@ render_format(DEEP_DIVE, script, source=my_source, out_path="episode.mp3")
 | `debate`                 | Debate (Oxford-style)                                               | proposition / opposition / moderator, phased                                            |
 | `documentary_vo`         | Documentary Voice-Over ( *“Voice of God”*, This American Life)      | narrator on top; interviews + clips + actuality beneath                                 |
 
-**Narration bridges** and **source clips** are optional *illustration layers* usable with any format. The taxonomy, weaving grammar, exemplar recipes and the full template specs are in [`misc/docs/research/commentary-formats-and-styles.md`](misc/docs/research/commentary-formats-and-styles.md).
+**Narration bridges** and **source clips** are optional *illustration layers* usable with any format. The taxonomy, weaving grammar, exemplar recipes and the full template specs are in [`misc/docs/research/commentary-formats-and-styles.md`]().
 
 *Render support note:* the cast, per-role voices, narration deliveries, loudness master, **per-clip placement** — `SegmentBeat(placement="before" | "under" | "after")`, where `under` lays the clip concurrently beneath the talk, ducked — a **music bed** (`MusicBed`, an app-supplied instrumental laid under the whole production) and the **structural music** are all applied. Structure is a `SceneBreak` beat in the Script — “a new section starts here” — which renders as a short **sting** when you pass `render_format(..., sting_asset=…)` (or a beat of silence when you don’t), and `SegmentBeat(spotlight=True)` for **fade-to-spotlight**: the bed drops out before that exhibit and resumes after it. Each format’s `structure` (`MusicStructure`) sets the defaults — whether a break stings, whether every clip is spotlit — and a beat overrides them. As with the bed, braidio ships no music: the sting is your asset. Both render paths carry this: the graph path takes the same `structure=` / `bed=` (or a `fmt=`, whose declared structure it uses) on `weave_project`, records the decision as a `production-structure/v1` node, and re-renders only the episode when you swap the sting. Calling `weave_project` again on the same project **re-ingests**: beats are matched by position, unchanged ones reuse their renders, and a changed config, structure, rights profile or dialogue cast is rewritten under its existing node so everything derived from it reads stale through provenance — the only correct way to change a profile after the first weave. Every beat type takes the graph path, `Dialogue` included: an exchange is one `dialogue-beat/v1` rendered in one Text-to-Dialogue pass, and the cast (`cast=`, else the format’s, else the default) is one `dialogue-cast/v1` node every dialogue render derives from — so recasting re-renders the exchanges and nothing else. Design history in [braidio#25](https://github.com/reeleehq/braidio/issues/25), [braidio#39](https://github.com/reeleehq/braidio/issues/39), [braidio#46](https://github.com/reeleehq/braidio/issues/46) and [braidio#51](https://github.com/reeleehq/braidio/issues/51).
 
@@ -447,8 +447,8 @@ language_code="fr")`.
 
 #### supports_speed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
 
-Whether the model honors `voice_settings["speed"]`. \*\*False for eleven
-v3\*\*, which has no speed control at all (“Speed is not available for the
+Whether the model honors `voice_settings["speed"]`. **False for eleven
+v3**, which has no speed control at all (“Speed is not available for the
 Eleven v3 model”), so sending one there is undefined. The paced narration
 path ([`braidio.pacing`](_autosummary/braidio.pacing.html.md#module-braidio.pacing)) reads this: on a speedless model it plans no
 speed and varies tempo through real inter-turn silence, punctuation and
@@ -639,8 +639,8 @@ register change (e.g. a book-read entering after a conversation), so it
 doesn’t feel glued to the previous speaker.
 
 `voice` and `voice_settings` are per-beat overrides so one timeline can
-carry contrasting roles — e.g. a lively *presenter* and a graver \*book
-narrator\* (different voice, and/or a different delivery preset’s
+carry contrasting roles — e.g. a lively *presenter* and a graver *book
+narrator* (different voice, and/or a different delivery preset’s
 `voice_settings`). Both fall back to the render’s production-level defaults
 when `None`.
 
@@ -1940,8 +1940,8 @@ is `None` only when [`usd_per_1k_chars()`](_autosummary/braidio.html.md#braidio.
 What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
 
 The arguments are those of [`time_words()`](_autosummary/braidio.html.md#braidio.time_words), whose words these fall between. A pause
-with one of these in it is no pause, so a cut has to know of them. A word heard \*in
-place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+with one of these in it is no pause, so a cut has to know of them. A word heard *in
+place of* a scripted one (“nineteen” for “19”) is that word, not one of these.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
@@ -2268,8 +2268,8 @@ Comparable tokens of `text`: lowercase, accents folded, letters and digits.
 What was heard between the words of `text` and is not in it: an “um”, an ad-lib.
 
 The arguments are those of [`time_words()`](_autosummary/braidio.align.html.md#braidio.align.time_words), whose words these fall between. A pause
-with one of these in it is no pause, so a cut has to know of them. A word heard \*in
-place of\* a scripted one (“nineteen” for “19”) is that word, not one of these.
+with one of these in it is no pause, so a cut has to know of them. A word heard *in
+place of* a scripted one (“nineteen” for “19”) is that word, not one of these.
 
 ```pycon
 >>> heard = [{"text": "I", "start": 0.1, "end": 0.2}, {"text": "um", "start": 0.3, "end": 0.5},
@@ -3116,8 +3116,8 @@ language_code="fr")`.
 
 #### supports_speed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
 
-Whether the model honors `voice_settings["speed"]`. \*\*False for eleven
-v3\*\*, which has no speed control at all (“Speed is not available for the
+Whether the model honors `voice_settings["speed"]`. **False for eleven
+v3**, which has no speed control at all (“Speed is not available for the
 Eleven v3 model”), so sending one there is undefined. The paced narration
 path ([`braidio.pacing`](_autosummary/braidio.pacing.html.md#module-braidio.pacing)) reads this: on a speedless model it plans no
 speed and varies tempo through real inter-turn silence, punctuation and
@@ -3480,12 +3480,12 @@ just works, and advanced users still compose the primitives directly.
 
 The taxonomy + recipes are in
 `misc/docs/research/commentary-formats-and-styles.md`. The organizing rule:
-\*\*the talk is the spine; narration bridges and source clips are optional
-“illustration” layers\*\* attached to it.
+**the talk is the spine; narration bridges and source clips are optional
+“illustration” layers** attached to it.
 
 What a [`Format`](_autosummary/braidio.formats.html.md#braidio.formats.Format) drives at render time: the dialogue **cast**
-(role→voice), the **narration voice + delivery**, the \*\*clip weave/duck +
-loudness\*\* (`WeaveConfig`), and the **structural music**
+(role→voice), the **narration voice + delivery**, the **clip weave/duck +
+loudness** (`WeaveConfig`), and the **structural music**
 ([`MusicStructure`](_autosummary/braidio.structure.html.md#braidio.structure.MusicStructure)) — whether a
 `SceneBreak` beat plays a sting, and whether the bed drops out under exhibits
 (fade-to-spotlight). Per-clip placement renders too — set it on each
@@ -4130,8 +4130,8 @@ Intra-beat narration pacing — how one narration beat becomes spoken *turns*.
 
 A narration beat used to be exactly one TTS call: one prosodic arc, one speed,
 and no silence anywhere inside it. That is the mechanical read — a human varies
-tempo within a paragraph and pauses \*proportionally to how strongly a boundary
-closes\* (a paragraph break is not a comma).
+tempo within a paragraph and pauses *proportionally to how strongly a boundary
+closes* (a paragraph break is not a comma).
 
 This module is the pure, deterministic planner for that. It takes the beat’s
 text and the pacing knobs off a [`WeaveConfig`](_autosummary/braidio.weave_config.html.md#braidio.weave_config.WeaveConfig) and
@@ -4331,8 +4331,8 @@ judge) embeds the text once per span, not once per candidate.
 The default, [`lexical_relevance()`](_autosummary/braidio.relevance.html.md#braidio.relevance.lexical_relevance), needs nothing installed: the share of a
 still’s naming words (`subject`, `title`, `key`) that the anchor text
 actually says. It is deliberately literal — it cannot see that a studio console
-suits “Tom Wilson booked a rhythm section” — so a low score means \*the words do
-not name this picture\*, which is the question a disclaimer or a decorative role
+suits “Tom Wilson booked a rhythm section” — so a low score means *the words do
+not name this picture*, which is the question a disclaimer or a decorative role
 has to answer, not a verdict that the picture is bad.
 
 ### Examples
@@ -4790,8 +4790,8 @@ register change (e.g. a book-read entering after a conversation), so it
 doesn’t feel glued to the previous speaker.
 
 `voice` and `voice_settings` are per-beat overrides so one timeline can
-carry contrasting roles — e.g. a lively *presenter* and a graver \*book
-narrator\* (different voice, and/or a different delivery preset’s
+carry contrasting roles — e.g. a lively *presenter* and a graver *book
+narrator* (different voice, and/or a different delivery preset’s
 `voice_settings`). Both fall back to the render’s production-level defaults
 when `None`.
 
@@ -7429,18 +7429,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 00:45 UTC** from commit a973aa3 on branch main, for **braidio 0.0.170** (from pyproject.toml).
+This documentation was built on **2026-12-26 13:36 UTC** from commit c9f20fd on branch main, for **braidio 0.0.170** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.170) is behind the latest release on PyPI (0.0.171): `pip install braidio` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a973aa326b15da7ce04a318709de8d072073949d |
+| Commit              | c9f20fd93f689cd22f40b77936d8136098d6bcb4 |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.170                                  |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/braidio      |
 
@@ -7449,15 +7451,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/braidio                                                              |
-| Run          | 51210274792                                                                   |
+| Run          | 51954464271                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 119851b575728b585e82dd83e98431fd97a6d758 (in the history of the built commit) |
+| Event commit | c9f20fd93f689cd22f40b77936d8136098d6bcb4 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -7476,14 +7478,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.170, the same as the documented version.
+Latest release: 0.0.171, newer than the documented version (0.0.170).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/braidio && cd braidio
-git checkout a973aa326b15da7ce04a318709de8d072073949d
-pip install "epythet==0.2.26"
+git checkout c9f20fd93f689cd22f40b77936d8136098d6bcb4
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
